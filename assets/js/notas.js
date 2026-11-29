@@ -41,6 +41,9 @@
  *     · alCambiar(estado) cada vez que cambia algo de eso.
  *   GP.notas.ventanaQR({ emisor, url, QR, alCerrar }) → la ventana del QR (encima, con velo, × y Esc). Al abrirla se enciende la nube.
  *       `QR`: el constructor de qrcodejs (window.QRCode) si la página lo carga; sin él, el enlace.
+ *   GP.notas.guardarOcultas(ses, claves) → Promise: 29-nov · las diapositivas que el docente oculta con el ojo en esa sesión
+ *       (mod_profes/{mod}__{uid}.mazos.<ses>.ocultas, lo mismo que DPG; GP.mazo.ojo / vistaPrevia). `escucharPerfil` trae `mazos`.
+ *       Lo puro: GP.notas.clavesOcultas(claves) (sin repetidas ni vacías, hasta 120).
  *   GP.notas.vista(caja, { per, ventana }) → { nube(), destruir() }: la vista de notas (la ventana y el móvil). `nube()`, ya con la
  *       sesión iniciada, empieza a escuchar `mod_notas/{grupo}`; si las reglas no la dejan, lo dice.
  *
@@ -152,7 +155,7 @@
       perfil: !!PERFIL,
       escucharPerfil: function (fn) {
         if (!PERFIL) { fn(null); return function () {}; }
-        return o.onSnapshot(PERFIL, function (s) { var d = s && s.exists() ? s.data() : {}; fn({ notas: d.notas || {}, notasOn: d.notasOn || {}, notasBase: d.notasBase || {} }); }, function () { fn(null); });
+        return o.onSnapshot(PERFIL, function (s) { var d = s && s.exists() ? s.data() : {}; fn({ notas: d.notas || {}, notasOn: d.notasOn || {}, notasBase: d.notasBase || {}, mazos: d.mazos || {} }); }, function () { fn(null); });
       },
       // guardar las suyas de una diapositiva (`lin` vacío: quitarlas) y encender «Personalizadas» en esa sesión
       guardarMia: function (ses, clave, lin, base) {
@@ -166,6 +169,13 @@
         if (!PERFIL) return Promise.reject(new Error("Entra con tu cuenta"));
         var m = {}; m[ses] = !!on;
         return o.setDoc(PERFIL, Object.assign(firmaPerfil(), { notasOn: m }), { merge: true });
+      },
+      // 29-nov · el ojo de cada diapositiva (GP.mazo.ojo): las que este docente oculta en una sesión, en `mazos.<sesión>.ocultas` (el
+      // mismo sitio que DPG; las reglas ya acotan `mazos`). Lista vacía: se quita. Con merge, no toca su mazo del perfil (off, orden…)
+      guardarOcultas: function (ses, claves) {
+        if (!PERFIL) return Promise.reject(new Error("Entra con tu cuenta"));
+        var l = clavesOcultas(claves), m = {}; m[String(ses)] = { ocultas: l.length ? l : o.deleteField() };
+        return o.setDoc(PERFIL, Object.assign(firmaPerfil(), { mazos: m }), { merge: true }).then(function () { return l; });
       },
       // (con merge: el `pedido` del móvil se queda hasta que la presentación lo recoge)
       guardar: function (per, p) {
@@ -474,8 +484,16 @@
   }
   function guardarMia(ses, clave, lin, base) { return NUBE && NUBE.guardarMia ? NUBE.guardarMia(ses, clave, lin, base) : Promise.reject(new Error("Entra con tu cuenta")); }
   function modo(ses, on) { return NUBE && NUBE.modo ? NUBE.modo(ses, on) : Promise.reject(new Error("Entra con tu cuenta")); }
+  // 29-nov · las ocultas con el ojo: sin repetidas, cada una corta y como mucho MAX_OCULTAS (lo que se guarda y lo que viaja al directo)
+  var MAX_OCULTAS = 120;
+  function clavesOcultas(claves) {
+    var l = [];
+    (Array.isArray(claves) ? claves : []).forEach(function (k) { k = String(k == null ? "" : k).slice(0, 80); if (k && l.indexOf(k) < 0 && l.length < MAX_OCULTAS) l.push(k); });
+    return l;
+  }
+  function guardarOcultas(ses, claves) { return NUBE && NUBE.guardarOcultas ? NUBE.guardarOcultas(ses, claves) : Promise.reject(new Error("Entra con tu cuenta")); }
 
   return { COLECCION: COLECCION, MAX: MAX, lineas: lineas, html: html, enlaces: enlaces, huella: huella, efectivo: efectivo,
-    escucharPerfil: escucharPerfil, guardarMia: guardarMia, modo: modo, paquete: paquete, firma: firma, enlace: enlace, canal: canal,
+    escucharPerfil: escucharPerfil, guardarMia: guardarMia, modo: modo, guardarOcultas: guardarOcultas, clavesOcultas: clavesOcultas, paquete: paquete, firma: firma, enlace: enlace, canal: canal,
     conectarFirestore: conectarFirestore, emisor: emisor, ventanaQR: ventanaQR, vista: vista, estilo: estilo };
 });

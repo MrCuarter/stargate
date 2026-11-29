@@ -66,8 +66,22 @@
  *                                          clase». Lleva `data-gpm-ojo`; el mod lo pone donde quiera y escucha el clic.
  *   GP.mazo.estilo()                    → monta la hoja de la pieza (la del botón incluida) sin abrir la ventana.
  *
+ * 🔴 29-nov · LA VISTA PREVIA DE UNA CLASE, CON SU OJO (Norberto, STARGATE: «quería preparar el tema 5, pero las miniaturas son del
+ * tema 6… Fíjate en DPG… cada diapo tiene un botón para ver u ocultar la diapo. Solo afecta a cada docente»). Para la web cuya rueda no
+ * es este mazo (STARGATE: la suya va por secciones, para todas las semanas), una rejilla suelta, dentro de su propia ventana:
+ *   GP.mazo.vistaPrevia(caja, { items, miniatura(item, caja, grande), ojo, notas, vacio }) → { pintar(items), alDia(), quitar() }
+ *     · `items`: [{ k, titulo, eti }] las diapositivas DE VERDAD de la clase que se prepara, en su orden (todas: también las ocultas).
+ *     · `miniatura`: como en `abrir` (el mod pinta su diapositiva en `caja`, 16:9), al asomar; la ampliada, al abrirla.
+ *     · `ojo`: { ocultas() → [claves], alternar(item, oculta) → Promise, fijo(item) → texto | "" } — el botón de `ojo()` arriba a la
+ *       izquierda de cada miniatura y de la ampliada; la oculta, apagada y con «Oculta en tu clase en directo». Cambia al momento y,
+ *       si no se guarda, vuelve atrás y lo dice. `fijo`: la que no se oculta (la portada), con su porqué en lugar del ojo.
+ *     · `notas`: las del presentador, como en `abrir` (recortadas en la miniatura; enteras y editables en la ampliada).
+ *     · Pulsar una miniatura la amplía encima (velo, × y Esc; ‹ › y las flechas para pasar); Esc cierra primero la ampliada.
+ *     · `pintar(items)`: otra clase (otra semana) o la misma con otras secciones; `alDia()`: el perfil cambió (el ojo o las notas).
+ *   Lo puro: GP.mazo.claves(lista, clave) → la clave de cada diapositiva, única en la clase: la primera «k», la segunda «k~2»…
+ *   (STARGATE repite claves: varios «video» en una misma clase).
+ *
  * Cada web la copia en su build (assets/js/mazo.js, con `guardas.copiar_pieza`) y NO se edita allí: aquí.
- * STARGATE podría heredarla para su rueda «Configurar las diapositivas» (hoy, `SG.CFGSESION`, por secciones y con capturas fijas).
  */
 (function () {
   if (window.GP && window.GP.mazo) return;
@@ -125,6 +139,15 @@
     var fuera = {}; lista(oc).forEach(function (k) { fuera[k] = true; });
     clave = clave || function (x) { return x && x.k; };
     return (Array.isArray(L) ? L : []).filter(function (x) { return !fuera[String(clave(x))]; });
+  }
+  // 29-nov · una clave por diapositiva, única en su clase (la 2.ª «video» es «video~2»): lo que guarda el ojo
+  function claves(L, clave) {
+    var vistas = {};
+    clave = clave || function (x) { return x && x.k; };
+    return (Array.isArray(L) ? L : []).map(function (x) {
+      var k = String(clave(x) == null ? "" : clave(x)); vistas[k] = (vistas[k] || 0) + 1;
+      return vistas[k] > 1 ? k + "~" + vistas[k] : k;
+    });
   }
   var OJO_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="gpm-ojo-tacha" d="M3.5 3.5l17 17"/></svg>';
@@ -212,6 +235,19 @@
     ".gpm-ojo .gpm-ojo-tacha{display:none}.gpm-ojo:focus-visible{outline:3px solid #fff;outline-offset:2px}" +
     ".gpm-ojo.gpm-ojo-no{border-color:#d9443a;background:rgba(60,10,8,.9);color:#ff8a80}.gpm-ojo.gpm-ojo-no .gpm-ojo-tacha{display:inline}" +
     ".gpm-ojo:disabled{opacity:.6;cursor:progress}" +
+    // 29-nov · la vista previa (vistaPrevia): el ojo arriba a la izquierda, el número a la derecha; la oculta, apagada
+    ".gpm-vp-msg{min-height:1.4em;margin:0 0 8px;color:var(--gpm-suave,#cbbca2);font-size:.9rem}.gpm-vp-msg b{color:var(--gpm-tx,#f3e9d6)}" +
+    ".gpm-vp-msg.gpm-mal{color:#ff8a80}" +
+    ".gpm-vp-cab{position:relative;aspect-ratio:16/9;background:#000}.gpm-vp-cab .gpm-ver{position:absolute;inset:0;aspect-ratio:auto}" +
+    ".gpm-vp-cab .gpm-num{left:auto;right:6px}" +
+    ".gpm-vp-ojo{position:absolute;left:6px;top:6px;z-index:4}.gpm-vp-ojo .gpm-ojo{min-height:40px;padding:0 10px 0 8px;font-size:13px}" +
+    ".gpm-vp-fijo{position:absolute;left:6px;top:6px;z-index:4;max-width:calc(100% - 50px);padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;" +
+      "font:700 11px/1.4 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".gpm-vp-tapa{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:5px 8px;background:rgba(60,10,8,.92);color:#ffd2cc;font:700 12px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}" +
+    ".gpm-vp-tapa[hidden]{display:none}" +
+    ".gpm-dia.gpm-vp-no{border:2px dashed #d9443a}.gpm-dia.gpm-vp-no .gpm-mini{opacity:.35;filter:grayscale(1)}.gpm-dia.gpm-vp-no .gpm-txt b{text-decoration:line-through;text-decoration-color:#d9443a}" +
+    ".gpm-vp-grande .gpm-g-cab .gpm-ojo{flex:none}.gpm-vp-grande .gpm-g-caja.gpm-vp-no>*{opacity:.4;filter:grayscale(1)}" +
+    ".gpm-vp-vacio{margin:6px 0;color:var(--gpm-suave,#cbbca2)}" +
     "@media (max-width:699px),(max-height:500px){.gpm-velo{padding:0}.gpm-ventana{width:100%;height:100dvh;max-height:none;border-radius:0;border:0}" +
       ".gpm-cuerpo{padding:10px 12px calc(16px + env(safe-area-inset-bottom))}.gpm-cab{padding:12px}" +
       ".gpm-g-caja{width:100%}.gpm-g-fila{flex-wrap:wrap}.gpm-g-fila .gpm-g-paso{order:2}}" +
@@ -515,7 +551,151 @@
     return { alDia: alDia, quitar: function () { cerrarV(); caja.removeEventListener("click", clic); caja.innerHTML = ""; } };
   }
 
+  /**
+   * 29-nov · LA VISTA PREVIA DE UNA CLASE, CON SU OJO (ver arriba). Una rejilla dentro de la ventana del mod; la ampliada, encima.
+   */
+  function vistaPrevia(caja, o) {
+    o = o || {}; montarEstilo();
+    var L = [], OJ = o.ojo || null, NT = o.notas ? Notas(o.notas, function () { alDia(); msg("✓ Notas guardadas"); }) : null;
+    var obs = null, V = null, G = -1, VIVA = true, ocupadas = {};
+    function oc() { var l = []; try { l = OJ && OJ.ocultas ? OJ.ocultas() : []; } catch (e) { /* ninguna */ } return unicas(l); }
+    function oculta(k) { return oc().indexOf(String(k)) >= 0; }
+    function fijo(it) { try { return OJ && OJ.fijo ? String(OJ.fijo(it) || "") : ""; } catch (e) { return ""; } }
+    function ojoDe(it) {
+      if (!OJ) return "";
+      var f = fijo(it);
+      return f ? '<span class="gpm-vp-fijo" title="' + esc(f) + '">' + esc(f) + "</span>" : '<span class="gpm-vp-ojo">' + ojo(oculta(it.k), { titulo: it.titulo }) + "</span>";
+    }
+    function resumen() {
+      var n = L.length, h = L.filter(function (it) { return oculta(it.k); }).length;
+      return n ? "<b>" + n + (n === 1 ? " diapositiva" : " diapositivas") + "</b>" + (h ? " · " + h + (h === 1 ? " oculta" : " ocultas") + " en tu clase en directo" : " · todas se verán") : "";
+    }
+    var msgT = null;
+    function msg(t, mal) {
+      var m = caja.querySelector(".gpm-vp-msg"); if (!m) return;
+      clearTimeout(msgT); m.classList.toggle("gpm-mal", !!mal);
+      m.innerHTML = t ? esc(t) : resumen();
+      if (t && !mal) msgT = setTimeout(function () { if (VIVA) { m.classList.remove("gpm-mal"); m.innerHTML = resumen(); } }, 3200);
+    }
+    function tarjeta(it, n) {
+      var no = OJ && oculta(it.k);
+      return '<div class="gpm-dia gpm-vp' + (no ? " gpm-vp-no" : "") + '" data-k="' + esc(it.k) + '"><div class="gpm-vp-cab">' +
+        '<button type="button" class="gpm-ver" data-gpm="ampliar" aria-label="Ver en grande: ' + esc(it.titulo) + '"><span class="gpm-mini"></span><span class="gpm-num">' + n + "</span></button>" +
+        ojoDe(it) + '<span class="gpm-vp-tapa"' + (no ? "" : " hidden") + ">Oculta en tu clase en directo</span></div>" +
+        '<div class="gpm-pie"><span class="gpm-txt"><b>' + esc(it.titulo) + "</b><small>" + esc(it.eti || "") + "</small></span></div>" + (NT ? NT.boton(it) : "") + "</div>";
+    }
+    function marcar(t, it) {
+      var no = !!OJ && oculta(it.k), c = t.querySelector(".gpm-vp-ojo");
+      t.classList.toggle("gpm-vp-no", no);
+      var tapa = t.querySelector(".gpm-vp-tapa"); if (tapa) tapa.hidden = !no;
+      if (c && !ocupadas[it.k]) c.innerHTML = ojo(no, { titulo: it.titulo });
+      var nt = t.querySelector(".gpm-nt span"); if (nt && NT) nt.innerHTML = NT.txt(it);
+    }
+    function pintar(items) {
+      if (items) L = (items || []).slice();
+      if (obs) obs.disconnect();
+      caja.innerHTML = '<p class="gpm-vp-msg" role="status" aria-live="polite"></p>' + (L.length
+        ? '<div class="gpm-rejilla gpm-vp-rejilla">' + L.map(function (it, i) { return tarjeta(it, i + 1); }).join("") + "</div>"
+        : '<p class="gpm-vp-vacio">' + esc(o.vacio || "Esta clase no tiene diapositivas.") + "</p>");
+      msg("");
+      var mini = function (c) {
+        if (c.getAttribute("data-pintada")) return;
+        var t = c.closest(".gpm-dia"), it = t && L[[].slice.call(caja.querySelectorAll(".gpm-dia")).indexOf(t)];
+        c.setAttribute("data-pintada", "1");
+        if (it && o.miniatura) try { o.miniatura(it, c, false); } catch (e) { /* una diapositiva rota no tumba la rejilla */ }
+      };
+      var cajas = [].slice.call(caja.querySelectorAll(".gpm-mini"));
+      if (window.IntersectionObserver) {
+        obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { mini(e.target); obs.unobserve(e.target); } }); }, { rootMargin: "300px" });
+        cajas.forEach(function (c) { obs.observe(c); });
+      } else cajas.forEach(mini);
+      if (V && G >= 0) { if (G >= L.length) cerrarV(); else grande(G); }
+    }
+    function alDia() {
+      if (!VIVA) return;
+      [].slice.call(caja.querySelectorAll(".gpm-dia")).forEach(function (t, i) { if (L[i]) marcar(t, L[i]); });
+      if (V && G >= 0) { pintarCab(); if (NT && !NT.editando()) NT.panel(V.querySelector(".gpm-g-notas"), L[G]); }
+      if (!msgT) msg("");
+    }
+    function alternar(it) {
+      if (!OJ || !it || fijo(it) || ocupadas[it.k]) return;
+      var no = !oculta(it.k);
+      ocupadas[it.k] = true;
+      [].slice.call(document.querySelectorAll(".gpm-vp-ojo [data-gpm-ojo], .gpm-vp-grande [data-gpm-ojo]")).forEach(function (b) { var t = b.closest(".gpm-dia"); if (!t || t.getAttribute("data-k") === String(it.k)) b.disabled = true; });
+      Promise.resolve(OJ.alternar ? OJ.alternar(it, no) : null).then(function () {
+        delete ocupadas[it.k]; if (!VIVA) return; alDia();
+        msg(no ? "Oculta: no saldrá cuando des esta clase en directo. Solo cambia para ti." : "Vuelve a salir en tu clase en directo.");
+      }, function (e) {
+        delete ocupadas[it.k]; if (!VIVA) return; alDia();
+        msg("No se ha guardado: " + ((e && e.message) || e || "sin conexión") + ".", true);
+      });
+    }
+    // la ampliada
+    function pintarCab() {
+      if (!V || G < 0) return;
+      var it = L[G], no = !!OJ && oculta(it.k), f = fijo(it), c = V.querySelector(".gpm-vp-gojo");
+      V.querySelector(".gpm-g-cab b").textContent = it.titulo || "";
+      V.querySelector(".gpm-g-cab small").textContent = (G + 1) + " / " + L.length + (no ? " · oculta en tu clase" : "");
+      if (c && !ocupadas[it.k]) c.innerHTML = OJ ? (f ? '<span class="gpm-vp-fijo" style="position:static">' + esc(f) + "</span>" : ojo(no, { titulo: it.titulo })) : "";
+      V.querySelector(".gpm-g-caja").classList.toggle("gpm-vp-no", no);
+    }
+    function grande(i) {
+      if (!L.length) return;
+      G = Math.max(0, Math.min(L.length - 1, i));
+      if (!V) {
+        V = document.createElement("div"); V.className = "gpm-grande gpm-vp-grande"; V.setAttribute("role", "dialog"); V.setAttribute("aria-modal", "true"); V.setAttribute("aria-label", "La diapositiva, en grande");
+        V.innerHTML = '<div class="gpm-g-cab"><span class="gpm-vp-gojo"></span><b></b><small></small><button type="button" class="gpm-x" data-gpm="cerrar-grande" aria-label="Cerrar la diapositiva en grande">×</button></div>' +
+          '<div class="gpm-g-fila"><button type="button" class="gpm-g-paso" data-gpm="ant" aria-label="La anterior">‹</button><div class="gpm-g-caja"></div>' +
+          '<button type="button" class="gpm-g-paso" data-gpm="sig" aria-label="La siguiente">›</button></div>' +
+          (NT ? '<div class="gpm-g-pie"><div class="gpm-g-notas" aria-live="polite"></div></div>' : "");
+        document.body.appendChild(V);
+        V.addEventListener("click", clicV);
+        V.addEventListener("keydown", function (e) { if (e.target && e.target.tagName === "TEXTAREA" && e.key !== "Escape") e.stopPropagation(); });
+        document.addEventListener("keydown", teclaV, true);
+      }
+      var it = L[G], cj = V.querySelector(".gpm-g-caja");
+      pintarCab();
+      cj.innerHTML = "";
+      if (o.miniatura) try { o.miniatura(it, cj, true); } catch (e) { /* nada */ }
+      if (NT) { if (NT.editando() && NT.editando() !== String(it.k)) NT.soltar(); NT.panel(V.querySelector(".gpm-g-notas"), it); }
+      V.querySelector('[data-gpm="ant"]').disabled = G === 0; V.querySelector('[data-gpm="sig"]').disabled = G === L.length - 1;
+      try { V.querySelector(".gpm-x").focus(); } catch (e) { /* nada */ }
+    }
+    function cerrarV() {
+      if (!V) return false;
+      if (NT) NT.soltar();
+      document.removeEventListener("keydown", teclaV, true); V.remove(); V = null;
+      var t = caja.querySelectorAll(".gpm-ver")[G]; G = -1; if (t) try { t.focus(); } catch (e) { /* nada */ }
+      return true;
+    }
+    function teclaV(e) {
+      if (!V) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); if (NT && NT.editando()) { NT.soltar(); NT.panel(V.querySelector(".gpm-g-notas"), L[G]); } else cerrarV(); return; }
+      if (NT && NT.editando()) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopImmediatePropagation(); grande(G + (e.key === "ArrowRight" ? 1 : -1)); }
+    }
+    function clicV(e) {
+      if (e.target && e.target.closest && e.target.closest("[data-gpm-ojo]")) { alternar(L[G]); return; }
+      var b = e.target.closest && e.target.closest("[data-gpm]"); if (!b) return;
+      var a = b.getAttribute("data-gpm");
+      if (a === "cerrar-grande") cerrarV();
+      else if (a === "ant" || a === "sig") grande(G + (a === "sig" ? 1 : -1));
+      else if (a.indexOf("nota-") === 0 && NT) NT.accion(a, V.querySelector(".gpm-g-notas"), L[G]);
+    }
+    function clic(e) {
+      var t = e.target.closest && e.target.closest(".gpm-vp"); if (!t) return;
+      var i = [].slice.call(caja.querySelectorAll(".gpm-dia")).indexOf(t), it = L[i];
+      if (e.target.closest("[data-gpm-ojo]")) { e.preventDefault(); alternar(it); return; }
+      var b = e.target.closest("[data-gpm]"); if (!b) return;
+      var a = b.getAttribute("data-gpm");
+      if (a === "ampliar" || a === "notas") grande(i);
+    }
+    caja.addEventListener("click", clic);
+    pintar(o.items || []);
+    return { pintar: pintar, alDia: alDia, quitar: function () { VIVA = false; cerrarV(); if (obs) obs.disconnect(); caja.removeEventListener("click", clic); caja.innerHTML = ""; } };
+  }
+
   window.GP = window.GP || {};
   window.GP.mazo = { estado: estado, elegir: elegir, soloMazo: soloMazo, porDefecto: porDefecto, alternar: alternar, conOrden: conOrden, abrir: abrir, notasRejilla: notasRejilla, lineasDe: lineasDe, notaCorta: notaCorta, CSS: CSS,
-    ocultas: ocultas, ocultar: ocultar, sinOcultas: sinOcultas, ojo: ojo, estilo: montarEstilo };
+    ocultas: ocultas, ocultar: ocultar, sinOcultas: sinOcultas, ojo: ojo, estilo: montarEstilo, claves: claves, vistaPrevia: vistaPrevia };
 })();

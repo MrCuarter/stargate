@@ -41,7 +41,7 @@ function funcion(nombre) {
   return SES.slice(i, k + 1);
 }
 const NOMBRES = ["mazoDocente", "comoDocente", "panelPropio", "panelDelMazo", "apagadas", "ordenGuardado", "elComandante", "enDirecto",
-  "indiceDe", "dondeVa", "firmaMazo", "mazoParaEmitir"];
+  "indiceDe", "dondeVa", "firmaMazo", "mazoParaEmitir", "ojoOn", "ocultasOjo"];   // (29-nov · el ojo: sin la pieza, ninguna oculta)
 const codigo = NOMBRES.map(funcion).join("\n") + "\nthis.F={" + NOMBRES.join(",") + "};";
 function mundo({ alumno = false, diferido = false, sesion = null, slides = [], d = {} } = {}) {
   const ctx = { window: { SG_PANEL_MAESTRO: "https://maestro", GP: { directo: PIEZA } }, DIFERIDO: diferido, Date, JSON, String, Number, Array, Object,
@@ -87,6 +87,7 @@ c(mz.quien === "Ana" && JSON.stringify(mz.off) === '["ranking"]' && JSON.stringi
   && mz.ks.join() === SL.map(x => x.k).join(), "🔴 el docente manda su mazo: quién, apagadas, orden, panel y la lista de diapositivas", mz);
 m = mundo({ alumno: false, d: D, slides: SL.filter(x => x.k !== "genially") });
 c(m.F.mazoParaEmitir().panel === "", "   (sin panel en su mazo, panel '')");
+c(!("ojo" in m.F.mazoParaEmitir()), "   (29-nov · sin nada oculto con el ojo, el mazo de siempre: sin `ojo`)");
 const tam = JSON.stringify({ mazo: m.F.mazoParaEmitir() }).length;
 c(tam < 2000, "   y pesa poco (" + tam + " bytes; el servidor admite 200.000)");
 const alumnoCon = (slides) => mundo({ alumno: true, slides, sesion: { activa: true, t: ahora } });

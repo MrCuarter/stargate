@@ -28,7 +28,8 @@ c(/<script src="assets\/js\/mazo\.js\?v=[0-9a-f]+" defer><\/script>/.test(HTML),
 c(HTML.indexOf("assets/js/mazo.js") < HTML.indexOf("assets/js/sesion.js"), "antes que sesion.js");
 
 console.log("  2 · sesion.js");
-c(/verSesion:false, notas:notasRueda\(\)/.test(SES), "la rueda abierta desde la clase lleva las notas");
+// (29-nov · dentro de «Así saldrá tu clase», en cada miniatura de verdad; sin esa pieza, sueltas, como antes: batería 163)
+c(/verSesion:false, diapos:vista, notas:vista\?null:notasRueda\(\)/.test(SES) && /notas:N\?\{ ver:function\(it\)/.test(SES), "la rueda abierta desde la clase lleva las notas");
 const NR = (SES.match(/function notasRueda\(\)\{[\s\S]*?\n  \}/) || [""])[0];
 c(/st\.alumno/.test(NR) && /oirPerfil\(\)/.test(NR), "solo para el docente, y escuchando su perfil", NR.slice(0, 200));
 c(/vistas\[sl\.k\]/.test(NR), "sin repetir diapositivas (una por clave)");

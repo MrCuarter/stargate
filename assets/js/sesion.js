@@ -1988,7 +1988,7 @@
     var prev=SEM.filter(function(x){ return Number(x.sem)===Number(s.sem)-1; })[0];
     return !prev || Number(prev.tema_n)!==Number(s.tema_n);
   }
-  function apagadasEn(s){ return window.SG&&SG.seccionesApagadas ? SG.seccionesApagadas(apagadas(), empiezaTema(s)) : apagadas(); }
+  function apagadasEn(s){ if(OJO.todasSecc) return []; return window.SG&&SG.seccionesApagadas ? SG.seccionesApagadas(apagadas(), empiezaTema(s)) : apagadas(); }
   /**
    * 🔴 10-oct · Y EN SU ORDEN. Cada docente reordena las secciones arrastrando en la rueda (GamificaPro sdk/ordena.js; se guarda en
    * `stargate.modOrdenSesion`, por nombre, y su alumnado lo recibe por el tablero). Sin orden guardado, la clase sale EXACTAMENTE
@@ -2000,6 +2000,104 @@
     var S=st.ordenDelGrupo||(st.d&&st.d.modOrdenSesion)||{}, quien=String((!st.alumno&&st.miNombre)||st.profeMio||'').trim();
     return (quien&&Array.isArray(S[quien]))?S[quien]:[];
   }
+  /**
+   * 🔴 29-nov · EL OJO DE CADA DIAPOSITIVA Y LA VISTA PREVIA DE VERDAD (Norberto, preparando el tema 5: «las miniaturas son del tema 6…
+   * Fíjate en DPG… cada diapo tiene un botón para ver u ocultar la diapo. Solo afecta a cada docente»). Las piezas son del motor
+   * (GamificaPro sdk/mazo.js → GP.mazo.vistaPrevia, claves, ojo; sdk/notas.js → guardarOcultas: la misma ficha que DPG,
+   * `mod_profes/stargate__<uid>.mazos.<sesión>.ocultas`, que las reglas ya dejan). Cada diapositiva de la clase lleva su clave única
+   * (`oj`: «video», «video~2»…). Las que el docente oculta en «Configurar diapositivas» no salen en SU clase: ni al proyectar, ni en la
+   * presentación de dos pantallas (van en su estado), ni a su alumnado que le sigue en directo (van en el mazo, `ojo`). El grupo y los
+   * demás docentes, igual. En diferido (el recluta a su aire), todas. La portada no se oculta nunca.
+   */
+  var OJO={sigue:null, todasSecc:false, secc:null};
+  var OJO_FIJAS={portada:'La portada va siempre', embarque_portada:'La portada va siempre', semanas:'El índice va siempre'};
+  function ojoOn(){ return !!(window.GP&&window.GP.mazo&&window.GP.mazo.claves); }
+  function ocultasOjo(){
+    if(!ojoOn()) return [];
+    if(PRES) return Array.isArray(PZ.ojo)?PZ.ojo:[];
+    if(st.alumno){ var m=mazoDocente(); return m&&Array.isArray(m.ojo)?m.ojo.map(String):[]; }
+    var p=NOTAS.perfil, e=p&&p.mazos&&p.mazos[claveSes()];
+    return window.GP.mazo.ocultas(e);
+  }
+  /** La clase con la clave de cada diapositiva; st.todas, entera (la rueda); y lo que se proyecta, sin las ocultas. */
+  function conOjo(L){
+    if(!ojoOn()) return L;
+    var K=window.GP.mazo.claves(L); L.forEach(function(x,i){ x.oj=K[i]; });
+    st.todas=L;
+    var oc=ocultasOjo(); if(!oc.length) return L;
+    var quedan=L.filter(function(x){ return OJO_FIJAS[x.k] || oc.indexOf(x.oj)<0; });
+    return quedan.length?quedan:L.slice(0,1);
+  }
+  /** El ojo cambió (en la rueda, o el perfil desde otra pestaña): la misma diapositiva, si sigue. */
+  function repintarOjo(){
+    if(st.alumno||!st.slides.length) return;
+    var sl=st.slides[st.i]; OJO.sigue=sl&&sl.oj||null; pintar();
+  }
+  var MINI_W=1200;
+  /** La diapositiva de verdad, en pequeño (16:9): su HTML, sin vídeos incrustados ni ids, a escala y sin que se pueda tocar. */
+  function miniaturaDe(sl, caja){
+    if(!sl) return;
+    var h=String(sl.html||'').replace(/<iframe\b[\s\S]*?<\/iframe>/gi,'<span class="sgm-hueco">▶</span>').replace(/<(video|audio)\b[\s\S]*?<\/\1>/gi,'')
+      .replace(/\sid="[^"]*"/g,'').replace(/\sautofocus\b/g,'');
+    caja.innerHTML='<div class="sgm-escala" inert aria-hidden="true"><div class="mazo sgm-mazo"><div class="lienzo">'+h+'</div></div></div>';
+    var e=caja.firstChild, ajusta=function(){ var w=caja.clientWidth||caja.getBoundingClientRect().width; if(w) e.style.transform='scale('+(w/MINI_W)+')'; };
+    ajusta(); if(window.ResizeObserver) new ResizeObserver(ajusta).observe(caja); else setTimeout(ajusta, 60);
+  }
+  function seccionTitulo(x){ var k=secDe(x), S=(window.SG_SECCIONES_SESION||[]).filter(function(y){ return y[0]===k; })[0]; return S?S[1]:''; }
+  /** La clase entera, también con las secciones que ha quitado (para la miniatura de cada sección en la rueda). */
+  function todasLasSecciones(){
+    var clave=claveSes(); if(OJO.secc&&OJO.secc.clave===clave) return OJO.secc.L;
+    var lista=semanas(), s=lista[st.sem-1]||lista[0], L=[];
+    OJO.todasSecc=true;
+    try{ L=st.act?construirActividad(st.act):st.pres&&hayPresentacion()?construirEmbarque(lista[0]||s,lista.length):construir(s,lista.length); }catch(e){ L=st.todas||[]; }
+    finally{ OJO.todasSecc=false; }
+    OJO.secc={clave:clave, L:L}; return L;
+  }
+  function opcionesSesion(){
+    var o=[], hoy=Number(st.semHoy)||0;
+    if(hayPresentacion()) o.push({v:'0', t:'La presentación de la asignatura'});
+    semanas().forEach(function(x){
+      var pl=Number(x.tema_n)?planeta(x.tema_n):null;
+      o.push({v:String(x.sem), t:'Semana '+x.sem+(Number(x.tema_n)?' · Tema '+x.tema_n:'')+(pl?' · '+pl[1]:'')+(Number(x.sem)===hoy?' (esta semana)':'')});
+      if(window.SG_SES_ACT&&st.tipo!=='PUA') ACTS.forEach(function(a){ if(Number(a.sem)===Number(x.sem)) o.push({v:'a'+a.n, t:'La sesión de la Actividad '+a.n}); });
+    });
+    if(window.SG_SES_ACT&&st.tipo==='PUA') ACTS.forEach(function(a){ o.push({v:'a'+a.n, t:'La sesión de la Actividad '+a.n}); });
+    return o;
+  }
+  /** Lo que la rueda «Configurar diapositivas» necesita para enseñar ESTA clase de verdad (SG.CFGSESION, opción `diapos`). */
+  function vistaRueda(){
+    var M=window.GP&&window.GP.mazo, N=window.GP&&window.GP.notas;
+    if(!M||!M.vistaPrevia||!ojoOn()||st.alumno||!st.todas||!st.todas.length) return null;
+    if(N) oirPerfil();
+    OJO.secc=null;   // (las miniaturas de las secciones, con lo último que haya llegado del grupo)
+    var V={
+      items:function(){ return (st.todas||[]).map(function(sl){ return { k:sl.oj||sl.k, titulo:sl.rot||sl.k, eti:seccionTitulo(sl), sl:sl }; }); },
+      titulo:function(){ var o=opcionesSesion().filter(function(x){ return x.v===valorSesion(); })[0]; return o?o.t:''; },
+      semanas:opcionesSesion(), valor:valorSesion,
+      cambiar:function(v){ var mA=/^a\d$/.test(v); irASesion(mA?v:Number(v), 0); },
+      miniatura:function(it, caja){ miniaturaDe(it.sl, caja); },
+      miniSeccion:function(k, caja){ var sl=todasLasSecciones().filter(function(x){ return secDe(x)===k; })[0]; if(!sl) return false; miniaturaDe(sl, caja); return true; },
+      ojo:{ ocultas:ocultasOjo, fijo:function(it){ return OJO_FIJAS[it.sl&&it.sl.k]||''; },
+        alternar:function(it, oculta){
+          if(!N||!N.guardarOcultas) return Promise.reject(new Error('esta página no puede guardarlo: recárgala'));
+          if(!NOTAS.perfil) return Promise.reject(new Error('entra con tu cuenta de docente'));
+          var ses=claveSes(), antes=(NOTAS.perfil.mazos||{})[ses], lista=M.ocultas(M.ocultar(antes, it.k, oculta));
+          return N.guardarOcultas(ses, lista).then(function(l){
+            // (la escucha del perfil suele llegar antes; si no, se pone aquí)
+            if(JSON.stringify(ocultasOjo())!==JSON.stringify(l)){ var mz=Object.assign({}, NOTAS.perfil.mazos||{}); mz[ses]=Object.assign({}, antes||{}, {ocultas:l});
+              NOTAS.perfil=Object.assign({}, NOTAS.perfil, {mazos:mz}); repintarOjo(); }
+          });
+        } },
+      notas:N?{ ver:function(it){ var e=guionDe(it.sl); return { lineas:e.guion||[], propias:!!e.propio }; },
+        guardar:function(it, lin){ return N.guardarMia(claveSes(), it.sl.k, lin, guionPorDefecto(it.sl)); },
+        original:function(it){ return N.guardarMia(claveSes(), it.sl.k, [], guionPorDefecto(it.sl)); },
+        puede:function(){ return !!NOTAS.perfil; }, html:function(lin){ return N.html(lin); } }:null,
+      rejilla:null
+    };
+    OJO.vista=V; NOTAS.rueda=V;   // (el perfil cambia → V.rejilla.alDia(): el ojo y las notas, al día)
+    return V;
+  }
+  function valorSesion(){ return st.act?'a'+st.act:st.pres?'0':String(st.sem); }
   var FIJAS_SESION=['portada','embarque_portada','ticket_form','directo','hasta'];
   function enSuOrden(todo){
     var O=window.GP&&window.GP.ordena, o=ordenGuardado();
@@ -3072,7 +3170,9 @@
   // (escuchar el perfil una vez: las notas de la clase y las de la rueda, al día)
   function oirPerfil(){
     var N=window.GP&&window.GP.notas; if(!N||NOTAS.oye||!st.yo) return;
-    NOTAS.oye=N.escucharPerfil(function(p){ NOTAS.perfil=p; if(NOTAS.oye) publicarNotas(); if(NOTAS.rueda&&NOTAS.rueda.rejilla) NOTAS.rueda.rejilla.alDia(); })||true;
+    NOTAS.oye=N.escucharPerfil(function(p){ var antes=JSON.stringify(ocultasOjo()); NOTAS.perfil=p;
+      if(NOTAS.oye&&JSON.stringify(ocultasOjo())!==antes) repintarOjo();   // 29-nov · el ojo: lo que ha ocultado, fuera de su clase
+      if(NOTAS.oye) publicarNotas(); if(NOTAS.rueda&&NOTAS.rueda.rejilla) NOTAS.rueda.rejilla.alDia(); })||true;
   }
   // 19-oct · las notas de cada diapositiva de esta clase, editables en la rueda «Configurar las diapositivas» (GP.mazo.notasRejilla)
   function notasRueda(){
@@ -3187,8 +3287,11 @@
   /** En la presentación: la diapositiva del mando (como la sigue el recluta, sin bloqueos ni rótulos). */
   function seguirMando(s){
     if(!s||!st.slides.length) return;
+    // 29-nov · las que el docente oculta con el ojo, tampoco en la presentación (van en su mazo)
+    var oj=s.mazo&&Array.isArray(s.mazo.ojo)?s.mazo.ojo.map(String):[], otroOjo=JSON.stringify(oj)!==JSON.stringify(PZ.ojo||[]); PZ.ojo=oj;
     if(!!s.pres!==!!st.pres || Number(s.act||0)!==Number(st.act||0) || (Number(s.sem)&&Number(s.sem)!==Number(st.sem))){
       st.pres=!!s.pres; st.act=Number(s.act)||0; if(Number(s.sem)) st.sem=Number(s.sem); st.i=0; pintar(); }
+    else if(otroOjo) pintar();
     var va=dondeVa(s), i=va.i;
     if(i>=0&&i!==st.i) ir(i, false, true);
     if(i>=0&&i===st.i&&s.f!=null){ var sl=st.slides[i], f=Math.max(0, Math.min((sl&&sl.frag)||0, Number(s.f)||0)); if(f!==st.f){ st.f=f; frags(); } }
@@ -3457,6 +3560,8 @@
     if(DIFERIDO&&st.alumno&&!st.pres&&!st.act) st.slides=paraDiferido(st.slides, s);   // 26-sep · menos paja para el recluta
     else if(sinCuentaSemana()&&!st.pres&&!st.act) st.slides=paraSinCuenta(st.slides, s);   // 17-nov · y sin cuenta, solo lo de la asignatura
     if(DIFERIDO) st.slides=[diaSemanas(lista)].concat(st.slides);   // 25-sep · en diferido, el índice de semanas delante
+    st.slides=conOjo(st.slides);   // 29-nov · sin las que este docente oculta con el ojo (en la rueda, todas)
+    if(OJO.sigue){ var iOj=st.slides.map(function(x){ return x.oj; }).indexOf(OJO.sigue); if(iOj>=0) st.i=iOj; OJO.sigue=null; }
     if(DIF_ELEGIDA && st.i===0 && st.slides.length>1) st.i=1;
     if(st.i>=st.slides.length) st.i=st.slides.length-1;
     if(st.i<0) st.i=0;
@@ -3635,6 +3740,7 @@
     setTimeout(function(){
       var sl=st.slides[st.i]; if(!sl) return;
       if(SG.GUIA.activa() && !forzar) return;
+      if(!forzar && document.querySelector('.cfg-capa')) return;   // 29-nov · preparando en la rueda: la guía, después (no encima)
       var cands=GUIAS.filter(function(g){ return (g.k ? g.k===sl.k : true) && (!g.cuando || g.cuando(sl)); });
       // primero las de esta diapositiva; las generales, solo si no hay otra
       cands.sort(function(a,b){ return (b.k||b.pri?1:0)-(a.k||a.pri?1:0); });
@@ -3747,8 +3853,10 @@
    */
   function mazoParaEmitir(){
     var ks=st.slides.map(function(x){ return x.k; });
-    return { quien:String(st.miNombre||''), off:apagadas(), orden:ordenGuardado(),
+    var m={ quien:String(st.miNombre||''), off:apagadas(), orden:ordenGuardado(),
       panel:ks.indexOf('genially')>=0 ? panelPropio() : '', ks:ks };
+    var oj=st.alumno?[]:ocultasOjo(); if(oj.length) m.ojo=oj.slice(0,120);   // 29-nov · las que oculta con el ojo (sin ojo, el mazo de siempre)
+    return m;
   }
   /**
    * 🔴 16-oct · LA EMISIÓN ES DEL MOTOR (GamificaPro sdk/directo.js, `GP.directo.emisor`, común con DPG), con lo mismo que se publicó
@@ -3815,7 +3923,7 @@
     var i=indiceDe(s.k, s.n); return {i:i, exacto:i>=0};
   }
   // (lo que monta el mazo; la lista `ks` no: solo sirve para el plan B, y con el docente en los dos tramos del Genially cambia sin que cambie nada)
-  function firmaMazo(s){ var m=s&&s.mazo; return m&&typeof m==='object' ? JSON.stringify([m.quien, m.off, m.orden, m.panel]) : ''; }
+  function firmaMazo(s){ var m=s&&s.mazo; return m&&typeof m==='object' ? JSON.stringify([m.quien, m.off, m.orden, m.panel, m.ojo||[]]) : ''; }
   function seguirDocente(){
     if(!st.alumno||!st.per||SEG.parar) return;
     var M=window.SG&&window.SG.MOTOR; if(!M||!M.vigilarEnVivo) return;
@@ -3987,7 +4095,10 @@
     Array.prototype.forEach.call(root.querySelectorAll('[data-ses-ventana]'),function(b){ b.onclick=function(){ abrirEnVentana(); }; });
     var bCfg=document.getElementById('prep-cfg');
     if(bCfg) bCfg.onclick=function(){
-      window.SG.CFGSESION.abrir({ per:st.per, grupo:st.nombre||st.per, nombre:st.miNombre, off:apagadas(), orden:ordenGuardado(), verSesion:false, notas:notasRueda(),
+      // 29-nov · con las diapositivas de verdad de la clase que se prepara (y su ojo); sin la pieza, las notas sueltas, como antes
+      var vista=vistaRueda();
+      window.SG.CFGSESION.abrir({ per:st.per, grupo:st.nombre||st.per, nombre:st.miNombre, off:apagadas(), orden:ordenGuardado(), verSesion:false, diapos:vista, notas:vista?null:notasRueda(),
+        alCerrar:function(){ OJO.vista=null; if(NOTAS.rueda&&NOTAS.rueda===vista) NOTAS.rueda=null; },
         // 10-oct · y al reordenar, igual
         alOrdenar:function(o){ var S=Object.assign({}, st.ordenDelGrupo||(st.d&&st.d.modOrdenSesion)||{});
           if(o.length) S[st.miNombre]=o; else delete S[st.miNombre];

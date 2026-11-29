@@ -2614,7 +2614,7 @@ window.SG.CFGSESION = (function () {
     var medio = (O ? O.fusionar(orden || [], base()) : base()).filter(function (k) { return !FIJAS[k]; });
     return S.filter(function (x) { return x[0] === "portada"; }).concat(medio.map(function (k) { return de[k]; }), S.filter(function (x) { return x[0] === "directo"; }));
   }
-  function casillas(off, orden, asas) {
+  function casillas(off, orden, asas, vivo) {
     var hay = window.SG_CAPTURAS_SESION || [];
     return '<div class="m-secciones' + (asas ? ' m-ordena' : '') + '">' + enOrden(orden).map(function (x) {
       var k = x[0], modo = x[3] || "", sc = SIN_CAPTURA[k] || ["video", "Sale cuando esa semana tiene algo que enseñar"], L = off || [];
@@ -2623,7 +2623,9 @@ window.SG.CFGSESION = (function () {
       var nota = modo === "off" ? '<i class="m-sec-def">Apagada de serie: márcala si la quieres</i>'
                : modo === "tema" ? '<i class="m-sec-def">De serie, solo en la primera clase de cada tema · <span class="m-sec-todas"><input type="checkbox" data-todas="' + e(k) + '"' + (L.indexOf("+" + k) >= 0 ? " checked" : "") + '> en todas</span></i>' : "";
       var etiqueta = '<label class="m-sec"><input type="checkbox" data-sec="' + e(k) + '" data-modo="' + e(modo) + '"' + (marcada ? " checked" : "") + '>' +
-        (hay.indexOf(k) >= 0 ? '<img class="m-sec-img" src="assets/img/sesion/' + e(k) + '.jpg" alt="" loading="lazy" width="480" height="270">'
+        // 29-nov · abierta desde la sesión: la diapositiva DE VERDAD de esa sección en la clase que se prepara (vivo); si no, la captura
+        (vivo ? '<span class="m-sec-img vivo" data-mini-sec="' + e(k) + '"></span>'
+         : hay.indexOf(k) >= 0 ? '<img class="m-sec-img" src="assets/img/sesion/' + e(k) + '.jpg" alt="" loading="lazy" width="480" height="270">'
                              : '<span class="m-sec-img sin">' + ico(sc[0]) + '<small>' + e(sc[1]) + '</small></span>') +
         '<span><b>' + e(x[1]) + '</b><em>' + e(x[2]) + '</em>' + nota + '</span></label>';
       if (!asas) return etiqueta;
@@ -2631,12 +2633,12 @@ window.SG.CFGSESION = (function () {
         : '<div class="m-sec-fila" data-ordena="' + e(k) + '"><button type="button" class="m-sec-asa" data-ordena-asa title="Arrástrala para cambiar su orden" aria-label="Mover «' + e(x[1]) + '»: arrástrala o usa las flechas">⠿</button>' + etiqueta + '</div>';
     }).join("") + '</div>';
   }
-  function bloque(off, orden, asas) {
+  function bloque(off, orden, asas, vivo) {
     return '<div class="card m-sesion"><h3>Tu sesión en directo</h3>' +
       '<p class="small muted">Marca lo que quieres en tu presentación. De serie sale lo esencial: la Nave de ejemplo y el mensaje de la semana van apagados, y el ranking, quién hizo los retos y la oferta salen en la primera clase de cada tema. Lo que quites tampoco lo ve tu alumnado cuando te sigue. ' +
       'Cada semana solo aparece lo que ese día tiene algo que enseñar.' +
       (asas ? ' <b>Para cambiar el orden, arrastra cada sección por ⠿</b> (o usa las flechas del teclado): vale para todas las semanas, y tu alumnado te sigue en ese orden. La portada y «En directo» no se mueven.' : '') +
-      '</p>' + casillas(off, orden, asas) +
+      '</p>' + casillas(off, orden, asas, vivo) +
       '<p class="small m-sec-msg" id="m-sec-msg" aria-live="polite"></p></div>';
   }
   /** Lo tuyo dentro del mapa `stargate.sesiones` del grupo, leído y escrito al momento (otro docente puede haber tocado lo suyo). */
@@ -2660,12 +2662,21 @@ window.SG.CFGSESION = (function () {
   function abrir(o) {
     o = o || {};
     var ASAS = !!(window.GP && window.GP.ordena && o.nombre);
+    // 29-nov · desde la sesión, las diapositivas de verdad de la clase que se prepara, cada una con su ojo (GamificaPro GP.mazo.vistaPrevia)
+    var D = o.diapos && window.GP && window.GP.mazo && window.GP.mazo.vistaPrevia ? o.diapos : null;
+    var vista = D ? '<div class="card m-vista"><div class="m-vista-cab"><h3>Así saldrá tu clase</h3>' +
+        ((D.semanas || []).length > 1 ? '<label class="m-vista-sem"><span>Preparar</span><select data-cfg-sem>' + D.semanas.map(function (x) {
+          return '<option value="' + e(x.v) + '"' + (x.v === D.valor() ? " selected" : "") + '>' + e(x.t) + '</option>'; }).join("") + '</select></label>'
+          : '<b class="m-vista-t">' + e(D.titulo()) + '</b>') + '</div>' +
+        '<p class="small muted">Las diapositivas de verdad de esta clase, en su orden. <b>Pulsa el ojo</b> de cualquiera para ocultarla: no saldrá cuando des esta clase en directo, ni a quien te sigue. <b>Solo cambia para ti</b>: el resto del equipo docente la sigue viendo. Pulsa una miniatura para verla en grande y leer o editar sus notas.</p>' +
+        '<div class="m-vista-r"></div></div>' : '';
     var capa = document.createElement("div");
     capa.className = "cfg-capa"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true");
     capa.innerHTML = '<div class="cfg-caja">' +
       '<div class="cfg-cab">' + ico("ajustes", true) + '<div><b>Configurar las diapositivas</b><span>' + e(o.grupo || o.per || "") + '</span></div>' +
         '<button type="button" class="btn min" data-cfg-x>Cerrar</button></div>' +
-      (o.nombre ? bloque(o.off || [], o.orden || [], ASAS) + '<p class="cfg-pie"><button type="button" class="btn min" data-cfg-todo>Marcar todo</button>' +
+      vista +
+      (o.nombre ? bloque(o.off || [], o.orden || [], ASAS, !!(D && D.miniSeccion)) + '<p class="cfg-pie"><button type="button" class="btn min" data-cfg-todo>Marcar todo</button>' +
                   (ASAS ? ' <button type="button" class="btn min" data-cfg-orden>Orden de serie</button>' : '') +
                   (o.verSesion === false ? '' : ' <a class="btn min" href="sesion.html?per=' + encodeURIComponent(o.per || "") + '" target="_blank" rel="noopener">Ver la sesión ↗</a>') + '</p>'
                 : '<p class="muted">No te encuentro en el equipo docente de este grupo.</p>') +
@@ -2677,7 +2688,25 @@ window.SG.CFGSESION = (function () {
     document.body.appendChild(capa);
     var notas = capa.querySelector(".m-notas-r") ? window.GP.mazo.notasRejilla(capa.querySelector(".m-notas-r"), { items: o.notas.items, notas: o.notas }) : null;
     if (o.notas) o.notas.rejilla = notas;
-    var cerrar = function () { if (notas) notas.quitar(); if (o.notas) o.notas.rejilla = null; capa.remove(); document.removeEventListener("keydown", tecla); };
+    var vp = D ? window.GP.mazo.vistaPrevia(capa.querySelector(".m-vista-r"), { items: D.items(), miniatura: D.miniatura, ojo: D.ojo, notas: D.notas,
+      vacio: "Esta clase no tiene diapositivas." }) : null;
+    if (D) D.rejilla = vp;
+    // (la miniatura de cada sección: la suya en esta clase o, si esta semana no sale, por qué)
+    var minisSec = function () {
+      if (!D || !D.miniSeccion) return;
+      Array.prototype.forEach.call(capa.querySelectorAll("[data-mini-sec]"), function (c) {
+        var k = c.getAttribute("data-mini-sec"), sc = SIN_CAPTURA[k] || ["video", "Sale cuando esa semana tiene algo que enseñar"], hay = false;
+        c.innerHTML = ""; c.classList.remove("sin");
+        try { hay = D.miniSeccion(k, c); } catch (err) { hay = false; }
+        if (!hay) { c.classList.add("sin"); c.innerHTML = ico(sc[0]) + '<small><b>No sale en esta clase.</b> ' + e(sc[1]) + '</small>'; }
+      });
+    };
+    var alDiaVista = function () { if (vp) vp.pintar(D.items()); };
+    minisSec();
+    var sel = capa.querySelector("[data-cfg-sem]");
+    if (sel) sel.onchange = function () { D.cambiar(sel.value); alDiaVista(); minisSec(); };
+    var cerrar = function () { if (notas) notas.quitar(); if (o.notas) o.notas.rejilla = null; if (vp) vp.quitar(); if (D) D.rejilla = null;
+      capa.remove(); document.removeEventListener("keydown", tecla); if (typeof o.alCerrar === "function") o.alCerrar(); };
     var tecla = function (ev) { if (ev.key === "Escape") cerrar(); };
     document.addEventListener("keydown", tecla);
     capa.addEventListener("click", function (ev) { if (ev.target === capa || ev.target.closest("[data-cfg-x]")) cerrar(); });
@@ -2696,6 +2725,7 @@ window.SG.CFGSESION = (function () {
       try {
         await guardar(o.per, o.nombre, off);
         if (typeof o.alGuardar === "function") o.alGuardar(off);
+        alDiaVista();   // (29-nov · lo que sale en «Así saldrá tu clase», con esa sección puesta o quitada)
         if (window.SG_ENSAYO === 1 && off.length && window.SG.rastroAcademia) window.SG.rastroAcademia({ rueda: true });   // (la consola de ensayo SÍ guarda)
         var quitas = off.filter(function (k) { return k.charAt(0) !== "+"; }).length;
         msg.textContent = "✓ Guardado" + (quitas ? " · quitas " + quitas + (quitas === 1 ? " sección" : " secciones") : "");
@@ -2717,6 +2747,7 @@ window.SG.CFGSESION = (function () {
       try {
         await guardarOrden(o.per, o.nombre, suyo);
         if (typeof o.alOrdenar === "function") o.alOrdenar(suyo);
+        alDiaVista();
         msg.textContent = suyo.length ? "✓ Guardado el orden: tu clase sale así" : "✓ Guardado: el orden de serie";
       } catch (err) { msg.textContent = "No se ha podido guardar el orden: " + (err.message || err); }
     };
@@ -2729,7 +2760,7 @@ window.SG.CFGSESION = (function () {
         ordena([]);
       };
     }
-    var primera = capa.querySelector(".m-sec input"); if (primera) primera.focus();
+    var primera = capa.querySelector("[data-cfg-sem]") || capa.querySelector(".m-sec input"); if (primera) primera.focus({ preventScroll: true });
     return capa;
   }
   return { casillas: casillas, bloque: bloque, guardar: guardar, guardarOrden: guardarOrden, abrir: abrir };
