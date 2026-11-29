@@ -94,6 +94,7 @@ c(!/\n\.lc-(tarjetas|tarjeta|mz|mz-c|visor|pasos|lado|manos|ia|lista|chips|escal
 const trozo = (re) => (SES.match(re) || [""])[0];
 const codigo = [
   trozo(/function esc\(s\)\{[^\n]*\n/), trozo(/function fuerte\(t\)\{[^\n]*\n/), trozo(/function cronoRelampago\(min\)\{[\s\S]*?\n  \}/),
+  trozo(/  function tituloReto\(txt\)\{[^\n]*\n/), trozo(/  function etiquetaReto\(txt\)\{[^\n]*\n/), trozo(/  function botonReto\(id, txt\)\{[^\n]*\n/),
   trozo(/var LC_ICONO=[^\n]*\n/), trozo(/var LC_CORTO=\{[\s\S]*?\};/), trozo(/function diasLeccion\(s, L\)\{[\s\S]*?\n  \}/),
   trozo(/  var LC_PRAC=[\s\S]*?\n  function montarPractica\(modo\)\{[\s\S]*?\n  \}\n/),
   trozo(/  var LC_MZV=[\s\S]*?\n  function montarMatrizVivo\(el\)\{[\s\S]*?\n  \}\n/),
@@ -101,6 +102,7 @@ const codigo = [
 c(["function diasLeccion", "function cronoRelampago", "function montarPractica"].every(x => codigo.indexOf(x) >= 0), "sesion.js tiene diasLeccion (la llamada), el cronómetro del relámpago y la práctica en vivo");
 const diasDe = (st) => {
   const ctx = vm.createContext({ window: { SG_MATRIZ: MZ, SG_SES_ACT: ACT, SG_PRACTICA: global(SESH, "SG_PRACTICA") || {}, SG_MATRIZ_VIVO: global(SESH, "SG_MATRIZ_VIVO") || {}, SG: { MOTOR: { vigilarEnVivo() {} } }, L5: LEC["5"], L6: LEC["6"] },
+    RET: global(SESH, "SG_RETOS") || { REGULAR: [] },
     st, DIFERIDO: false, URL, montarCrono: function montarCrono() {}, capaFondo: () => '<div class="dia-fondo" aria-hidden="true"></div>' });
   vm.runInContext(LECJS, ctx);
   try { vm.runInContext(codigo + ";r6=diasLeccion({sem:6}, window.L6);r5=diasLeccion({sem:5}, window.L5)", ctx); } catch (e) { c(false, "diasLeccion se ejecuta", e.message); }
@@ -128,7 +130,14 @@ const dH = D6.filter(x => x.tipo === "manos")[0] || { html: "" };
 c(/<div class="lc-lado"><div class="rel-crono" data-min="25"><div class="rc-eyebrow"><img class=ico src=assets\/img\/iconos\/p\/tiempo\.png alt> El reloj de la práctica<\/div>/.test(dH.html),
   "   manos a la obra usa el cronómetro del relámpago (25 min), con su rótulo");
 c(/<li class="lc-consejo" style="--i:7"><img class=ico src=assets\/img\/iconos\/p\/diana\.png alt> <div>/.test(dH.html), "   el consejo, con su diana, en el hueco de los siete pasos");
-c(/<\/div><\/div><div class="lc-practica lc-pr-manos" aria-live="polite">/.test(dH.html) && typeof dH.montar === "function", "   y el tablero de la práctica al lado del reloj (el docente, en directo)");
+c(/<\/div><\/div>(<div class="lc-su-reto">[\s\S]*?<\/button><\/div>)?<div class="lc-practica lc-pr-manos" aria-live="polite">/.test(dH.html) && typeof dH.montar === "function", "   y el tablero de la práctica al lado del reloj (el docente, en directo)");
+// 🔴 29-nov · cada «Manos a la obra» dice a qué reto sirve, con «Ver el reto»
+c(/<div class="lc-su-reto"><p>Esta práctica es el primer paso de la <b>Actividad 2<\/b>[\s\S]*data-ver-reto="X2"/.test(dH.html), "   la práctica dice a qué reto sirve (semana 6: la Actividad 2), con «Ver el reto»");
+const D9 = (() => { try { return vm.runInContext("diasLeccion({sem:9}, " + JSON.stringify(LEC["9"]) + ")", ctxS); } catch (e) { return []; } })();
+const d9 = D9.filter(x => x.tipo === "manos")[0] || { html: "" };
+c(/es vuestro reto relámpago «Mide con método»<\/b>: se hace aquí, en clase/.test(d9.html) && /data-ver-reto="L5"/.test(d9.html), "   tema 5: «CoRubrics en directo» ES el relámpago «Mide con método» (L5)");
+c(Object.keys(LEC).every(k => { const t = (LEC[k].dias || []).map(d => d.tipo); return t.indexOf("manos") < 0 || t.indexOf("ia") < 0 || t.indexOf("ia") < t.indexOf("manos"); }),
+  "   el prompt de la IA va ANTES de «Manos a la obra» (29-nov · Norberto: «este prompt debería aparecer antes de la tarea»)");
 const dG = D6.filter(x => x.tipo === "galeria")[0] || { html: "" };
 c(/<h2>[^<]*<\/h2><div class="lc-practica lc-pr-galeria"[\s\S]*<div class="lc-visor" hidden>[\s\S]*<iframe title="Lo que ha creado"/.test(dG.html), "   la galería: lo que han creado, con el visor de la pieza");
 const al = diasDe({ per: "per-16450", alumno: true, profeMio: "Norberto Cuartero" }).D6;

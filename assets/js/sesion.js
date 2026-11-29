@@ -904,7 +904,7 @@
         return '<div class="ant-f" style="--i:'+i+'">'
           +(f.ins?'<img class="ant-ins" src="assets/img/insignias/'+esc(f.ins)+'.webp" alt="">':'<span class="ant-ins vacia"><img class=ico src=assets/img/iconos/p/llave.png alt></span>')
           +'<div class="ant-txt"><div class="ant-cab"><span class="ant-et">'+etiquetaReto(f.txt)+'</span><b>«'+esc(tituloReto(f.txt))+'»</b>'
-          +'<span class="ant-n"><b>'+f.hechos.length+'</b> de '+gente.length+'</span></div>'
+          +botonReto(f.id)+'<span class="ant-n"><b>'+f.hechos.length+'</b> de '+gente.length+'</span></div>'
           +(f.hechos.length?caras(f.hechos, 12, null, function(p){ return ' data-ficha="'+esc(p.fid||p.ficha||'')+'" data-reto="'+esc(f.id)+'"'; })
                           :'<p class="sub">¿Quién será el primero?</p>')+'</div></div>';
       }).join('')+'</div>', '¿Os acordáis de '+(filas.length===1?'la misión':'las misiones')+' de la semana '+prev.sem+'?')+'</div>', montar: montarEvidencias};
@@ -1064,7 +1064,7 @@
       var elegidas=orden(todas.filter(function(x){ return mios[x.fichaId]; })).concat(orden(todas.filter(function(x){ return !mios[x.fichaId]; }))).slice(0,4);
       return {k:'reflexion', rot:'Lo que dijisteis', html:
         '<div class="dia reflex"><div class="kicker"><img class=ico src=assets/img/iconos/p/mensaje.png alt> Lo que dijisteis · '+etiquetaReto(r.txt)+' «'+esc(tituloReto(r.txt))+'»</div>'
-        +'<h2>'+esc(RF[r.id].titulo||'Lo que dijisteis')+'</h2>'
+        +'<h2>'+esc(RF[r.id].titulo||'Lo que dijisteis')+' '+botonReto(r.id)+'</h2>'
         +'<div class="rfx-lista n'+elegidas.length+'">'+elegidas.map(function(x,i){
           var p=quienEs(x.fichaId), t=String(x.texto||''), corto=t.length>380?t.slice(0,370).replace(/\s+\S*$/,'')+'…':t;
           var u=enlaceDe(String(x.enlace||'').split(/\s+/)[0]);
@@ -1107,6 +1107,35 @@
     var o=mazo.querySelector('.ses-ficha');
     o.querySelector('.ses-ficha-fondo').onclick=cerrarFicha; o.querySelector('.ses-ficha-x').onclick=cerrarFicha;
   }
+  /**
+   * 🔴 29-nov · «VER EL RETO», EN TODAS PARTES. Norberto: «añade botón para poder ver el reto al que hace referencia, si no, voy
+   * perdido (aplica a todo)». Donde una diapositiva nombra un reto («¿Quién las ha superado?», «Lo que dijisteis», «Manos a la
+   * obra»), un botón abre su enunciado en grande: insignia, qué hay que hacer (SG_AYUDA_RETOS, lo mismo que ve el recluta en su
+   * Nave), lo que da y su ejemplo. Se cierra como la ficha.
+   */
+  function botonReto(id, txt){ return id?'<button type="button" class="ver-reto" data-ver-reto="'+esc(id)+'"><img class=ico src=assets/img/iconos/p/diana.png alt> '+(txt||'Ver el reto')+'</button>':''; }
+  function abrirReto(id){
+    var mazo=root.querySelector('#mazo'); if(!mazo||!id) return;
+    cerrarFicha();
+    var cat=(RET[st.tipo==='PUA'?'PUA':'REGULAR']||RET.REGULAR||[]), r=cat.filter(function(x){ return x[0]===id; })[0]||(RET.REGULAR||[]).filter(function(x){ return x[0]===id; })[0];
+    var txt=r?r[1]:id, ins=insigniaDe(id), b=ins?badge(ins):null, pide=AYU[id]||'', pr=premioDe(id), xp=Number(pr[1])||0;
+    var ej=(window.SG_EJEMPLOS||{})[id];
+    mazo.insertAdjacentHTML('beforeend','<div class="ses-ficha" role="dialog" aria-label="El reto '+esc(tituloReto(txt))+'"><div class="ses-ficha-fondo"></div>'
+      +'<div class="fr-caja fr-reto"><button type="button" class="ses-ficha-x" aria-label="Cerrar">×</button>'
+      +'<div class="fr-cab">'+(ins?'<img class="fr-av fr-ins-g" src="assets/img/insignias/'+esc(ins)+'.webp" alt="">':'')
+      +'<div><div class="eyebrow amber"><img class=ico src=assets/img/iconos/p/diana.png alt> '+etiquetaReto(txt)+(xp?' · '+xp+' xp':'')+(b&&b.nombre?' · insignia «'+esc(b.nombre)+'»':'')+'</div>'
+      +'<h3>«'+esc(tituloReto(txt))+'»</h3></div></div>'
+      +(pide?'<div class="pide"><div class="et">Qué hay que hacer</div><p>'+esc(pide)+'</p></div>':'<p class="sub">El enunciado completo está en la Nave, en «Retos».</p>')
+      +(ej?'<p class="reto-ej"><a class="btn min" href="ejemplo.html?reto='+esc(id)+'" target="_blank" rel="noopener">Ver un ejemplo · '+esc(ej.titulo||'')+' &#8599;</a></p>':'')
+      +'</div></div>');
+    var o=mazo.querySelector('.ses-ficha');
+    o.querySelector('.ses-ficha-fondo').onclick=cerrarFicha; o.querySelector('.ses-ficha-x').onclick=cerrarFicha;
+  }
+  root.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest&&e.target.closest('[data-ver-reto]'); if(!b) return;
+    e.stopPropagation(); e.preventDefault();
+    abrirReto(b.getAttribute('data-ver-reto'));
+  });
   root.addEventListener('click',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('[data-leer]'); if(!b) return;
     e.stopPropagation();
@@ -1264,19 +1293,22 @@
     var ks=Object.keys(por); if(ks.length<2) return null;
     var E=(st.d&&st.d.escuadrones)||[];
     var filas=ks.map(function(k){ var v=por[k], e=E.filter(function(x){ return x.comandante===k; })[0]||{};
-      return { cmd:k, nombre:e.nombre||k, emblema:e.emblema||'', media:Math.round(v.reduce(function(a,b){return a+b;},0)/v.length), n:v.length }; })
+      return { cmd:k, nombre:e.nombre||k, emblema:e.emblema||'', total:v.reduce(function(a,b){return a+b;},0), media:Math.round(v.reduce(function(a,b){return a+b;},0)/v.length), n:v.length }; })
       .sort(function(a,b){ return b.media-a.media; });
     var max=filas[0].media||1, lider=filas[0].cmd;
     // 5-oct · la carrera: salen en orden alfabético y con la barra a cero; al acabar se reordenan (montarCarrera)
     filas=filas.slice().sort(function(a,b){ return String(a.nombre).localeCompare(String(b.nombre),'es'); });
     return {k:'escuadrones', rot:'Escuadrones', montar:montarCarrera, html:
-      '<div class="dia escuadrones"><div class="kicker"><img class=ico src=assets/img/iconos/p/escudo.png alt> Entre escuadrones · xp de media</div><h2>¿Qué escuadrón va delante?</h2>'
+      // 🔴 29-nov · Norberto: «debe ser proporcional al número de estudiantes… si no, es INJUSTO». Ya lo era (la media: la xp de todo
+      // el escuadrón entre sus reclutas), pero no se decía: ahora el rótulo, cada fila y el pie lo cuentan.
+      '<div class="dia escuadrones"><div class="kicker"><img class=ico src=assets/img/iconos/p/escudo.png alt> Entre escuadrones · xp por recluta</div><h2>¿Qué escuadrón va delante?</h2>'
       +'<div class="esc-lista carrera">'+filas.map(function(f,i){
         return '<div class="esc-f'+(f.cmd===st.miNombre?' mio':'')+'" style="--i:'+i+'" data-media="'+f.media+'"'+(f.cmd===lider?' data-lider':'')+'>'
           +(f.emblema?'<img class="esc-emb" src="'+esc(f.emblema)+'" alt="">':'<span class="esc-emb vacia"><img class=ico src=assets/img/iconos/p/escudo.png alt></span>')
           +'<span class="esc-nom"><b><img class="ico esc-corona" src=assets/img/iconos/p/corona.png alt> '+esc(f.nombre)+'</b><em>Comandante '+esc(String(f.cmd).replace(/^comandante\s+/i,''))+' · '+f.n+' reclutas</em></span>'
-          +'<span class="esc-bar"><i style="--w:'+Math.round(f.media*100/max)+'%"></i></span><span class="esc-xp"><b data-cuenta="'+f.media+'">0</b> xp</span></div>';
-      }).join('')+'</div></div>'};
+          +'<span class="esc-bar"><i style="--w:'+Math.round(f.media*100/max)+'%"></i></span><span class="esc-xp" title="'+f.total.toLocaleString('es-ES')+' xp entre '+f.n+' reclutas"><b data-cuenta="'+f.media+'">0</b> xp<em>por recluta</em></span></div>';
+      }).join('')+'</div>'
+      +'<p class="esc-pie">Cuenta la <b>media</b>: la xp de todo el escuadrón entre sus reclutas. Un escuadrón no gana por ser más grande, sino porque cada recluta suma.</p></div>'};
   }
 
   function montarCarrera(el){
@@ -1392,10 +1424,14 @@
   function diasTicket(lista, i){
     if(!window.SG_TICKETS_API||!st.per||i<=0) return [];
     var ant=i-1;    // la última semana del tema anterior
+    // 🔴 29-nov · Norberto: «estoy en la presentación del tema 5, hace referencia (o debería) al del tema 4». Lo era, pero
+    // no lo decía: el rótulo nombra el tema (número y nombre), no «el tema anterior».
+    var sa=lista[ant]||{}, na=Number(sa.tema_n)||0, nom=String(sa.tema||'').replace(/\s*\(cont\.\)/,'').replace(/^Tema\s*\d+\s*[·:.-]?\s*/i,'');
+    var rotT=na?'El ticket del tema '+na+(nom?' · '+esc(nom):''):'El ticket del tema anterior';
     return [
       {k:'ticket', sec:'ticket', rot:'Cómo os fue', html:
         '<div class="dia ticket"><img class="tk-neb" src="assets/img/personajes/nebula.png" alt="">'
-        +'<div class="tk-cuerpo"><div class="kicker"><img class=ico src=assets/img/iconos/p/notas.png alt> El ticket del tema anterior</div><h2>Cómo os fue</h2>'
+        +'<div class="tk-cuerpo"><div class="kicker"><img class=ico src=assets/img/iconos/p/notas.png alt> '+rotT+'</div><h2>Cómo os fue</h2>'
         +'<div id="ses-tk"><p class="sub">Leyendo vuestras respuestas…</p></div></div></div>',
        montar: function(el){ return montarTicket(el, lista, ant, 'notas'); }},
       diaTicketEscuadron(function(v){ return esDelTema(v, lista, ant); }, String(Number(lista[ant]&&lista[ant].tema_n)||0),
@@ -1403,7 +1439,7 @@
       // 10-oct · con las preguntas nuevas («Algo positivo» y «Algo a mejorar») ya no son solo dudas: «Lo que escribisteis»
       {k:'ticket_dudas', sec:'ticket', rot:'Lo que escribisteis', html:
         '<div class="dia ticket"><img class="tk-neb" src="assets/img/personajes/nebula.png" alt="">'
-        +'<div class="tk-cuerpo"><div class="kicker"><img class=ico src=assets/img/iconos/p/mensaje.png alt> El ticket del tema anterior</div><h2>Lo que escribisteis</h2>'
+        +'<div class="tk-cuerpo"><div class="kicker"><img class=ico src=assets/img/iconos/p/mensaje.png alt> '+rotT+'</div><h2>Lo que escribisteis</h2>'
         +'<div id="ses-tk"><p class="sub">Leyendo vuestras respuestas…</p></div></div></div>',
        montar: function(el){ return montarTicket(el, lista, ant, 'textos'); }}
     ];
@@ -1590,8 +1626,11 @@
         if(!salen.length) return nada(A.textos.length
           ? 'Lo que escribieron sobre <b>'+esc(tema)+'</b> no se proyecta: lo has ocultado o no aportaba (menos de 3 palabras, «No», «Ninguna»…).'
           : 'Nadie escribió nada sobre <b>'+esc(tema)+'</b>. Animadles a hacerlo en el ticket del tema que empieza hoy: lo que preguntéis ahí se responde en clase.');
-        caja.innerHTML='<div class="tk-ecos">'+salen.map(function(x,i){
-            return '<blockquote style="--i:'+i+'"'+(m.fijadas.indexOf(x.id)>=0?' class="fijada"':'')+'><span class="tk-de">'+esc(corto(x.c))+'</span>'+esc(x.v.length>240?x.v.slice(0,237)+'…':x.v)+'</blockquote>'; }).join('')+'</div>'
+        // 🔴 29-nov · ENTEROS, SIEMPRE. Norberto: «parece que el mensaje se corta… pon siempre los mensajes enteros». Se cortaba a 240
+        // letras (y la lupa ampliaba el texto ya cortado). Ahora va entero; si son largos, la letra baja un punto (.largos).
+        var largos=salen.some(function(x){ return String(x.v||'').length>240; });
+        caja.innerHTML='<div class="tk-ecos'+(largos?' largos':'')+'">'+salen.map(function(x,i){
+            return '<blockquote style="--i:'+i+'"'+(m.fijadas.indexOf(x.id)>=0?' class="fijada"':'')+'><span class="tk-de">'+esc(corto(x.c))+'</span>'+esc(x.v)+'</blockquote>'; }).join('')+'</div>'
           +(visibles.length>salen.length?'<p class="small muted">Y '+(visibles.length-salen.length)+' más.</p>':'');
         return;
       }
@@ -2788,7 +2827,7 @@
       cronometro:{montar:montarCrono, html:function(min){
         return cronoRelampago(min).replace(/(<div class="rc-eyebrow">)[\s\S]*?(<\/div>)/, '$1<img class=ico src=assets/img/iconos/p/tiempo.png alt> El reloj de la práctica$2'); }},
       // 11-nov (2) · la práctica en vivo: el tablero junto al reloj y la galería de enlaces (la pieza pone el visor)
-      extras:{manos:{html:function(){ return lcPracticaHtml('manos'); }, montar:montarPractica('manos')},
+      extras:{manos:{html:function(d){ return lcRetoDeLaPractica(d)+lcPracticaHtml('manos'); }, montar:montarPractica('manos')},
               galeria:{html:function(){ return lcPracticaHtml('galeria'); }, montar:montarPractica('galeria')},
               // 11-nov (3) · la matriz de la clase: el tema, abrir y cerrar, y la rejilla que se llena (GP.leccion.cruces)
               matrizvivo:{html:lcMatrizVivoHtml, montar:montarMatrizVivo}}
@@ -2883,6 +2922,35 @@
     if(t.toLowerCase()===String(LC_PRAC.atascado).toLowerCase()||/atascad/i.test(t)) return {k:'atascado'};
     return {k:'voy', txt:t};
   }
+  /**
+   * 🔴 29-nov · ¿RETO O TAREA DE CLASE? Norberto, en «Manos a la obra» del tema 5: «realmente no entiendo este reto. ¿Es reto o es
+   * tarea de clase?». Las dos cosas, y no lo decía: cada práctica lleva en el dato el reto al que sirve (`reto`, LECCIONES) y aquí
+   * se dice cuál es, si se hace entero en clase (relámpago) o es el primer paso de uno que se entrega después, con «Ver el reto».
+   */
+  function lcRetoDeLaPractica(d){
+    var id=d&&d.reto; if(!id) return '';
+    var r=(RET.REGULAR||[]).filter(function(x){ return x[0]===id; })[0]; if(!r) return '';
+    var t=tituloReto(r[1]), rel=/^L\d$/.test(id), act=/^X\d$/.test(id);
+    var que=rel?'Esta práctica <b>es vuestro reto relámpago «'+esc(t)+'»</b>: se hace aquí, en clase, y se registra en la Nave con el enlace.'
+      :act?'Esta práctica es el primer paso de la <b>'+esc(t.replace(/\s*entregada.*$/i,''))+'</b>: se termina y se entrega después.'
+      :'Esta práctica es el primer paso del <b>'+esc(etiquetaReto(r[1]).toLowerCase())+' «'+esc(t)+'»</b>: se termina en casa y se registra en la Nave.';
+    return '<div class="lc-su-reto"><p>'+que+'</p>'+botonReto(id)+'</div>';
+  }
+  /**
+   * 🔴 29-nov · EL TABLERO DE OTRA CLASE NO SE ENSEÑA COMO SI FUERA DE HOY. Norberto: «creo que se ha quedado colgado. Ahora estoy
+   * preparando la clase y aparece eso. En la clase anterior también aparecía». El tablero es la pregunta en directo del grupo: se
+   * queda abierta hasta que alguien la cierra, y al preparar la clase siguiente salían sus cifras y su «A ayudar». Ahora, un tablero
+   * abierto hace más de LC_PRAC_VIEJO se dice que es de otra clase (con su día), sin sus cifras, y se abre el de hoy con un botón
+   * (abrir uno nuevo sustituye al viejo); la galería tampoco enseña los enlaces de otra clase.
+   */
+  var LC_PRAC_VIEJO=6*36e5;
+  function msDe(t){
+    if(!t) return 0; if(typeof t==='number') return t; if(t.toMillis) return t.toMillis();
+    if(t.seconds!=null) return t.seconds*1000; if(t._seconds!=null) return t._seconds*1000;
+    var d=new Date(t).getTime(); return isNaN(d)?0:d;
+  }
+  function practicaVieja(p){ var ms=msDe(p&&p.t); return !!ms && Date.now()-ms>LC_PRAC_VIEJO; }
+  function diaCorto(p){ var ms=msDe(p&&p.t); if(!ms) return ''; try{ return new Date(ms).toLocaleDateString('es-ES',{weekday:'long', day:'numeric', month:'long'}); }catch(e){ return ''; } }
   function practicaPosible(){ return !st.alumno && !!st.per && !DIFERIDO && !!(window.SG&&window.SG.MOTOR&&window.SG.MOTOR.vigilarEnVivo); }
   function lcPracticaHtml(modo){
     if(practicaPosible()) return '<div class="lc-practica lc-pr-'+modo+'" aria-live="polite"><p class="lc-pr-cargando">Conectando con la clase…</p></div>';
@@ -2897,13 +2965,16 @@
       var cur={p:null, de:'', resp:[], ocupado:false}, pararR=null, vivo=true;
       var pinta=function(){
         if(!vivo) return;
-        var p=cur.p, abierta=!!(p&&p.abierta&&esPractica(p)), mia=cur.de&&p&&p.id===cur.de;
+        var p=cur.p, vieja=!!(p&&esPractica(p)&&practicaVieja(p)), abierta=!!(p&&p.abierta&&esPractica(p))&&!vieja, mia=cur.de&&p&&p.id===cur.de&&!vieja;
         var R=mia?cur.resp:[], E=R.map(function(r){ return {r:r, e:estadoPractica(r.texto)}; });
         var cuenta=function(k){ return E.filter(function(x){ return x.e.k===k; }); };
         var en=cuenta('enlace'), at=cuenta('atascado'), vo=cuenta('voy');
         var h='';
         if(modo==='manos'){
-          if(!abierta) h+='<button type="button" class="btn primary" data-lc-pr="abrir"'+(cur.ocupado?' disabled':'')+'>Abrir el tablero en sus móviles</button>'
+          if(vieja&&p.abierta) h+='<p class="lc-pr-viejo">Sigue abierto el tablero de otra clase'+(diaCorto(p)?' (del '+esc(diaCorto(p))+')':'')+'. Sus respuestas no se cuentan aquí.</p>'
+            +'<div class="lc-bots"><button type="button" class="btn primary" data-lc-pr="abrir"'+(cur.ocupado?' disabled':'')+'>Abrir el de hoy</button>'
+            +'<button type="button" class="btn min" data-lc-pr="cerrar"'+(cur.ocupado?' disabled':'')+'>Solo cerrarlo</button></div>';
+          else if(!abierta) h+='<button type="button" class="btn primary" data-lc-pr="abrir"'+(cur.ocupado?' disabled':'')+'>Abrir el tablero en sus móviles</button>'
             +'<p class="lc-pr-pista">Les sale en la Nave y en la sesión: «'+esc(LC_PRAC.voy)+'», «'+esc(LC_PRAC.atascado)+'» o pegar su enlace.'
             +(p&&p.abierta&&!esPractica(p)?' <b>Cierra la pregunta en directo que tienes abierta.</b>':'')+'</p>';
           else h+='<div class="lc-pr-cifras"><span class="lc-pr-c ok"><b>'+en.length+'</b> con enlace</span><span class="lc-pr-c voy"><b>'+vo.length+'</b> '+esc(LC_PRAC.voy.toLowerCase())+'</span>'

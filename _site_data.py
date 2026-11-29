@@ -1545,7 +1545,16 @@ LECCIONES = {
                   ("Citar y crear bibliografía con Word", "UNIR · vídeo",
                    "Las citas y la bibliografía automáticas de Word, paso a paso.",
                    "https://unir.cloud.panopto.eu/Panopto/Pages/Embed.aspx?id=8628b1c0-e940-4307-adf4-b0ca00cba4c3", "aparte")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu programación de aula, con IA, en 15 minutos", minutos=15,
+   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="Revisa tu programación con IA… y decide tú",
+        notas=["Pruébalo en directo con la programación que te pase alguien de la clase.",
+               "La IA inventa normativa y referencias con mucha seguridad: todo lo que cite, se comprueba."],
+        prompt="Actúa como docente experto en [etapa] y revisa esta programación de [área y curso] para [comunidad autónoma]: "
+               "[pega tu programación]. Dime si los objetivos, las actividades y la evaluación están alineados; qué actividades "
+               "no caben en [número] sesiones; y una medida de atención a la diversidad para [necesidad de tu grupo]. No la "
+               "reescribas: señala y justifica cada cambio.",
+        criterio=["¿Coincide con **tu currículo** (el de tu comunidad)?", "¿Lo harías **de verdad** con tu grupo y tu tiempo?",
+                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="L0", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu programación de aula, con IA, en 15 minutos", minutos=15,
         notas=["Comparte pantalla y hazlo tú a la vez con una unidad tuya: el generador, el chat y el documento.",
                "Abre el tablero al empezar; a los 15 minutos, que peguen su enlace aunque esté a medias. Es el relámpago «La hoja de ruta».",
                "Quien no esté dando clase, que use la unidad de sus prácticas o una que le gustaría dar."],
@@ -1561,15 +1570,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Vuestras hojas de ruta",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Abre dos o tres: ¿se abren sin pedir permiso? ¿Se ven los apartados y el índice?"]),
-   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="Revisa tu programación con IA… y decide tú",
-        notas=["Pruébalo en directo con la programación de alguien de la galería.",
-               "La IA inventa normativa y referencias con mucha seguridad: todo lo que cite, se comprueba."],
-        prompt="Actúa como docente experto en [etapa] y revisa esta programación de [área y curso] para [comunidad autónoma]: "
-               "[pega tu programación]. Dime si los objetivos, las actividades y la evaluación están alineados; qué actividades "
-               "no caben en [número] sesiones; y una medida de atención a la diversidad para [necesidad de tu grupo]. No la "
-               "reescribas: señala y justifica cada cambio.",
-        criterio=["¿Coincide con **tu currículo** (el de tu comunidad)?", "¿Lo harías **de verdad** con tu grupo y tu tiempo?",
-                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
  ]),
  2: dict(tema=1, parte="Tema 1 · 2.ª parte", titulo="Del boceto a la imagen", dias=[
    dict(tipo="tarjetas", rot="Para qué una imagen", kicker="Lo mínimo", titulo="Una imagen que se usa, no que adorna",
@@ -1604,7 +1604,16 @@ LECCIONES = {
                   ("Podcast Aula de Infantil", "Canal de aula · iVoox",
                    "Las canciones de clase, juntas en un canal para el alumnado y las familias.",
                    "https://www.ivoox.com/podcast-podcast-aula-infantil_sq_f153563_1.html", "aparte")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="De tu boceto a la imagen, con IA", minutos=15,
+   dict(tipo="ia", rot="La tarea, con IA", kicker="La IA, de ayudante", titulo="De la imagen a la tarea, con IA… y decide tú",
+        notas=["Pruébalo con una imagen que te pase alguien de la clase y elegid entre todos el mejor enunciado.",
+               "El enunciado para el alumnado es el producto de la Actividad 1: la IA propone, el docente redacta."],
+        prompt="Actúa como docente de [etapa y curso]. Tengo esta imagen: [descríbela o adjúntala], creada para trabajar "
+               "«[tema]». Mi objetivo es: [objetivo]. Propón tres enunciados de tarea para mi alumnado que no se puedan hacer "
+               "sin mirar la imagen, con verbos de acción (señala, clasifica, describe, compara, explica), en un lenguaje "
+               "adecuado a [edad] y con cómo evaluaría cada uno.",
+        criterio=["¿La tarea **necesita la imagen** para hacerse?", "¿Encaja con **tu objetivo** y con la edad de tu alumnado?",
+                  "Cita la herramienta, el **prompt** y **qué cambiaste**: va a tu tabla técnica."]),
+   dict(tipo="manos", reto="L1", rot="Manos a la obra", kicker="Manos a la obra", titulo="De tu boceto a la imagen, con IA", minutos=15,
         notas=["Hazlo tú a la vez con un boceto en papel hecho delante de ellos: que vean que la primera versión falla.",
                "Abre el tablero al empezar; a los 15 minutos, que peguen el antes y el después aunque no sea perfecto.",
                "Es el relámpago «Del boceto a la forja»: quien lo hace hoy ya tiene media tabla técnica."],
@@ -1620,15 +1629,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Del boceto a la forja",
         notas=["Se llena con los antes y después que pegan en el tablero de «Manos a la obra».",
                "Abre dos o tres y pregunta: «¿Qué tarea haría tu alumnado con esta imagen? ¿Se podría hacer sin ella?»."]),
-   dict(tipo="ia", rot="La tarea, con IA", kicker="La IA, de ayudante", titulo="De la imagen a la tarea, con IA… y decide tú",
-        notas=["Pruébalo con una imagen de la galería y elegid entre todos el mejor enunciado.",
-               "El enunciado para el alumnado es el producto de la Actividad 1: la IA propone, el docente redacta."],
-        prompt="Actúa como docente de [etapa y curso]. Tengo esta imagen: [descríbela o adjúntala], creada para trabajar "
-               "«[tema]». Mi objetivo es: [objetivo]. Propón tres enunciados de tarea para mi alumnado que no se puedan hacer "
-               "sin mirar la imagen, con verbos de acción (señala, clasifica, describe, compara, explica), en un lenguaje "
-               "adecuado a [edad] y con cómo evaluaría cada uno.",
-        criterio=["¿La tarea **necesita la imagen** para hacerse?", "¿Encaja con **tu objetivo** y con la edad de tu alumnado?",
-                  "Cita la herramienta, el **prompt** y **qué cambiaste**: va a tu tabla técnica."]),
    dict(tipo="lista", rot="¿Está listo?", kicker="Antes de entregar", titulo="¿Tu Actividad 1 está lista?",
         notas=["Es lo que pide el enunciado de la Actividad 1: que la repasen antes de entregar.",
                "El PDF se sube al aula de la UNIR antes de la fecha límite; el ePortfolio va enlazado dentro.",
@@ -1685,7 +1685,18 @@ LECCIONES = {
                   ("Mesa redonda #MenorSeguroEnRed", "INTEF · emisión en directo",
                    "Un directo de YouTube con chat que queda grabado para quien lo vea en diferido.",
                    "https://www.youtube.com/embed/kSnRPBTFJHc")]),
-   dict(tipo="manos", rot="Primera toma", kicker="Manos a la obra", titulo="Tu videotutorial: guion y primera toma", minutos=25,
+   dict(tipo="ia", rot="El guion con IA", kicker="La IA, de ayudante", titulo="Tu guion con IA… y decides tú",
+        notas=["Pruébalo en directo con el procedimiento que te diga alguien de la clase, en Gemini, Copilot o ChatGPT.",
+               "Señala un paso que la IA explique mal o en otro orden: corregirlo es el criterio docente.",
+               "Para recortar un vídeo largo en clips con subtítulos hay herramientas con IA (vidyo.ai, CapCut): ayudan en la producción, no en el contenido."],
+        prompt="Actúa como docente de [etapa y curso]. Escribe el guion de un videotutorial de [2 a 4] minutos que enseñe a "
+               "[procedimiento]. Lo verá mi alumnado de [edad] [en casa antes de clase / para repasar]. Organízalo en una "
+               "tabla: escena, qué se ve en pantalla, qué digo (frases cortas, de tú) y segundos. El primer paso, antes de "
+               "los 15 segundos. Señala el paso en el que más se equivocan y cómo lo explico para que no fallen.",
+        criterio=["¿Los pasos son **correctos** y van en el orden en que **tú** lo haces?",
+                  "¿Se entiende **sin ti delante** y cabe en el tiempo?",
+                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="B2", rot="Primera toma", kicker="Manos a la obra", titulo="Tu videotutorial: guion y primera toma", minutos=25,
         notas=["Graba tú uno de un minuto en directo, con Loom o con el grabador del sistema, mientras lo hacen.",
                "Abre el tablero al empezar; a los 25 minutos, que peguen el enlace aunque sea la toma sin editar.",
                "Es el reto principal «El eco que enseña»: lo que graben hoy ya está empezado."],
@@ -1702,17 +1713,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="Vuestros vídeos", kicker="La galería", titulo="Lo que habéis grabado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Pon dos o tres y pregunta a la clase: ¿se entiende sin su autor delante? ¿Qué segundo cortaríais?"]),
-   dict(tipo="ia", rot="El guion con IA", kicker="La IA, de ayudante", titulo="Tu guion con IA… y decides tú",
-        notas=["Pruébalo en directo con el procedimiento que te diga alguien de la clase, en Gemini, Copilot o ChatGPT.",
-               "Señala un paso que la IA explique mal o en otro orden: corregirlo es el criterio docente.",
-               "Para recortar un vídeo largo en clips con subtítulos hay herramientas con IA (vidyo.ai, CapCut): ayudan en la producción, no en el contenido."],
-        prompt="Actúa como docente de [etapa y curso]. Escribe el guion de un videotutorial de [2 a 4] minutos que enseñe a "
-               "[procedimiento]. Lo verá mi alumnado de [edad] [en casa antes de clase / para repasar]. Organízalo en una "
-               "tabla: escena, qué se ve en pantalla, qué digo (frases cortas, de tú) y segundos. El primer paso, antes de "
-               "los 15 segundos. Señala el paso en el que más se equivocan y cómo lo explico para que no fallen.",
-        criterio=["¿Los pasos son **correctos** y van en el orden en que **tú** lo haces?",
-                  "¿Se entiende **sin ti delante** y cabe en el tiempo?",
-                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
    dict(tipo="lista", rot="¿Está listo?", kicker="Antes de entregar", titulo="¿Tu videotutorial está listo?",
         notas=["Es lo que pide el reto principal «El eco que enseña»: que la repasen antes de entregarlo.",
                "Recuérdales que la semana que viene, en clase, le meterán las preguntas: que lo tengan subido."],
@@ -1762,7 +1762,18 @@ LECCIONES = {
                   ("Preguntas interactivas en Genially", "Centro de ayuda de Genially",
                    "Cómo añadir preguntas que se autocorrigen a tu Genially, junto a un vídeo.",
                    "https://help.genially.com/es/preguntas-interactivas-en-genially-H1_tCj1en", "aparte")]),
-   dict(tipo="manos", rot="Que pregunte", kicker="Manos a la obra", titulo="Tu videoquiz en Edpuzzle, en quince minutos", minutos=15,
+   dict(tipo="ia", rot="Las preguntas con IA", kicker="La IA, de ayudante", titulo="Las preguntas, con IA… y eliges tú",
+        notas=["La transcripción de un vídeo de YouTube está en «Mostrar transcripción», debajo del vídeo: pégala en el prompt.",
+               "Hay herramientas que proponen preguntas solas a partir de un vídeo o un texto (Brisk, Conker, Questgen, el TA de Padlet): mismo criterio.",
+               "Pídele ocho y quédate con tres: eso es lo que se evalúa."],
+        prompt="Actúa como docente de [etapa y curso]. Esta es la transcripción de mi videotutorial sobre [procedimiento]: "
+               "[pega el texto]. Propón 8 preguntas para meter dentro del vídeo, cada una con el minuto en el que va, justo "
+               "después de un paso difícil. Mezcla opción múltiple (3 opciones, con errores típicos de mi alumnado como "
+               "distractores) y alguna abierta. Para cada una, di qué paso comprueba y qué explicación recibe quien falla.",
+        criterio=["¿Cada pregunta comprueba **un paso**, no un detalle?",
+                  "¿Los distractores son **errores reales** de tu alumnado?",
+                  "Quédate con **tres** y cita la herramienta, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="L2", rot="Que pregunte", kicker="Manos a la obra", titulo="Tu videoquiz en Edpuzzle, en quince minutos", minutos=15,
         notas=["Hazlo tú en directo con tu videotutorial de la semana pasada: sube, corta y mete una pregunta.",
                "Es el relámpago «El vídeo que pregunta»: a los 15 minutos, que peguen el enlace en el tablero.",
                "Quien no tenga vídeo propio, que busque en Edpuzzle uno de su área: también vale."],
@@ -1779,17 +1790,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="Vuestros videoquiz", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Abre dos «aparte» y responded en grupo: ¿la pregunta comprueba un paso o un detalle sin importancia?"]),
-   dict(tipo="ia", rot="Las preguntas con IA", kicker="La IA, de ayudante", titulo="Las preguntas, con IA… y eliges tú",
-        notas=["La transcripción de un vídeo de YouTube está en «Mostrar transcripción», debajo del vídeo: pégala en el prompt.",
-               "Hay herramientas que proponen preguntas solas a partir de un vídeo o un texto (Brisk, Conker, Questgen, el TA de Padlet): mismo criterio.",
-               "Pídele ocho y quédate con tres: eso es lo que se evalúa."],
-        prompt="Actúa como docente de [etapa y curso]. Esta es la transcripción de mi videotutorial sobre [procedimiento]: "
-               "[pega el texto]. Propón 8 preguntas para meter dentro del vídeo, cada una con el minuto en el que va, justo "
-               "después de un paso difícil. Mezcla opción múltiple (3 opciones, con errores típicos de mi alumnado como "
-               "distractores) y alguna abierta. Para cada una, di qué paso comprueba y qué explicación recibe quien falla.",
-        criterio=["¿Cada pregunta comprueba **un paso**, no un detalle?",
-                  "¿Los distractores son **errores reales** de tu alumnado?",
-                  "Quédate con **tres** y cita la herramienta, el **prompt** y **qué cambiaste**."]),
    dict(tipo="lista", rot="¿Pregunta bien?", kicker="Antes de entregar", titulo="¿Tu vídeo que pregunta está listo?",
         notas=["Es lo que pide el relámpago «El vídeo que pregunta»: que la repasen antes de pegar el enlace.",
                "Después, el test del Tema 2 y la Bitácora: el videotutorial, ya enriquecido."],
@@ -1861,7 +1861,14 @@ LECCIONES = {
                    "https://view.genially.com/673a886db3cebc087dcc971a"),
                   ("La plantilla de la matriz", "La de la Actividad 2", "Para planificar tu matriz 8×6 antes de montar el paisaje.",
                    "MATRIZ")]),
-   dict(tipo="manos", notas=["Aquí entras en Genially y lo montas desde cero, en directo, mientras lo hacen.", "Pon el cronómetro al empezar; a los 25 minutos, que enseñen su enlace en el chat."], rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu paisaje en Genially, desde cero", minutos=25,
+   dict(tipo="ia", notas=["Copia el prompt y pruébalo en directo con un tema que te digan.", "Recalca el criterio: la IA propone, el docente decide, y se cita."], rot="La IA y tu matriz", kicker="La IA, de ayudante", titulo="La IA te ayuda a llenar la matriz… y decide tú",
+        prompt="Actúa como docente de [etapa y curso]. Mi unidad es «[tema]» y el objetivo es: [objetivo]. Propón una "
+               "actividad para cada uno de estos cruces de la matriz de programación: [inteligencia × nivel de Bloom], "
+               "[inteligencia × nivel de Bloom]… Para cada una: la tarea del alumnado, los recursos, cómo la evalúo, el "
+               "tiempo y si es obligatoria, optativa o voluntaria. Que sean distintas entre sí y realistas para mi aula.",
+        criterio=["¿Cada actividad **encaja en su cruce**?", "¿Trabaja **tu objetivo** y es realista?",
+                  "La Actividad 2 lo pide: **herramienta, prompt** y **qué cambiaste** de la respuesta."]),
+   dict(tipo="manos", reto="X2", notas=["Aquí entras en Genially y lo montas desde cero, en directo, mientras lo hacen.", "Pon el cronómetro al empezar; a los 25 minutos, que enseñen su enlace en el chat."], rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu paisaje en Genially, desde cero", minutos=25,
         pasos=[("Entra", "en **genially.com** con tu cuenta (la gratuita vale)."),
                ("Crea una imagen interactiva", "**no una presentación**: la Actividad 2 lo exige."),
                ("Elige el territorio", "un huerto, un mapa, una isla… Tuya, de un banco libre o hecha con IA: **cítala**."),
@@ -1873,13 +1880,6 @@ LECCIONES = {
         consejo="Hoy basta con **tres actividades colocadas**: el resto, en casa, ya dentro de la Actividad 2."),
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».", "Abre dos o tres con «Verlo aquí» y comentadlos: qué funciona y qué cambiaríais."]),
-   dict(tipo="ia", notas=["Copia el prompt y pruébalo en directo con un tema que te digan.", "Recalca el criterio: la IA propone, el docente decide, y se cita."], rot="La IA y tu matriz", kicker="La IA, de ayudante", titulo="La IA te ayuda a llenar la matriz… y decide tú",
-        prompt="Actúa como docente de [etapa y curso]. Mi unidad es «[tema]» y el objetivo es: [objetivo]. Propón una "
-               "actividad para cada uno de estos cruces de la matriz de programación: [inteligencia × nivel de Bloom], "
-               "[inteligencia × nivel de Bloom]… Para cada una: la tarea del alumnado, los recursos, cómo la evalúo, el "
-               "tiempo y si es obligatoria, optativa o voluntaria. Que sean distintas entre sí y realistas para mi aula.",
-        criterio=["¿Cada actividad **encaja en su cruce**?", "¿Trabaja **tu objetivo** y es realista?",
-                  "La Actividad 2 lo pide: **herramienta, prompt** y **qué cambiaste** de la respuesta."]),
    dict(tipo="lista", notas=["Es la lista de lo que pide el enunciado: que la usen antes de entregar.", "Después vienen la misión (vídeo) y la Actividad 2."], rot="¿Está listo?", kicker="Antes de entregar", titulo="¿Tu paisaje está listo?",
         items=["Es una **imagen interactiva**, no una presentación.",
                "Tiene **al menos 6 actividades** de tu matriz, variadas en talento y dificultad.",
@@ -1921,7 +1921,16 @@ LECCIONES = {
                    "https://tuprofesoronline.wixsite.com/portafolio", "aparte"),
                   ("Los pódcast de Rosa Liarte", "Rosa Liarte · web propia", "Sus pódcast educativos, incrustados y ordenados en su web junto al resto.",
                    "https://rosaliarte.com/podcast/", "aparte")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu web de aula en Google Sites, desde cero", minutos=20,
+   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="Ordena tu web con IA… y decide tú",
+        notas=["Pruébalo en directo con los materiales de alguien de la clase.",
+               "Hay generadores de webs con IA (Mixo, Wix, Canva): proponen un sitio entero a partir de un texto. Sirven de borrador, no de entrega."],
+        prompt="Actúa como docente de [etapa y curso]. Tengo estos materiales de la unidad «[tema]»: [lista de materiales y su tipo: "
+               "vídeo, documento, actividad…]. Propón la estructura de una web de aula para que mi alumnado los consulte desde el "
+               "móvil: las páginas del menú, qué va en cada una y en qué orden, y unas instrucciones de dos líneas por página con "
+               "un lenguaje adecuado a [edad].",
+        criterio=["¿Se llega a cada material en **dos toques** desde el móvil?", "¿Las instrucciones las entiende tu alumnado **sin ti**?",
+                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="B4", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu web de aula en Google Sites, desde cero", minutos=20,
         notas=["Comparte pantalla y móntala tú a la vez, en directo: un paso, y que lo repitan.",
                "Abre el tablero en sus móviles al empezar; a los 20 minutos, que peguen su enlace aunque esté a medias.",
                "Remata con Amara: lo que tengan, se publica hoy en sus redes con #mutecdstargate. Es el relámpago «Abre el canal»."],
@@ -1937,15 +1946,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Abre dos o tres «aparte» y miradlas en el móvil: ¿se encuentra cada cosa en dos toques?"]),
-   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="Ordena tu web con IA… y decide tú",
-        notas=["Pruébalo en directo con los materiales de alguien de la clase.",
-               "Hay generadores de webs con IA (Mixo, Wix, Canva): proponen un sitio entero a partir de un texto. Sirven de borrador, no de entrega."],
-        prompt="Actúa como docente de [etapa y curso]. Tengo estos materiales de la unidad «[tema]»: [lista de materiales y su tipo: "
-               "vídeo, documento, actividad…]. Propón la estructura de una web de aula para que mi alumnado los consulte desde el "
-               "móvil: las páginas del menú, qué va en cada una y en qué orden, y unas instrucciones de dos líneas por página con "
-               "un lenguaje adecuado a [edad].",
-        criterio=["¿Se llega a cada material en **dos toques** desde el móvil?", "¿Las instrucciones las entiende tu alumnado **sin ti**?",
-                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
  ]),
  8: dict(tema=4, parte="Tema 4 · 2.ª parte", titulo="Un aula que conversa", dias=[
    dict(tipo="tarjetas", rot="De la web al aula", kicker="Lo mínimo", titulo="De la web que informa al aula que conversa",
@@ -1971,7 +1971,16 @@ LECCIONES = {
                    "https://www.youtube.com/embed/h1LT37tlY6k"),
                   ("@lamagiadelaef", "Josune Rodríguez-Negro · Educación Física", "Una maestra que comparte sus experiencias con TIC, juegos y gamificación.",
                    "https://www.instagram.com/lamagiadelaef/", "aparte")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu aula en Classroom, lista para el reto", minutos=25,
+   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="La tarea y su rúbrica, con IA… y decide tú",
+        notas=["Pruébalo con una tarea que te diga alguien de la clase y pegad el resultado en Classroom.",
+               "Que se fijen en la rúbrica: la IA tiende a premiar la presentación y no el aprendizaje."],
+        prompt="Actúa como docente de [etapa y curso]. Voy a publicar en Google Classroom esta tarea: [qué tienen que hacer y para "
+               "qué]. Escribe: un título claro; las instrucciones en pasos numerados que se lean bien en el móvil (máximo 80 "
+               "palabras); qué entregan y en qué formato; una rúbrica de 3 criterios con 3 niveles; y un aviso de bienvenida "
+               "para el tablón, cercano y breve.",
+        criterio=["¿Lo entiende tu alumnado **sin preguntarte**?", "¿La rúbrica mide **tu objetivo** y no solo la presentación?",
+                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="B4", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu aula en Classroom, lista para el reto", minutos=25,
         notas=["Móntala tú en directo con una cuenta personal de Google; quien tenga la del centro, que use esa.",
                "A los 25 minutos, que peguen en el tablero el enlace del documento con sus dos capturas.",
                "Es el reto principal «El entorno de aula»: lo que acaben hoy, ya está hecho."],
@@ -1986,15 +1995,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los documentos de capturas (o los enlaces de quien lo hizo en Sites).",
                "Comenta dos: ¿la tarea se entiende sin preguntar? ¿Se ve dónde está cada cosa?"]),
-   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="La tarea y su rúbrica, con IA… y decide tú",
-        notas=["Pruébalo con la tarea que acaba de crear alguien y pegad el resultado en Classroom.",
-               "Que se fijen en la rúbrica: la IA tiende a premiar la presentación y no el aprendizaje."],
-        prompt="Actúa como docente de [etapa y curso]. Voy a publicar en Google Classroom esta tarea: [qué tienen que hacer y para "
-               "qué]. Escribe: un título claro; las instrucciones en pasos numerados que se lean bien en el móvil (máximo 80 "
-               "palabras); qué entregan y en qué formato; una rúbrica de 3 criterios con 3 niveles; y un aviso de bienvenida "
-               "para el tablón, cercano y breve.",
-        criterio=["¿Lo entiende tu alumnado **sin preguntarte**?", "¿La rúbrica mide **tu objetivo** y no solo la presentación?",
-                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
    dict(tipo="lista", rot="¿Está listo?", kicker="Antes de entregar", titulo="¿Tu entorno de aula está listo?",
         notas=["Es lo que pide el reto principal «El entorno de aula»: que la repasen antes de entregarlo.",
                "Después, el test del Tema 4 y su entrada en la Bitácora."],
@@ -2053,26 +2053,6 @@ LECCIONES = {
                   ("Evaluación formativa: 50 herramientas", "Luis Dávila · Genially",
                    "Recopilación de herramientas TIC para evaluar, de un Ambassador de Genially.",
                    "https://view.genially.com/5e9fce2a8695b90d874edfdf")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu rúbrica de autoevaluación, en un formulario",
-        minutos=20,
-        notas=["Hazlo tú en directo en Google Forms mientras lo hacen: la cuadrícula, con criterios en filas y niveles en columnas.",
-               "Si el grupo es grande, por equipos de etapa, como en el Genially: Infantil (los números), Primaria (el cuerpo "
-               "humano), ESO y Bachillerato (redactar un texto), adultos (las ecuaciones).",
-               "A los 15 minutos, que peguen el enlace o la captura en el tablero: es el relámpago de Vera."],
-        pasos=[("Elige la tarea", "una tarea **real** de tu aula: una exposición oral, un mural, un problema resuelto… y su objetivo."),
-               ("Tres o cuatro criterios", "lo que vas a mirar. Si te cuesta, parte del **banco del CEDEC** o de **RubiStar** "
-                                          "y adáptalo a tu grupo."),
-               ("Cuatro niveles observables", "escribe qué **se ve o se oye** en cada uno, con palabras que entienda tu alumnado."),
-               ("Pásala a un formulario", "en Google Forms, una pregunta de **cuadrícula de varias opciones**: criterios en las "
-                                          "filas, niveles en las columnas. Vale Microsoft Forms, o **CoRubrics**."),
-               ("Una pregunta abierta", "«¿Qué vas a hacer para subir un nivel?». Así la autoevaluación **sirve para aprender**."),
-               ("Pruébalo", "respóndelo tú en la **vista previa** y abre **Respuestas**: ese es tu registro del progreso."),
-               ("Comparte", "**Enviar** → enlace, y pégalo en el tablero. Si no, una **captura** de la rúbrica y otra del formulario.")],
-        consejo="Un descriptor está bien escrito si **dos docentes** pondrían el mismo nivel al mismo trabajo."),
-   dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
-        notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
-               "Abre dos formularios con «Verlo aquí» y respóndelos en directo como si fueras su estudiante.",
-               "Pregunta a la clase: ¿cada descriptor se puede observar? ¿Qué cambiaríais?"]),
    dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="La IA te ayuda con la rúbrica… y decides tú",
         notas=["Pruébalo en directo con una tarea que te diga alguien de la clase.",
                "Señala el descriptor más vago de la respuesta y reescribidlo juntos: eso es el criterio docente.",
@@ -2085,6 +2065,34 @@ LECCIONES = {
         criterio=["¿Cada descriptor se puede **observar**, sin «bien» ni «regular»?",
                   "¿Los criterios miden **tu objetivo** y son realistas para tu aula?",
                   "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
+   # 🔴 29-nov · Norberto: «realmente no entiendo este reto. ¿Es reto o es tarea de clase? […] esto en concreto debería ser mi
+   # explicación en directo de cómo usar CoRubrics». Es las dos cosas: la demostración del docente, que la clase sigue paso a
+   # paso, ES el relámpago «Mide con método» (L5). Pasos de corubrics-es.tecnocentres.org (funcionamiento y plantillas).
+   dict(tipo="manos", reto="L5", rot="CoRubrics en directo", kicker="Manos a la obra · en directo", titulo="Tu rúbrica con CoRubrics, paso a paso",
+        minutos=20,
+        notas=["Compartes pantalla y lo haces tú, en tu cuenta, paso a paso; la clase te sigue en la suya. Es su reto relámpago «Mide con método».",
+               "Pide una tarea a alguien de la clase y aprovecha la rúbrica que salió en «La IA te ayuda» (la diapositiva anterior): "
+               "no se escribe desde cero, se corrige.",
+               "CoRubrics necesita que docente y alumnado estén en el mismo dominio de Google (el del centro). Quien no pueda, hace lo "
+               "mismo en Google Forms con una pregunta de cuadrícula: vale igual para el reto.",
+               "A los 15 minutos, que peguen el enlace o la captura en el tablero."],
+        pasos=[("Instálalo", "en una **hoja de cálculo** de Google: menú **Extensiones** (o Complementos) → busca **CoRubrics**. Es gratis."),
+               ("Crea la plantilla", "en el menú de CoRubrics, **Crear la plantilla**: salen tres hojas, la de la rúbrica, la del "
+                                     "alumnado y la del profesorado."),
+               ("Escribe la rúbrica", "en la primera hoja: **3 o 4 criterios** en filas y **4 niveles** con su puntuación; en cada "
+                                      "casilla, lo que **se ve o se oye**. El peso, en la última columna."),
+               ("Tu alumnado", "en la segunda hoja: el nombre en la primera columna y su **correo** al lado. Para probar, ponte tú."),
+               ("Crea el formulario", "en el menú de CoRubrics, **Crear un formulario con los contenidos de la rúbrica**, con su "
+                                      "nombre. Después, envíalo por correo o copia el enlace."),
+               ("Pruébalo y procesa", "respóndelo como si fueras estudiante y **procesa las respuestas**: sale una hoja con la "
+                                      "**autoevaluación**, la coevaluación y la tuya, por separado."),
+               ("Comparte", "pega el **enlace del formulario** en el tablero o, si no, una **captura** de la rúbrica y otra del "
+                            "formulario. ¿Sin CoRubrics? Google Forms, pregunta de **cuadrícula**.")],
+        consejo="Un descriptor está bien escrito si **dos docentes** pondrían el mismo nivel al mismo trabajo."),
+   dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
+        notas=["Se llena con los enlaces que pegan en el tablero de «CoRubrics en directo».",
+               "Abre dos formularios con «Verlo aquí» y respóndelos en directo como si fueras su estudiante.",
+               "Pregunta a la clase: ¿cada descriptor se puede observar? ¿Qué cambiaríais?"]),
    dict(tipo="lista", rot="¿Está listo?", kicker="Antes de entregar", titulo="¿Tu centro de recursos está listo?",
         notas=["Es lo que pide el reto principal de esta semana: que la repasen antes de entregarlo.",
                "Recuerda la Bitácora de la semana: el formulario que registra el progreso."],
@@ -2134,7 +2142,18 @@ LECCIONES = {
                   ("Países y capitales de Europa", "Wordwall · Geografía",
                    "Un concurso con tiempo, comodines y ronda extra, hecho con una plantilla de Wordwall.",
                    "https://wordwall.net/play/2372/517/963", "aparte")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Encuentra tu juego… y hazlo digital", minutos=25,
+   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="La IA te prepara el juego… y decides tú",
+        notas=["Pruébalo en directo con el juego y el objetivo de alguien de la clase.",
+               "Wayground, Educaplay y Gimkit ya generan preguntas con IA; lo que no deciden es si el juego enseña.",
+               "Buscad juntos una pregunta mal planteada en la respuesta: suele haber alguna."],
+        prompt="Actúa como docente de [etapa y curso]. Quiero adaptar el juego [juego conocido] para que mi alumnado "
+               "[objetivo]. Propón qué regla, carta o casilla cambiar para que haya que saber para ganar, tres niveles de "
+               "dificultad y [20] preguntas con su respuesta correcta para cargarlas en [Wordwall, Educaplay o Genially]. "
+               "Dime también en qué cruce de mi matriz encaja: [inteligencia] × [nivel de Bloom].",
+        criterio=["¿Para ganar hay que **saber**, o basta con la suerte?",
+                  "Revisa **cada pregunta**: ¿es correcta y de tu nivel?",
+                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="L6", rot="Manos a la obra", kicker="Manos a la obra", titulo="Encuentra tu juego… y hazlo digital", minutos=25,
         notas=["Empieza tú: elige un juego que te digan (parchís, Uno, Pasapalabra) y cambia una regla en voz alta.",
                "Si lo prefieren, por equipos de etapa, como en el Genially: cada equipo pega un enlace con su nombre.",
                "A los 15 minutos tienen que tener el juego adaptado (el relámpago de Joran); el resto, la versión digital."],
@@ -2153,17 +2172,6 @@ LECCIONES = {
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Abre dos o tres juegos con «Verlo aquí» y jugad una ronda entre todos.",
                "Pregunta: ¿qué regla cambiaron y qué aprende quien gana?"]),
-   dict(tipo="ia", rot="La IA te ayuda", kicker="La IA, de ayudante", titulo="La IA te prepara el juego… y decides tú",
-        notas=["Pruébalo en directo con el juego y el objetivo de alguien de la clase.",
-               "Wayground, Educaplay y Gimkit ya generan preguntas con IA; lo que no deciden es si el juego enseña.",
-               "Buscad juntos una pregunta mal planteada en la respuesta: suele haber alguna."],
-        prompt="Actúa como docente de [etapa y curso]. Quiero adaptar el juego [juego conocido] para que mi alumnado "
-               "[objetivo]. Propón qué regla, carta o casilla cambiar para que haya que saber para ganar, tres niveles de "
-               "dificultad y [20] preguntas con su respuesta correcta para cargarlas en [Wordwall, Educaplay o Genially]. "
-               "Dime también en qué cruce de mi matriz encaja: [inteligencia] × [nivel de Bloom].",
-        criterio=["¿Para ganar hay que **saber**, o basta con la suerte?",
-                  "Revisa **cada pregunta**: ¿es correcta y de tu nivel?",
-                  "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
    dict(tipo="lista", rot="¿Está listo?", kicker="Antes de entregar", titulo="¿Tu juego está listo?",
         notas=["Es lo que pide el reto principal «El juego»: que la repasen antes de entregarlo.",
                "La quinta responde a la segunda pregunta de la semana: el juego es una actividad más de su paisaje."],
@@ -2219,7 +2227,18 @@ LECCIONES = {
                    "las que le faltan.", "https://www.flippity.net/bt.php?k=1fHDZKZXcFL703_NyxuTOO9joJEOSiim4UVy8dQ74mUc", "aparte"),
                   ("El reto: la tabla del 3", "Wordwall · Primaria", "El juego que da los puntos: el PBL va encima "
                    "de una actividad que ya tenías.", "https://wordwall.net/es/resource/62971818", "aparte")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu PBL y una insignia con porqué",
+   dict(tipo="ia", rot="La IA y tu insignia", kicker="La IA, de ayudante", titulo="La IA dibuja la insignia… y decides tú",
+        notas=["Copia el prompt y pruébalo en directo con un comportamiento que te digan.",
+               "Itera delante de ellos: «menos texto, un solo icono, letra grande». La primera versión rara vez sirve.",
+               "Recuerda el criterio: la IA propone, el docente decide, y se cita."],
+        prompt="Eres ilustrador/a de materiales escolares. Diseña una insignia circular para [etapa y curso] que "
+               "reconozca este comportamiento: [acto concreto, p. ej., ayudar a un compañero a resolver un problema]. "
+               "Estilo [ambientación de tu aula o de tu narrativa], con un único icono claro en el centro y la palabra "
+               "«[nombre corto]» bien legible. Fondo liso, sin más texto.",
+        criterio=["¿Reconoce **un comportamiento** que quieres afianzar, no la obediencia?",
+                  "¿Se entiende **de lejos** y sin explicarla?",
+                  "Cita la **herramienta**, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="L7", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu PBL y una insignia con porqué",
         minutos=20,
         notas=["Es su reto relámpago: lo hacen aquí. Pon el cronómetro y monta tú una insignia en directo mientras tanto.",
                "Si alguien se bloquea con la tarea, propón una: leer en casa, traer el material, ayudar a un compañero.",
@@ -2235,17 +2254,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Abre dos o tres y pregunta: «¿Qué comportamiento premia? ¿Lo entendería tu alumnado sin explicarlo?»."]),
-   dict(tipo="ia", rot="La IA y tu insignia", kicker="La IA, de ayudante", titulo="La IA dibuja la insignia… y decides tú",
-        notas=["Copia el prompt y pruébalo en directo con un comportamiento que te digan.",
-               "Itera delante de ellos: «menos texto, un solo icono, letra grande». La primera versión rara vez sirve.",
-               "Recuerda el criterio: la IA propone, el docente decide, y se cita."],
-        prompt="Eres ilustrador/a de materiales escolares. Diseña una insignia circular para [etapa y curso] que "
-               "reconozca este comportamiento: [acto concreto, p. ej., ayudar a un compañero a resolver un problema]. "
-               "Estilo [ambientación de tu aula o de tu narrativa], con un único icono claro en el centro y la palabra "
-               "«[nombre corto]» bien legible. Fondo liso, sin más texto.",
-        criterio=["¿Reconoce **un comportamiento** que quieres afianzar, no la obediencia?",
-                  "¿Se entiende **de lejos** y sin explicarla?",
-                  "Cita la **herramienta**, el **prompt** y **qué cambiaste**."]),
    dict(tipo="lista", rot="¿Aguanta tu PBL?", kicker="Antes de llevarlo a clase", titulo="¿Tu PBL aguanta un trimestre?",
         notas=["Es el PBL que diseñaron hoy: que lo repasen antes de llevarlo a su aula.",
                "Insiste en la clasificación: el último puesto que no puede remontar se desconecta.",
@@ -2290,7 +2298,20 @@ LECCIONES = {
                    "pasa al siguiente reto.", "https://view.genially.com/5eede999728a240d8aa547c1"),
                   ("Super Mario E-School", "Carlos Díaz Negrín · Primaria", "Gamificación profunda: mundos de "
                    "Matemáticas y Lengua por los que se sube de nivel.", "https://view.genially.com/5e95daf1bdc66c0ddf03a187")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu microgamificación, desde la tarea",
+   dict(tipo="ia", rot="La IA y tu historia", kicker="La IA, de ayudante", titulo="La IA escribe el borrador… y decides tú",
+        notas=["Copia el prompt y pruébalo con la tarea de alguien del grupo.",
+               "Si quieren un tráiler, la narrativa que salga se puede convertir en vídeo con un personaje que habla "
+               "(D-ID Studio, del temario) o con un mensaje falso de WhatsApp (Fakewhats).",
+               "Recalca el criterio: la historia no puede comerse la clase."],
+        prompt="Actúa como diseñador/a de experiencias gamificadas para [etapa y curso]. Quiero que mi alumnado "
+               "[comportamiento u objetivo] con la tarea «[tarea]». Escribe: 1) un mensaje inicial de 80 palabras de un "
+               "personaje que pide ayuda, en un mundo de [ambientación]; 2) tres retos en secuencia ligados a [contenido 1], "
+               "[contenido 2] y [contenido 3], con lo que se gana al superar cada uno; 3) las reglas de tiempo y qué pasa "
+               "si fallan. Lenguaje adecuado a su edad.",
+        criterio=["¿Cada reto **trabaja tu contenido**, o solo decora la historia?",
+                  "¿La narrativa **se cuenta en dos minutos** y no se come la clase?",
+                  "Cita la **herramienta**, el **prompt** y **qué cambiaste**."]),
+   dict(tipo="manos", reto="B7", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu microgamificación, desde la tarea",
         minutos=30,
         notas=["Es el esqueleto de su reto principal: hoy empiezan, en casa terminan.",
                "Quien no tenga tarea, que elija un caso: Infantil, los números; Primaria, el cuerpo humano; "
@@ -2308,19 +2329,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Abre dos o tres y pregunta: «¿Los retos trabajan el contenido o solo decoran la historia?»."]),
-   dict(tipo="ia", rot="La IA y tu historia", kicker="La IA, de ayudante", titulo="La IA escribe el borrador… y decides tú",
-        notas=["Copia el prompt y pruébalo con la tarea de alguien del grupo.",
-               "Si quieren un tráiler, la narrativa que salga se puede convertir en vídeo con un personaje que habla "
-               "(D-ID Studio, del temario) o con un mensaje falso de WhatsApp (Fakewhats).",
-               "Recalca el criterio: la historia no puede comerse la clase."],
-        prompt="Actúa como diseñador/a de experiencias gamificadas para [etapa y curso]. Quiero que mi alumnado "
-               "[comportamiento u objetivo] con la tarea «[tarea]». Escribe: 1) un mensaje inicial de 80 palabras de un "
-               "personaje que pide ayuda, en un mundo de [ambientación]; 2) tres retos en secuencia ligados a [contenido 1], "
-               "[contenido 2] y [contenido 3], con lo que se gana al superar cada uno; 3) las reglas de tiempo y qué pasa "
-               "si fallan. Lenguaje adecuado a su edad.",
-        criterio=["¿Cada reto **trabaja tu contenido**, o solo decora la historia?",
-                  "¿La narrativa **se cuenta en dos minutos** y no se come la clase?",
-                  "Cita la **herramienta**, el **prompt** y **qué cambiaste**."]),
    dict(tipo="lista", rot="¿Está lista?", kicker="Antes de entregar", titulo="¿Tu microgamificación está lista?",
         notas=["Es la lista de lo que pide el reto «La microgamificación»: que la usen antes de entregar.",
                "Recuerda que es una de las hazañas de la Bitácora: tiene que estar allí."],
@@ -2363,7 +2371,18 @@ LECCIONES = {
                    "https://quivervision.com/coloring-packs", "aparte"),
                   ("Merge Cube con Delightex", "Delightex Edu", "Un cubo que, en la mano, se convierte en un "
                    "holograma 3D.", "https://www.delightex.com/merge-cube", "aparte")]),
-   dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu puerta QR (y una gymkana de tres)",
+   dict(tipo="ia", rot="La IA y la RA", kicker="La IA, de ayudante", titulo="La IA propone usos de RA… y decides tú",
+        notas=["Copia el prompt con una unidad que te digan y lee las respuestas en voz alta.",
+               "Busca en directo una de las apps que proponga: a menudo no existe o ya es de pago.",
+               "Recalca el criterio: la RA tiene que aportar algo que el papel no da."],
+        prompt="Actúa como docente de [etapa y curso] que prepara la unidad «[tema]». Propón cinco usos de la realidad "
+               "aumentada, de menos a más complejo: dos con códigos QR, uno con marcadores (tipo Plickers), uno con "
+               "imagen y uno al aire libre. Para cada uno: el disparador, la capa (qué aparece), qué hace el alumnado "
+               "y qué necesito (dispositivos, app y coste).",
+        criterio=["¿La RA **aporta algo** que el papel o la pizarra no dan?",
+                  "¿Funciona con **los dispositivos que tienes**, aunque no haya un móvil por estudiante?",
+                  "Comprueba que **cada app existe** y es gratuita, y cita **herramienta y prompt**."]),
+   dict(tipo="manos", reto="L8", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu puerta QR (y una gymkana de tres)",
         minutos=20,
         notas=["Los primeros diez minutos son su reto relámpago: un QR que lleve a algo suyo y comprobado con el móvil.",
                "Haz tú uno en directo con QR Code Monkey y que lo escaneen desde sus casas, apuntando a la pantalla.",
@@ -2379,17 +2398,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Abre dos o tres y pregunta: «¿Para qué usarías este QR en tu aula?»."]),
-   dict(tipo="ia", rot="La IA y la RA", kicker="La IA, de ayudante", titulo="La IA propone usos de RA… y decides tú",
-        notas=["Copia el prompt con una unidad que te digan y lee las respuestas en voz alta.",
-               "Busca en directo una de las apps que proponga: a menudo no existe o ya es de pago.",
-               "Recalca el criterio: la RA tiene que aportar algo que el papel no da."],
-        prompt="Actúa como docente de [etapa y curso] que prepara la unidad «[tema]». Propón cinco usos de la realidad "
-               "aumentada, de menos a más complejo: dos con códigos QR, uno con marcadores (tipo Plickers), uno con "
-               "imagen y uno al aire libre. Para cada uno: el disparador, la capa (qué aparece), qué hace el alumnado "
-               "y qué necesito (dispositivos, app y coste).",
-        criterio=["¿La RA **aporta algo** que el papel o la pizarra no dan?",
-                  "¿Funciona con **los dispositivos que tienes**, aunque no haya un móvil por estudiante?",
-                  "Comprueba que **cada app existe** y es gratuita, y cita **herramienta y prompt**."]),
    dict(tipo="lista", rot="¿Funciona tu QR?", kicker="Antes de entregar", titulo="¿Tu QR funciona de verdad?",
         notas=["Es lo que falla siempre: que lo repasen antes de subir la captura.",
                "Que lo prueben con el móvil de otra persona: el suyo ya tiene la sesión iniciada."],
@@ -2432,6 +2440,16 @@ LECCIONES = {
                    "Sevilla en RV, de la mano de científicas.", "https://innova01.us.es/cientificasid/", "aparte"),
                   ("Objetivo Planeta en 360", "RTVE Lab · Oceanogràfic", "Un vídeo 360 para verlo con el móvil y un "
                    "visor de cartón.", "https://www.youtube.com/embed/KIFBCH18xUg")]),
+   dict(tipo="ia", rot="La IA y tu visita", kicker="La IA, de ayudante", titulo="La IA traza la visita… y decides tú",
+        notas=["Copia el prompt con un tema que te digan y busca en directo la primera parada que proponga.",
+               "Si no existe, ese es el aprendizaje: la IA se inventa museos y obras con total seguridad."],
+        prompt="Actúa como docente de [etapa y curso]. Diseña una visita virtual de tres paradas en Google Arts & "
+               "Culture para trabajar [objetivo]. Para cada parada: el lugar u obra (con su nombre exacto para "
+               "buscarlo), qué hace el alumnado allí y una pregunta que solo se responde mirando la imagen. Termina "
+               "con una actividad de cierre de diez minutos.",
+        criterio=["Busca **cada parada**: si no está en Google Arts & Culture, la IA se la ha inventado.",
+                  "¿Las preguntas **obligan a mirar**, o se responden sin entrar?",
+                  "Cita la **herramienta**, el **prompt** y **qué cambiaste**."]),
    dict(tipo="manos", rot="Manos a la obra", kicker="Manos a la obra", titulo="Tu visita virtual guiada", minutos=25,
         notas=["Monta tú una en directo: tres paradas en Google Arts & Culture y una tarea en cada una.",
                "Insiste en «una tarea por parada»: una visita sin tarea es un vídeo largo.",
@@ -2447,16 +2465,6 @@ LECCIONES = {
    dict(tipo="galeria", rot="La galería", kicker="La galería", titulo="Lo que habéis creado",
         notas=["Se llena con los enlaces que pegan en el tablero de «Manos a la obra».",
                "Entra en una visita como si fueras su estudiante y haz la tarea de la primera parada en voz alta."]),
-   dict(tipo="ia", rot="La IA y tu visita", kicker="La IA, de ayudante", titulo="La IA traza la visita… y decides tú",
-        notas=["Copia el prompt con un tema que te digan y busca en directo la primera parada que proponga.",
-               "Si no existe, ese es el aprendizaje: la IA se inventa museos y obras con total seguridad."],
-        prompt="Actúa como docente de [etapa y curso]. Diseña una visita virtual de tres paradas en Google Arts & "
-               "Culture para trabajar [objetivo]. Para cada parada: el lugar u obra (con su nombre exacto para "
-               "buscarlo), qué hace el alumnado allí y una pregunta que solo se responde mirando la imagen. Termina "
-               "con una actividad de cierre de diez minutos.",
-        criterio=["Busca **cada parada**: si no está en Google Arts & Culture, la IA se la ha inventado.",
-                  "¿Las preguntas **obligan a mirar**, o se responden sin entrar?",
-                  "Cita la **herramienta**, el **prompt** y **qué cambiaste**."]),
    dict(tipo="lista", rot="¿Bitácora lista?", kicker="Antes de entregar", titulo="¿Tu Bitácora está lista para el mundo?",
         notas=["Es la lista del reto «El último umbral»: la Bitácora completa es el ePortfolio que se evalúa.",
                "Que la abran ahora en incógnito: lo que no se ve sin su cuenta, no lo ve quien corrige."],

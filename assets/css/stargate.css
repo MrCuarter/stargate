@@ -5769,6 +5769,8 @@ body.embed .mazo .emb-c figcaption span,body.embed .mazo .emb-pasos li span,body
 @media(max-width:640px){.tk-uno{grid-template-columns:1fr}.tk-uno .tk-b{justify-content:flex-start}}
 /* y en la sesión, lo fijado se nota */
 .tk-ecos blockquote.fijada{border-left-color:var(--amber);background:rgba(255,209,102,.08)}
+/* 29-nov · los mensajes van enteros: si alguno es largo, la letra baja un punto para que quepan */
+.tk-ecos.largos blockquote{font-size:clamp(.92rem,1.3vw,1.08rem);line-height:1.38}
 /* el mensaje del foro, dentro de «Hoy toca» */
 .ht-foro{margin:12px 0 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(55,224,236,.25);background:rgba(55,224,236,.05)}
 .ht-foro-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -8730,3 +8732,25 @@ body .mazo .dia.leccion h2{font-size:clamp(1.3rem,2.7vw,2.15rem)}
 .gpa-capa.sg-tk-insiste .gpa-ventana{background:#101a28 url(../img/iconos/p/ticket.png) no-repeat right 58px top 12px/34px 34px;box-shadow:0 0 0 1px rgba(245,176,67,.15),0 24px 70px rgba(0,0,0,.6)}
 .gpa-capa.sg-tk-insiste .gpa-titulo{color:#f5b043;margin-right:96px}
 .gpa-capa.sg-tk-insiste .gpa-texto .small{font-size:.85rem;color:#9fb2c2}
+/* 🔴 29-nov · «Ver el reto»: donde una diapositiva nombra un reto, un botón abre su enunciado (abrirReto, sesion.js) */
+.ver-reto{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(55,224,236,.55);
+  background:rgba(55,224,236,.1);color:#e8f3fa;font:700 .95rem/1.1 'DMSans',system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;vertical-align:middle;white-space:nowrap}
+.ver-reto:hover,.ver-reto:focus-visible{background:rgba(55,224,236,.22);border-color:var(--teal)}
+.ver-reto .ico{width:18px;height:18px;vertical-align:0}
+.dia h2 .ver-reto{margin-left:12px;font-size:1rem}
+.ses-ficha .fr-reto .fr-ins-g{border-radius:50%;object-fit:contain;background:none}
+.ses-ficha .fr-reto h3{margin:4px 0 0}
+.ses-ficha .fr-reto .pide{border-left:3px solid var(--teal);padding:4px 0 4px 18px;margin:16px 0 0;max-width:70ch}
+.ses-ficha .fr-reto .pide .et{color:var(--teal2);font-size:.76rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin-bottom:6px}
+.ses-ficha .fr-reto .pide p{margin:0;font-size:1.08rem;line-height:1.55}
+.ses-ficha .fr-reto .reto-ej{margin:14px 0 0}
+/* y en «Manos a la obra», qué reto es (relámpago en clase o primer paso de uno que se entrega después) */
+.lc-su-reto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.07);margin-bottom:10px}
+.lc-su-reto p{margin:0;flex:1 1 220px;min-width:0;font-size:.98rem;line-height:1.4;color:#e8f3fa}
+.lc-su-reto b{color:var(--amber)}
+/* 29-nov · escuadrones: «xp por recluta» bajo la cifra y el pie que explica la media */
+.esc-xp em{display:block;font-style:normal;font-size:.8rem;font-weight:600;color:var(--mut);letter-spacing:.02em;text-align:right;line-height:1.1}
+.esc-pie{margin:10px 0 0;color:var(--mut);font-size:clamp(.9rem,1.2vw,1.05rem)}
+.esc-pie b{color:#e8f3fa}
+/* 29-nov · el tablero de otra clase, dicho (no sus cifras) */
+.lc-pr-viejo{margin:0 0 8px;padding:8px 12px;border-radius:12px;border:1px dashed rgba(255,209,102,.5);color:#f3e3b5;font-size:.95rem}

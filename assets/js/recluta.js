@@ -1978,7 +1978,12 @@
       if(firma!==ENV.firma){ ENV.firma=firma; render(); }
     });
   }
-  function preguntaAbierta(){ var p=(ENV.d||{}).pregunta; return p&&p.abierta&&p.id?p:null; }
+  // 29-nov · el tablero de «Manos a la obra» es de UNA clase: si se quedó abierto (de hace más de 6 horas), no sale en la Nave toda
+  // la semana como si fuera de ahora (Norberto, preparando la clase siguiente: «creo que se ha quedado colgado»)
+  function msEV(t){ if(!t) return 0; if(typeof t==='number') return t; if(t.toMillis) return t.toMillis(); if(t.seconds!=null) return t.seconds*1000; var d=new Date(t).getTime(); return isNaN(d)?0:d; }
+  function preguntaAbierta(){ var p=(ENV.d||{}).pregunta; if(!(p&&p.abierta&&p.id)) return null;
+    if(esPracticaEV(p)){ var ms=msEV(p.t); if(ms&&Date.now()-ms>6*36e5) return null; }
+    return p; }
   // la sesión cuenta como «en directo» si su docente la movió en las últimas 3 horas (si cerró sin avisar, se apaga sola)
   function sesionEnDirecto(){ var s=(ENV.d||{}).sesion; return s&&s.activa&&(Date.now()-Number(s.t||0))<3*3600e3?s:null; }
   function votoPendiente(){ var v=VOTO.v; if(!v) return false; return !Object.keys(VOTO.mia||{}).some(function(k){ return VOTO.mia[k]>0; }); }
