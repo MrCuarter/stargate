@@ -20,6 +20,11 @@
  *                                                                     sus ideas con quién las mandó. Sin extras, no sale
  *   ia       · prompt, criterio=[texto]                               el prompt para copiar y lo que decide el criterio docente
  *   lista    · items=[texto]                                          la lista de comprobación (se marca en pantalla; no se guarda)
+ *   video    · src (url o clave de o.enlaces), poster?, pie            30-nov · un vídeo propio (mp4) con su reproductor, a lo ancho de la
+ *                                                                     diapositiva (Norberto: «mete este vídeo en la sesión»). Sin src,
+ *                                                                     no sale. Se para solo al salir de la diapositiva
+ * Cualquiera puede llevar `clave` (30-nov): su clave es prefijo + clave y no cuenta en la numeración de las demás (meter una en medio
+ * no mueve lo que cada docente ocultó o anotó en las otras).
  * En los textos, **así** va en negrita (o.fuerte); lo demás, texto (sin HTML de nadie).
  *
  * Lo puro (lo prueba tests/sdk/leccion.test.ts):
@@ -60,7 +65,7 @@
   if (raiz) { raiz.GP = raiz.GP || {}; if (!raiz.GP.leccion) raiz.GP.leccion = L; }
 })(typeof window !== "undefined" ? window : null, function (W) {
   "use strict";
-  var TIPOS = ["tarjetas", "piezas", "matriz", "matrizvivo", "ejemplos", "manos", "galeria", "ia", "lista"];
+  var TIPOS = ["tarjetas", "piezas", "matriz", "matrizvivo", "ejemplos", "manos", "galeria", "ia", "lista", "video"];
   var TEXTOS = {
     verAqui: "Verlo aquí", aparte: "Abrir aparte ↗", cerrar: "Cerrar", visor: "Ejemplo", visorGaleria: "Lo que ha creado",
     pista: "Pulsa una casilla de color para leer su actividad.", matrizAria: "Matriz de programación",
@@ -105,10 +110,15 @@
     };
     c.T.tipos = mezcla(TEXTOS.tipos, o.textos && o.textos.tipos);
     var prefijo = o.prefijo == null ? "lc-" : o.prefijo;
+    // 30-nov · una diapositiva con `clave` propia (p. ej. un vídeo metido en medio) lleva esa clave y NO corre la numeración de las
+    // demás: lo que cada docente ocultó o anotó (por clave: «lc-5») sigue en la misma diapositiva
+    var propias = 0;
     return ((L && L.dias) || []).map(function (d, i) {
+      var k = d && d.clave ? prefijo + String(d.clave) : prefijo + (i + 1 - propias);
+      if (d && d.clave) propias++;
       var x = dia(L, d, c);
       if (!x) return null;
-      var r = mezcla({ k: prefijo + (i + 1) }, o.base);
+      var r = mezcla({ k: k }, o.base);
       r.tipo = d.tipo; r.rot = d.rot || d.titulo; r.guion = d.notas || null; r.html = x.html;
       if (x.montar) r.montar = x.montar;
       return r;
@@ -215,7 +225,24 @@
         return '<li><label><input type="checkbox" data-lc-i="' + i + '"> <span>' + f(it) + "</span></label></li>"; }).join("") + "</ul>" +
       '<p class="lc-pie lc-cuenta" aria-live="polite"></p>' + fin };
 
+    if (d.tipo === "video") {
+      var src = Object.prototype.hasOwnProperty.call(c.enlaces, d.src) ? c.enlaces[d.src] : d.src;
+      if (!src) return null;
+      return { montar: montarVideo, html: abre +
+        '<div class="lc-video"><video controls playsinline preload="metadata" src="' + esc(src) + '"' + (d.poster ? ' poster="' + esc(d.poster) + '"' : "") +
+        ' aria-label="' + esc(d.titulo || "") + '"></video></div>' + pie + fin };
+    }
+
     return null;
+  }
+
+  // 30-nov · el vídeo: sus clics y teclas son suyos (no pasan de diapositiva) y se para al salir
+  function montarVideo(el) {
+    var v = el.querySelector("video"); if (!v) return null;
+    var para = function (e) { e.stopPropagation(); };
+    v.addEventListener("click", para);
+    v.addEventListener("keydown", para);
+    return function () { try { v.pause(); } catch (e) {} };
   }
 
   function visor(T, K, titulo) {
@@ -460,6 +487,10 @@
     ".lc-prompt-x{margin:0;font-family:ui-monospace,Menlo,monospace;font-size:clamp(.9rem,1.3vw,1.02rem);line-height:1.55;color:var(--gpl-prompt-tinta,#eaf6ff);white-space:pre-wrap;overflow-wrap:anywhere}" +
     ".lc-criterio{background:var(--gpl-tarjeta,rgba(13,20,32,.82));border:1px solid var(--gpl-linea,#1c2c40);border-radius:14px;padding:14px 16px;min-width:0}" +
     ".lc-criterio ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}" +
+    /* 30-nov · el vídeo */
+    ".lc-video{display:flex;justify-content:center;min-width:0;margin-top:4px}" +
+    ".lc-video video{display:block;width:auto;max-width:100%;max-height:min(62vh,560px);aspect-ratio:16/9;border-radius:14px;background:#000;" +
+    "border:1px solid var(--gpl-linea,#1c2c40);box-shadow:0 10px 30px rgba(0,0,0,.45)}" +
     /* la lista */
     ".lc-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}" +
     ".lc-lista label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--gpl-tarjeta,rgba(13,20,32,.82));border:1px solid var(--gpl-linea,#1c2c40);" +

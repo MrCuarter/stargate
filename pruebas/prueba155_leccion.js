@@ -22,7 +22,7 @@ const global = (html, nombre) => { const m = html.match(new RegExp("window\\." +
 const SESH = L("sesion.html"), SES = L("assets/js/sesion.js"), CSS = L("assets/css/stargate.css"), LECJS = L("assets/js/leccion.js");
 const LEC = global(SESH, "SG_LECCIONES") || {}, AULAS = global(SESH, "SG_LECCION_AULAS") || [], ACT = global(SESH, "SG_SES_ACT") || {};
 const MZ = global(SESH, "SG_MATRIZ") || {};
-const TIPOS = ["tarjetas", "piezas", "matriz", "matrizvivo", "ejemplos", "manos", "galeria", "ia", "lista"];
+const TIPOS = ["tarjetas", "piezas", "matriz", "matrizvivo", "ejemplos", "manos", "galeria", "ia", "lista", "video"];   // (30-nov · + el vídeo propio)
 
 console.log("  El dato");
 c(LEC["5"] && LEC["6"], "hay lección en las semanas 5 y 6 (el Tema 3, en dos partes)", Object.keys(LEC));

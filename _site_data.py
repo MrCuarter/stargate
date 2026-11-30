@@ -2036,6 +2036,12 @@ LECCIONES = {
                   ("Peso", "Cuánto **vale** cada criterio en la nota. Digital, se comparte, se reutiliza y sirve para "
                            "**autoevaluarse**.")],
         pie="Ahora harás la tuya y la convertirás en un **formulario**: rúbrica y registro, en una sola pieza."),
+   # 30-nov · Norberto: «¿puedes meter este vídeo en la sesión de hoy (tema 5)?», tras «La rúbrica» (GamificaPro sdk/leccion.js,
+   # tipo «video»). Con `clave` propia: no corre la numeración de las demás (lo que cada docente ocultó sigue en su sitio)
+   dict(tipo="video", clave="video-rubrica", rot="La rúbrica, en vídeo", kicker="En un minuto", titulo="La rúbrica, por dentro",
+        src="media/video/rubrica_por_dentro.mp4",
+        notas=["Un minuto: criterios, niveles, descriptores y peso, montados delante de ellos. Dale al play y no lo expliques encima.",
+               "Al acabar, pregunta: ¿qué descriptor de tu rúbrica se podría ver o oír?"]),
    dict(tipo="ejemplos", rot="Míralo hecho", kicker="Míralo hecho", titulo="Rúbricas y portfolios de verdad",
         notas=["Abre la rúbrica del CEDEC y señala un descriptor observable: así se escribe.",
                "Pon un minuto del vídeo de Manuel Vial: el portfolio, contado por estudiantes de 10 años.",
