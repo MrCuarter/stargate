@@ -79,6 +79,11 @@ c(/\.\.\.\(esDelEquipoDe\(proy, yo\) \? \{ fantasma: true \} : \{\}\)/.test(MOTO
 c(/llamar\("stargateFantasma", \{ projectId: perId \}\)/.test(MOTOR), "motor: pasar a fantasma lo hace el servidor (stargateFantasma)");
 c(/esDelEquipoDe, pasarAFantasma/.test(MOTOR), "motor: los dos, en SG.MOTOR");
 c(/esDelEquipoDe, pasarAFantasma/.test(SIM), "y en la consola de ensayo (motor_sim.js, generado)");
+// 30-nov · Norberto: «si me meto como fantasma, aparezco en el escuadrón de los Yunques… debería verme a mí»
+c(/async function miNombreDeComandante\(perId\)/.test(MOTOR) && /"privado", "stargate"/.test(MOTOR.split("async function miNombreDeComandante")[1].slice(0, 500)),
+  "🔴 motor: tu nombre de Comandante en el grupo sale de la lista privada del equipo (miNombreDeComandante)");
+c(/fantasma && rs\.length > 1 && MOTOR\.miNombreDeComandante/.test(ALI) && /r\.checked = true/.test(ALI.split("MOTOR.miNombreDeComandante((PROY")[1] || ""),
+  "🔴 alistarse: el fantasma nace con SU Comandante marcado (su escuadrón), no el de otro docente");
 // (5-oct · en misPERs, las tres cuentas van a la vez y se restan los fantasmas; 10-oct · eso lo hace SDK.grupos con `fantasmas: true`,
 // y el Mando, `todosLosGrupos`, sigue con su `fantasmasEn(x.id)`)
 c(/where\("fantasma", "==", true\)/.test(MOTOR) && (MOTOR.match(/fantasmasEn\(x\.id\)/g) || []).length === 1 && /fantasmas: true/.test(MOTOR) &&

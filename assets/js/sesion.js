@@ -74,6 +74,10 @@
    * de la semana en curso, lleva el panel de Genially de SU Comandante y quita lo que solo tiene sentido en directo.
    */
   var DIFERIDO = q.get('diferido') === '1';
+  // 30-nov · LA RUEDA DEL PANEL TRAE AQUÍ (Norberto: «debería verse siempre, no quiero rastros de cosas viejas»): la consola abría su
+  // ventana de siempre (secciones con una captura fija, sin ojo). Ahora abre esta sesión con ?configurar=1, que abre sola
+  // «Configurar diapositivas» con las diapositivas de verdad y su ojo; al cerrarla, de vuelta a donde estabas.
+  var CONFIGURAR = q.get('configurar') === '1', CONFIGURAR_ABIERTA = false;
   // 28-sep · desde el Archivo de la Nave se llega con la sesión ya elegida (&sem= / &pres= / &act=): se abre EN ella, no en
   // el índice de semanas (que sigue siendo la diapositiva 0, a un paso atrás o en la barra de abajo)
   var DIF_ELEGIDA = DIFERIDO && !!(q.get('sem') || q.get('pres') || q.get('act'));
@@ -4067,6 +4071,15 @@
     };
   }
 
+  /** 30-nov · al cerrar la ventana que abrió la rueda del panel: de vuelta a la página de donde se vino (si es de esta web). */
+  function volverDeConfigurar(){
+    if(!CONFIGURAR) return; CONFIGURAR=false;
+    // abierta por la rueda del panel en una pestaña aparte: se cierra y se vuelve al panel, que sigue ahí
+    try{ if(window.opener&&!window.opener.closed){ window.close(); if(window.closed) return; } }catch(e){}
+    try{ var u=new URL(location.href); u.searchParams.delete('configurar'); history.replaceState(history.state,'',u.pathname+u.search+u.hash); }catch(e){}
+    var ref=''; try{ ref=document.referrer?new URL(document.referrer):''; }catch(e){ ref=''; }
+    if(ref&&ref.origin===location.origin&&!/\/sesion\.html$/.test(ref.pathname)&&history.length>1) history.back();
+  }
   function wire(){
     var mazo=root.querySelector('#mazo');
     wireYt(root);
@@ -4098,7 +4111,7 @@
       // 29-nov · con las diapositivas de verdad de la clase que se prepara (y su ojo); sin la pieza, las notas sueltas, como antes
       var vista=vistaRueda();
       window.SG.CFGSESION.abrir({ per:st.per, grupo:st.nombre||st.per, nombre:st.miNombre, off:apagadas(), orden:ordenGuardado(), verSesion:false, diapos:vista, notas:vista?null:notasRueda(),
-        alCerrar:function(){ OJO.vista=null; if(NOTAS.rueda&&NOTAS.rueda===vista) NOTAS.rueda=null; },
+        alCerrar:function(){ OJO.vista=null; if(NOTAS.rueda&&NOTAS.rueda===vista) NOTAS.rueda=null; volverDeConfigurar(); },
         // 10-oct · y al reordenar, igual
         alOrdenar:function(o){ var S=Object.assign({}, st.ordenDelGrupo||(st.d&&st.d.modOrdenSesion)||{});
           if(o.length) S[st.miNombre]=o; else delete S[st.miNombre];
@@ -4108,6 +4121,9 @@
           if(off.length) S[st.miNombre]=off; else delete S[st.miNombre];
           st.sesionesDelGrupo=S; pintar(); } });
     };
+    // 30-nov · llegada desde la rueda del panel: se abre sola, una vez, cuando la clase ya está montada (con su ojo)
+    if(CONFIGURAR&&!CONFIGURAR_ABIERTA&&bCfg&&st.todas&&st.todas.length){ CONFIGURAR_ABIERTA=true;
+      setTimeout(function(){ var b=document.getElementById('prep-cfg'); if(b) b.click(); },60); }
     Array.prototype.forEach.call(root.querySelectorAll('#ses-tramos .tr'),function(b){
       b.onclick=function(){ if(!b.disabled) irATramo(b.getAttribute('data-t')); };
     });

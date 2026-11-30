@@ -192,7 +192,10 @@
       '<p class="small muted">¿Sin ideas? Pulsa el dado las veces que quieras hasta que suene bien.</p></div>' +
 
       '<div class="card"><h3>2 · Tu Comandante</h3>' +
-      '<p class="small">Quien te da clase. Con esto sabrá seguirte, y además te llevará a tu escuadrón.</p>' +
+      // 30-nov · el fantasma va a SU escuadrón: queda marcado él mismo (Norberto: «aparezco en el escuadrón de los Yunques…
+      // debería verme a mí»). Se puede cambiar, pero se dice.
+      (fantasma ? '<p class="small">Eres tú: ya está marcado tu nombre, para que te veas en <b>tu escuadrón</b>, con tu alumnado.</p>'
+                : '<p class="small">Quien te da clase. Con esto sabrá seguirte, y además te llevará a tu escuadrón.</p>') +
       (docentes().length
         ? '<div class="comandantes">' + docentes().map(function (d, i) {
             return '<label class="comandante"><input type="radio" name="cmd" value="' + i + '">' +
@@ -278,6 +281,12 @@
     // 🔴 13-sep · Marcado de antemano SOLO si hay un Comandante. Con varios, marcar el primero hacía
     // que quien no mirara acabara en el escuadrón de otro docente sin enterarse: se elige a mano.
     var rs = app.querySelectorAll('input[name="cmd"]'); if (rs.length === 1) rs[0].checked = true;
+    // 30-nov · EL FANTASMA, CON SU COMANDANTE: él mismo (su nombre en la lista privada del equipo de este grupo)
+    if (fantasma && rs.length > 1 && MOTOR.miNombreDeComandante) MOTOR.miNombreDeComandante((PROY && PROY.id) || PER).then(function (yo) {
+      var i = docentes().map(function (d) { return d.nombre; }).indexOf(yo);
+      var r = i >= 0 ? app.querySelector('input[name="cmd"][value="' + i + '"]') : null;
+      if (r && !app.querySelector('input[name="cmd"]:checked')) r.checked = true;
+    });
   }
 
   function pintarAvatares() {

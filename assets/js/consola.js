@@ -1951,6 +1951,17 @@
    * «Configurar diapositivas». Aquí solo se le pasa lo que la consola sabe del grupo y se pone al día al guardar.
    */
   function abrirCfgSesion(per) {
+    // 🔴 30-nov · UNA SOLA VENTANA, LA BUENA (Norberto: «debería verse siempre, no quiero rastros de cosas viejas»). Desde aquí se
+    // abría la ventana de siempre: las secciones con una captura fija y sin el ojo de cada diapositiva. Esa, con las diapositivas DE
+    // VERDAD de la clase y su ojo (GamificaPro GP.mazo.vistaPrevia), solo la sabe montar la sesión: la rueda lleva a la sesión de
+    // este grupo con ?configurar=1, que la abre sola, y al cerrarla vuelve aquí.
+    if (ENSAYO) return abrirCfgSesionEnsayo(per);
+    // en una pestaña aparte, como «Empezar la clase» (el panel se queda como estaba); si el navegador no la deja abrir, aquí mismo
+    var dir = "sesion.html?per=" + encodeURIComponent(per) + "&configurar=1" + (url.get("demo") === "1" ? "&demo=1" : "");
+    var w = null; try { w = window.open(dir, "_blank"); } catch (e) { w = null; }
+    if (!w) location.href = dir;
+  }
+  function abrirCfgSesionEnsayo(per) {   // (30-nov · solo la consola de ensayo: su grupo es de mentira y no hay clase que enseñar)
     var p = PERS.filter(function (x) { return x.id === per; })[0] || {};
     var nombre = p.miNombre || miNombreEn(p);
     var dentro = per === PER && DATOS;

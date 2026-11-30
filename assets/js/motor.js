@@ -337,6 +337,21 @@ function esDelEquipoDe(proy, yo) {
 }
 /** Pasar a fantasma la ficha que ya tenías en un grupo donde eres del equipo docente (no se deshace). */
 const pasarAFantasma = (perId) => llamar("stargateFantasma", { projectId: perId });
+/**
+ * 30-nov · TU NOMBRE DE COMANDANTE EN UN GRUPO (la lista privada del equipo). Norberto: «si me meto como fantasma, aparezco en el
+ * escuadrón de los Yunques, no en el mío. Sale la docente Anita y debería verme a mí». El fantasma elegía Comandante como un
+ * recluta más (y nada lo marcaba): al alistarse, alistarse.js marca el suyo con esto. "" si no se sabe.
+ */
+async function miNombreDeComandante(perId) {
+  const yo = await sesion(); if (!yo || !perId) return "";
+  const c = String(yo.correo || "").toLowerCase(); if (!c) return "";
+  try {
+    const pv = await getDoc(doc(db, "projects", perId, "privado", "stargate"));
+    const eq = (pv.exists() ? pv.data().docentes : null) || [];
+    const m = eq.filter(d => String((d && d.correo) || "").toLowerCase() === c)[0];
+    return (m && m.nombre) || "";
+  } catch (e) { return ""; }
+}
 
 async function alistar(perId, datos, alAvanzar) {
   const yo = await sesion();
@@ -2501,7 +2516,7 @@ window.SG.MOTOR = { entrar, salir, sesion, credencial, miPapel, cambiarCuenta, l
                     guardarAjustes, guardarCalendario, otorgarReto, anularReto, traspasar, cambiarComandante, avisarRecluta, vigilarMensajes, mensajeLeido, historialMensajes, vigilarMensajesDelSistema, resolverVale,
                     llamadaAbierta, abrirLlamada, cerrarLlamada, ficharLlamada, fichajesDe, yaFiche, vigilarLlamada, traerPalabra, miFichaDocente, ponerAvatarDocente, avatarEnGrupo, citaEnGrupo, academiaMia, academiaGuardar, academiaInvitar, academiaEscuchar, academiaProfes, academiaTodos, academiaEditar, academiaQuitar, academiaBendecir, academiaResponder, buzonComprimir, buzonAdjuntar, academiaFichas, cambiarMiNombre, ponerModoDocente, misNotas, guardarNotas,
                     premiar, regalarEnClase, presentesDeHoy, darDeBaja, moverRecluta, alumno, nuevoCodigo, guardarForo, guardarForoModo, ticketsGuardados, ticketsDelMotor, marcasTicket, marcarTicket,
-                    huevosDe, guardarHuevos, premioNuevo, premiosEnlaceDe, guardarPremioEnlace, borrarPremioEnlace, enlacePremio, destinosDe, huellaPremio, reclamarHuevo, abrirHuevo, resolverHeroeRepetido, estadoHuevo, estadoDePremio, cuandoEs, misGruposDeAlumno, grupoPorCodigo, codigoEs, leerGrupo, esDelEquipoDe, pasarAFantasma,
+                    huevosDe, guardarHuevos, premioNuevo, premiosEnlaceDe, guardarPremioEnlace, borrarPremioEnlace, enlacePremio, destinosDe, huellaPremio, reclamarHuevo, abrirHuevo, resolverHeroeRepetido, estadoHuevo, estadoDePremio, cuandoEs, misGruposDeAlumno, grupoPorCodigo, codigoEs, leerGrupo, esDelEquipoDe, pasarAFantasma, miNombreDeComandante,
                     anadirDocente, quitarDocente, referenteEnTodos, aliasOcupado, cambiarAlias, cambiarMiComandante, guardarFrase,
                     zocoDatos, zocoTratosGrupo, zocoAnunciosGrupo, zocoPoner, zocoRetirar, zocoOfertar, zocoResponder, zocoDeshacer,
                     crearSorteo, guardarSorteo, sortear, sorteosPendientes, oferta, sorteosDeGrupos, sorteoEnGrupos, retirarSorteo, participacionesEn,

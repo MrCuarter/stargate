@@ -197,6 +197,18 @@ function mezclar(a, b) {
   const errores = await doc.evaluate(() => window.__errores || 0);
   c(!errores, "   sin errores");
 
+  // 5 · 30-nov · LA RUEDA DEL PANEL TRAE AQUÍ (Norberto: «debería verse siempre, no quiero rastros de cosas viejas»): con
+  // ?configurar=1 la sesión abre sola esta ventana (la buena, con el ojo); al cerrarla, el parámetro se va
+  console.log("▶ Desde la rueda del panel: sesion.html?…&configurar=1");
+  const cfg = await abrir("docente", "sesion.html?per=g1&configurar=1");
+  c(await hasta(cfg, () => document.querySelectorAll(".m-vista .gpm-dia").length > 3, null, 20), "🔴 se abre sola «Configurar las diapositivas», con las de verdad y su ojo");
+  c(await cfg.evaluate(() => document.querySelectorAll(".m-vista .gpm-dia [data-gpm-ojo]").length > 2), "   (con el ojo en cada una)");
+  c(await cfg.evaluate(() => !document.querySelector(".m-notas-r")), "   y nada de la ventana vieja de secciones");
+  await cfg.evaluate(() => document.querySelector("[data-cfg-x]").click());
+  c(await hasta(cfg, () => !/configurar=1/.test(location.search)), "   al cerrarla, el ?configurar=1 se va (recargar no la vuelve a abrir)");
+  const consola = fs.readFileSync(path.join(RAIZ, "assets/js/consola.js"), "utf8");
+  c(/function abrirCfgSesion\(per\) \{[\s\S]{0,1600}?configurar=1/.test(consola), "🔴 y la rueda del panel (consola) lleva a la sesión con ?configurar=1");
+
   await navegador.close();
   console.log("\n  «Así saldrá tu clase» · " + (ok + fallos.length) + " comprobaciones, " + fallos.length + " fallos");
   if (fallos.length) process.exit(1);
