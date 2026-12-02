@@ -14,6 +14,7 @@
  * los escondites—, para que el momento se viva igual en los tres.
  *
  *   SG.SOBRE.revelar(cartas, { titulo, alAlbum }) → Promise (se resuelve al cerrar)
+ *   SG.SOBRE.capsula(premio, { titulo, nota })    → Promise (2-dic: la cápsula al azar, abajo)
  *   cartas: [{ clave, nombre, rareza, tipo: "cromo"|"heroe", repetida }]  o ids «grupo__cromo_X»
  */
 (function () {
@@ -194,5 +195,81 @@
     });
   }
 
-  window.SG.SOBRE = { revelar: revelar, normaliza: normaliza };
+  /**
+   * 2-dic · LA CÁPSULA AL AZAR (GamificaPro functions/modCapsula.js). La da la llamada a filas y fundir repetidas: el servidor ya la ha
+   * tirado y cobrado, y aquí se abre con el mismo gesto que una carta (cerrada, se toca, se descubre). Casi siempre son créditos;
+   * por eso el brillo de lo que no lo es se nota antes de leerlo: un sobre (azul), uno de raras (violeta), uno épico o una
+   * participación del sorteo (dorado).
+   *
+   *   SG.SOBRE.capsula(premio, { titulo, nota }) → Promise (al cerrar)
+   *   premio: { id, texto, creditos, sobre: 'cromo'|'sobre_raro'|…, participacion: n }  (lo que devuelve SG.MOTOR al fichar o fundir)
+   */
+  var IMG_SOBRE = { cromo: "sobre", sobre_grande: "sobre_grande", sobre_raro: "sobre_raro", sobre_epico: "sobre_epico" };
+  function brilloDe(p) {
+    if (p.participacion) return "legendaria";
+    if (p.sobre === "sobre_epico") return "legendaria";
+    if (p.sobre === "sobre_raro" || p.sobre === "sobre_grande") return "epica";
+    if (p.sobre) return "rara";
+    return "comun";
+  }
+  function capsula(premio, opts) {
+    opts = opts || {};
+    var p = premio || {};
+    if (!p.id && !p.creditos && !p.sobre && !p.participacion) return Promise.resolve();
+    if (capa) {
+      var t0 = Date.now();
+      return new Promise(function (res) { var t = setInterval(function () {
+        if (capa && Date.now() - t0 < 120000) return; clearInterval(t);
+        if (capa) { try { capa.parentNode.removeChild(capa); } catch (e) {} capa = null; }
+        res(capsula(premio, opts)); }, 300); });
+    }
+    var r = brilloDe(p), titulo = opts.titulo || "Tu cápsula";
+    var queTexto = p.texto || (p.creditos ? p.creditos + " créditos" : "un premio");
+    var dentro = p.creditos
+      ? '<span class="sb-cap-cifra">+' + p.creditos + ' <i>◈</i></span>'
+      : '<img class="sb-cap-img" src="assets/img/canje/' + (p.participacion ? "sorteo" : (IMG_SOBRE[p.sobre] || "sobre")) + '.jpg" alt="">';
+    return new Promise(function (resolver) {
+      var abierta = false;
+      capa = document.createElement("div");
+      capa.className = "sb-capa sb-cap r-" + r;
+      capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true"); capa.setAttribute("aria-label", titulo);
+      document.body.appendChild(capa);
+      capa.innerHTML =
+        '<div class="sb-cab"><div class="sb-titulo">' + esc(titulo) + '</div>' + (opts.nota ? '<p class="sb-cap-nota">' + esc(opts.nota) + '</p>' : '') + '</div>' +
+        '<div class="sb-escena"><div class="sb-halo" aria-hidden="true"></div>' +
+          '<button class="sb-capsula" type="button" aria-label="Abrir la cápsula">' +
+            '<span class="sb-cap-tapa" aria-hidden="true"><span class="sb-sello">◈</span></span>' +
+            '<span class="sb-cap-dentro">' + dentro + '</span></button></div>' +
+        '<div class="sb-info" aria-live="polite"><p class="sb-pista">Toca la cápsula para abrirla</p></div>' +
+        '<div class="sb-pie"><button class="btn primary grande sb-sig" type="button">Abrirla</button></div>';
+      var fin = function () { cerrar(resolver); };
+      var abrir = function () {
+        if (abierta) return fin();
+        abierta = true;
+        capa.querySelector(".sb-capsula").classList.add("abierta");
+        capa.querySelector(".sb-info").innerHTML = '<h3 class="sb-nombre">' + esc(queTexto.charAt(0).toUpperCase() + queTexto.slice(1)) + '</h3>' +
+          (p.sobre ? '<p class="sb-extra nueva">Ahora se abre, carta a carta.</p>'
+            : p.participacion ? '<p class="sb-extra nueva">Ya está en tu Nave: una papeleta más para el Gran Sorteo.</p>'
+            : '<p class="sb-extra">Sumados a tus créditos.</p>');
+        var sig = capa.querySelector(".sb-sig");
+        sig.textContent = p.sobre ? "Abrir el sobre" : "Seguir";
+        sig.focus();
+        if (r === "legendaria" || r === "epica") {
+          try {
+            var b = capa.querySelector(".sb-capsula").getBoundingClientRect();
+            if (window.SG.FIESTA && SG.FIESTA.chispas) SG.FIESTA.chispas(b.left + b.width / 2, b.top + b.height / 3,
+              r === "legendaria" ? ["#ffd166", "#f5b043", "#fff3c4", "#ffffff"] : ["#c79be6", "#8e6bff", "#ffffff"]);
+            if (r === "legendaria" && window.SG.FIESTA && SG.FIESTA.sonar) SG.FIESTA.sonar("nivel");
+          } catch (e) {}
+        }
+      };
+      capa.querySelector(".sb-capsula").onclick = abrir;
+      capa.querySelector(".sb-sig").onclick = abrir;
+      teclas = function (e) { if (capa && e.key === "Escape") { e.preventDefault(); if (!abierta) abrir(); fin(); } };
+      document.addEventListener("keydown", teclas, true);
+      capa.querySelector(".sb-sig").focus();
+    });
+  }
+
+  window.SG.SOBRE = { revelar: revelar, normaliza: normaliza, capsula: capsula };
 })();

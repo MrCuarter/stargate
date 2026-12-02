@@ -20,7 +20,7 @@ let r = E.enviarCanje(G, "prueba-banco", { email: "sincuota@alumno.es", recompen
 igual(r.estado, "Concedido", "🔴 sin cuota de correo el canje se concede IGUAL");
 igual(M.Correo.enviados.length, 0, "y no sale ningún correo");
 const al = G.tablero_("prueba-banco", true).reclutas[0];
-igual(al.creditos_gastados, 15, "se cobra");
+igual(al.creditos_gastados, G.recompensasCat_().filter(x => x.tipo === "cromo" && x.coste > 0)[0].coste, "se cobra (lo que cuesta el sobre en el catálogo)");
 igual(Object.keys(al.cromos).length, 1, "y la carta llega al álbum");
 
 // Ahora lo que SÍ manda correo desde v3.20: una denegación. Es el caso crítico, porque es el aviso

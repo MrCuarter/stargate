@@ -4,7 +4,7 @@ Páginas: index (portada) · guia · cronologia · actividades · geniallys · r
 Ejecutar desde web-stargate/:  python3 _build_site.py
 Datos de cronología/vídeos/geniallys en _site_data.py."""
 import os, sys, json, hashlib, subprocess, glob
-from _site_data import (FEEDBACK_M1_AULAS, GOOGLE_CLIENT_ID, RUTA, SALA_JORAN, DIRECTO, ASEDIO, JUEGOS,
+from _site_data import (FEEDBACK_M1_AULAS, NOVEDADES_SESION, GOOGLE_CLIENT_ID, RUTA, SALA_JORAN, DIRECTO, ASEDIO, JUEGOS,
                         V, yt, CRONO, GENIALLYS, GENIALLY_CARPETA, foro_por_semana,
                         PROCESO, PROCESO_CIFRAS, CASTING, DIRECTOR, BRAZOS,
                         PLAYLIST, HERO_MP4, HERO_POSTER, TABLERO_API, PLANTILLA_EPORTFOLIO,
@@ -57,7 +57,17 @@ def _cambio_cromos():
     assert c["repetidas"] == 3, "los grupos en marcha piden 3 repetidas: el motor dice %d" % c["repetidas"]
     return c
 CAMBIO_CROMOS = _cambio_cromos()
-_CAMBIO_CROMOS_JS = "window.SG_CAMBIO_CROMOS=" + json.dumps(CAMBIO_CROMOS) + ";"
+# 2-dic · VENDER Y FUNDIR REPETIDAS (GamificaPro `modRepes`, la pieza `repes`): lo que paga el Bazar por rareza y cuántas se funden
+# en una cápsula son del motor (`REPES` de functions/mods/stargate.js). Se leen de allí y van con el dato de arriba (SG_REPES).
+def _repes():
+    ruta = os.path.join(GP, "functions", "mods", "stargate.js")
+    m = _re_j.search(r"const REPES\s*=\s*\{\s*venta:\s*\{\s*common:\s*(\d+),\s*rare:\s*(\d+),\s*epic:\s*(\d+),\s*legendary:\s*(\d+)\s*\},\s*fundir:\s*(\d+)",
+                     open(ruta, encoding="utf-8").read())
+    assert m, "no encuentro REPES en " + ruta + " (¿un GamificaPro sin la venta de repetidas? GAMIFICAPRO_DIR)"
+    v = [int(m.group(i)) for i in range(1, 6)]
+    return {"venta": {"común": v[0], "rara": v[1], "épica": v[2], "legendaria": v[3]}, "fundir": v[4]}
+REPES = _repes()
+_CAMBIO_CROMOS_JS = "window.SG_CAMBIO_CROMOS=" + json.dumps(CAMBIO_CROMOS) + ";window.SG_REPES=" + json.dumps(REPES, ensure_ascii=False) + ";"
 _J_REF = _re_j.compile(r"""(['"`(])((?:\.\.?/|(?![\w-]+/))[\w./-]*?\.(?:js|html|css|json))(\?[^'"`)\s]*)?(?=['"`)])""")
 def _sin_v(txt): return _re_j.sub(r"[?&]v=[0-9a-f]{10}(?![0-9a-f])", "", txt)   # la huella va siempre la última
 def _jfiles():
@@ -1040,7 +1050,7 @@ mundo olvida lo que sabía hacer.</p></div>
 <h3 style="margin-top:1.8em">El álbum completo — {len(CROMOS)} cartas en {len(set(c[2] for c in CROMOS))} series</h3>
 <p class="lead">Cada carta trae retrato, historia breve, clase, atributos y cita. Regla de oro, y conviene
 decirla en clase: <b>la insignia se gana, el cromo se compra</b>. El relámpago da la <b>insignia</b> del
-tripulante; las <b>{len(CROMOS)} cartas del álbum salen únicamente de los sobres</b> (15 ◈, desde la semana 2), al azar
+tripulante; las <b>{len(CROMOS)} cartas del álbum salen únicamente de los sobres</b> ({[r[1] for r in RECOMPENSAS if r[5] == 'cromo' and r[1] > 0][0]} ◈, desde la semana 2), al azar
 y con rarezas: comunes los ocho tripulantes, raros los Ecos, NEBULA y
 el Capitán, épicos el Recluta y la Estática, y <b>LEGENDARIOS el General Vaeon</b> (2 % del sobre) y sobre todo
 <b>Ander Vaeon</b>, la carta de la identidad del villano: <b>1 de cada 100</b>, la más difícil del juego.
@@ -3191,6 +3201,47 @@ window.SG.avisar = function (titulo, texto, peligro) {
   window.SG.repesDelGrupo = repesDelGrupo;
   window.SG.conRepes = conRepes;
 })();
+
+/*
+ * 2-dic · EL REGALO DE LA LLAMADA A FILAS (stargate/ECONOMIA_CROMOS_2026-12.md). Norberto: «Una recompensa aleatoria sería mejor, un
+ * cofre o cápsula… no siempre cromos. A veces es solo dinero». La sesión guarda `stargateRegalo`: 'capsula' (lo que viene marcado:
+ * GamificaPro la abre al fichar con functions/modCapsula.js), 'sobre' (el sobre de cromos de siempre) o '' (sin regalo). Lo usan la
+ * llamada suelta (llamada.js) y la de la sesión (sesion.js): un solo selector, el mismo texto en los dos sitios. Lo vigila
+ * pruebas/prueba164_capsula_y_repes.js.
+ */
+(function () {
+  window.SG = window.SG || {};
+  var OPCIONES = [
+    { v: "capsula", t: "Cápsula al azar", d: "Casi siempre créditos; a veces un sobre y, rara vez, uno raro, uno épico o una participación del sorteo. Quien va por detrás tiene más suerte." },
+    { v: "sobre", t: "Sobre de cromos", d: "Tres cartas al azar a cada recluta, como hasta ahora." },
+    { v: "", t: "Sin regalo", d: "Solo los xp y los créditos de fichar." }
+  ];
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (x) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]; }); };
+  function html(pre, marcado) {
+    var m = marcado == null ? "capsula" : marcado, p = esc(pre || "ll");
+    return '<fieldset class="ll-regalos" data-regalos="' + p + '"><legend>Regalo a quien fiche</legend>'
+      + OPCIONES.map(function (o) {
+        var on = o.v === m;
+        return '<label class="ll-reg' + (on ? " on" : "") + '"><input type="radio" name="' + p + '-regalo" value="' + o.v + '"' + (on ? " checked" : "") + '>'
+          + '<span><b>' + o.t + '</b><small>' + o.d + '</small></span></label>';
+      }).join("")
+      + '<p class="ll-nota small muted">No toca los xp ni el ranking: es un regalo por venir.</p></fieldset>';
+  }
+  function leer(root) {
+    var r = (root && root.querySelector) ? root.querySelector(".ll-regalos input[type=radio]:checked") : null;
+    return r ? r.value : "capsula";
+  }
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t || t.type !== "radio" || !t.closest || !t.closest(".ll-regalos")) return;
+      Array.prototype.forEach.call(t.closest(".ll-regalos").querySelectorAll(".ll-reg"), function (l) {
+        var i = l.querySelector("input"); l.classList.toggle("on", !!(i && i.checked));
+      });
+    });
+  }
+  window.SG.regaloLlamada = { html: html, leer: leer, OPCIONES: OPCIONES };
+})();
 """
 
 TOUR_JS = r"""// STARGATE — visita guiada con el Capitán (autogenerado por _build_site.py: editar TOUR_JS, no este fichero)
@@ -4292,7 +4343,7 @@ el equipo docente. No hay PIN que recordar ni correo que escribir — el servido
 enseña solo <b>tus grupos y tu alumnado</b>.<br>
 </p></header>
 <section><div class="wrap"><div id="clase-app"></div>
-<script>window.SG_TABLERO_API="{TABLERO_API}";window.SG_BADGE_NAMES={json.dumps(BADGE_NAME, ensure_ascii=False)};window.SG_RETOS={json.dumps({"REGULAR": RETOS_REGULAR, "PUA": RETOS_PUA}, ensure_ascii=False)};window.SG_SEMANAS={SEMANAS_JSON};window.SG_TOUR_LOCAL={json.dumps(TOUR_CLASE, ensure_ascii=False)};window.SG_BADGES={json.dumps(NAVE_BADGES)};window.SG_CROMOS={json.dumps([list(c) for c in CROMOS], ensure_ascii=False)};window.SG_HEROES={json.dumps([[h[0], h[1], h[3], h[2]] for h in HEROES + HEROES_A_BORDO], ensure_ascii=False)};window.SG_CARDV="?v={_cardv}";window.SG_FRAGMENTOS={FRAGMENTOS_JSON};window.SG_TRAS_BATALLA={TRAS_BATALLA_JSON};window.SG_A_BORDO={json.dumps(_A_BORDO, ensure_ascii=False)};window.SG_BATALLA={json.dumps(BATALLA, ensure_ascii=False)};window.SG_SIN_PUA={json.dumps(SIN_PUA, ensure_ascii=False)};window.SG_VOTACION={json.dumps(VOTACION, ensure_ascii=False)};window.SG_EJEMPLOS={json.dumps(_EJ_NAVE, ensure_ascii=False)};window.SG_TICKET_URL={json.dumps(TICKET_URL)};window.SG_TICKET_TEMAS={json.dumps(TICKET_TEMAS, ensure_ascii=False)};window.SG_SECCIONES_SESION={json.dumps([list(x) for x in SESION_SECCIONES], ensure_ascii=False)};</script>
+<script>window.SG_TABLERO_API="{TABLERO_API}";window.SG_BADGE_NAMES={json.dumps(BADGE_NAME, ensure_ascii=False)};window.SG_RETOS={json.dumps({"REGULAR": RETOS_REGULAR, "PUA": RETOS_PUA}, ensure_ascii=False)};window.SG_SEMANAS={SEMANAS_JSON};window.SG_TOUR_LOCAL={json.dumps(TOUR_CLASE, ensure_ascii=False)};window.SG_BADGES={json.dumps(NAVE_BADGES)};window.SG_CROMOS={json.dumps([list(c) for c in CROMOS], ensure_ascii=False)};window.SG_HEROES={json.dumps([[h[0], h[1], h[3], h[2]] for h in HEROES + HEROES_A_BORDO], ensure_ascii=False)};window.SG_CARDV="?v={_cardv}";window.SG_FRAGMENTOS={FRAGMENTOS_JSON};window.SG_TRAS_BATALLA={TRAS_BATALLA_JSON};window.SG_A_BORDO={json.dumps(_A_BORDO, ensure_ascii=False)};window.SG_BATALLA={json.dumps(BATALLA, ensure_ascii=False)};window.SG_SIN_PUA={json.dumps(SIN_PUA, ensure_ascii=False)};window.SG_VOTACION={json.dumps(VOTACION, ensure_ascii=False)};window.SG_EJEMPLOS={json.dumps(_EJ_NAVE, ensure_ascii=False)};window.SG_TICKET_URL={json.dumps(TICKET_URL)};window.SG_TICKET_TEMAS={json.dumps(TICKET_TEMAS, ensure_ascii=False)};window.SG_SECCIONES_SESION={json.dumps([list(x) for x in SESION_SECCIONES], ensure_ascii=False)};window.SG_NOVEDADES_SESION={json.dumps(NOVEDADES_SESION, ensure_ascii=False)};</script>
 <script src="assets/js/tkcomun.js" defer></script>
 <script src="assets/js/clase.js" defer></script>
 </div></section>
@@ -4348,7 +4399,7 @@ Pasa con las flechas <b>←</b> y <b>→</b>.</p>
 <p class="small muted">El <b>consejo del Capitán</b> y el mensaje del foro están arriba, fuera del mazo:
 al pulsar <b>Proyectar</b> desaparecen y solo se ve la presentación.</p></header>
 <section><div class="wrap"><div id="sesion-app"></div>
-<script>window.SG_RETOS_TIPO={json.dumps(RETOS_TIPO, ensure_ascii=False)};window.SG_TABLERO_API="{TABLERO_API}";window.SG_SEMANAS={SEMANAS_JSON};window.SG_PLANETAS={json.dumps(PLANETAS, ensure_ascii=False)};window.SG_RETOS={json.dumps({"REGULAR": RETOS_REGULAR, "PUA": RETOS_PUA}, ensure_ascii=False)};window.SG_AYUDA_RETOS={json.dumps(_AYUDA_NAVE, ensure_ascii=False)};window.SG_IMGV="?v={hashlib.md5("".join(open(os.path.join(HERE,"assets","img","planetas",k+".png"),"rb").read().hex()[:64] for k,*_ in PLANETAS).encode()).hexdigest()[:10]}";window.SG_CAPITULOS={CAPITULOS_JSON};window.SG_IMG_RECOMPENSA={json.dumps(IMG_RECOMPENSA, ensure_ascii=False)};window.SG_CROMOS={json.dumps([list(c) for c in CROMOS], ensure_ascii=False)};window.SG_CARDV="?v={_cardv}";window.SG_BADGE_NAMES={json.dumps(BADGE_NAME, ensure_ascii=False)};window.SG_REFLEXION={json.dumps(REFLEXION_RETOS, ensure_ascii=False)};window.SG_FRAGMENTOS={FRAGMENTOS_JSON};window.SG_TRAS_BATALLA={TRAS_BATALLA_JSON};window.SG_A_BORDO={json.dumps(_A_BORDO, ensure_ascii=False)};window.SG_BATALLA={json.dumps(BATALLA, ensure_ascii=False)};window.SG_SIN_PUA={json.dumps(SIN_PUA, ensure_ascii=False)};window.SG_VOTACION={json.dumps(VOTACION, ensure_ascii=False)};window.SG_EJEMPLOS={json.dumps(_EJ_NAVE, ensure_ascii=False)};window.SG_TICKET_URL={json.dumps(TICKET_URL)};window.SG_TICKET_TEMAS={json.dumps(TICKET_TEMAS, ensure_ascii=False)};window.SG_ACTIVIDADES={json.dumps(ACTIVIDADES, ensure_ascii=False)};window.SG_SECCIONES_SESION={json.dumps([list(x) for x in SESION_SECCIONES], ensure_ascii=False)};window.SG_CAPTURAS_SESION={json.dumps(sorted(f[:-4] for f in os.listdir(os.path.join(HERE, "assets/img/sesion")) if f.endswith(".jpg")))};window.SG_EMBARQUE={json.dumps([list(x) for x in SESION_EMBARQUE], ensure_ascii=False)};window.SG_ASIGNATURA={json.dumps(ASIGNATURA, ensure_ascii=False)};window.SG_SEMANAS_PER={json.dumps(SEMANAS_PER)};window.SG_BLOQUES={json.dumps([list(x) for x in BLOQUES_ASIGNATURA], ensure_ascii=False)};window.SG_TEMARIO={json.dumps({str(k): list(v) for k, v in TEMARIO.items()}, ensure_ascii=False)};window.SG_SES_ACT={json.dumps(SESION_ACTIVIDAD, ensure_ascii=False)};window.SG_LECCIONES={json.dumps({str(k): v for k, v in LECCIONES.items()}, ensure_ascii=False)};window.SG_LECCION_AULAS={json.dumps(LECCION_AULAS, ensure_ascii=False)};window.SG_PRACTICA={json.dumps(PRACTICA_EN_VIVO, ensure_ascii=False)};window.SG_MATRIZ_VIVO={json.dumps(dict(MATRIZ_EN_VIVO, inteligencias=INTELIGENCIAS, bloom=BLOOM), ensure_ascii=False)};window.SG_RETO_PREMIO={json.dumps(RETO_PREMIO, ensure_ascii=False)};window.SG_MATRIZ={json.dumps({"plantilla": MATRIZ_PLANTILLA, "inteligencias": INTELIGENCIAS, "bloom": BLOOM}, ensure_ascii=False)};window.SG_ORTOGRAFIA={json.dumps(ORTOGRAFIA, ensure_ascii=False)};window.SG_CAPTURAS={json.dumps(CAPTURAS, ensure_ascii=False)};window.SG_VIDEOS={json.dumps({k: {"id": v[0], "titulo": v[1]} for k, v in V.items()}, ensure_ascii=False)};window.SG_EVALUACION={json.dumps([list(x) for x in EVALUACION], ensure_ascii=False)};window.SG_EVALUACION_EXAMEN={json.dumps(EVALUACION_EXAMEN, ensure_ascii=False)};window.SG_NOTA_FINAL={json.dumps(NOTA_FINAL)};window.SG_NOTA_FINAL_PUA={json.dumps(NOTA_FINAL_PUA)};window.SG_NOTA_EJEMPLO={NOTA_EJEMPLO_JSON};window.SG_EVALUACION_EXAMEN_PUA={json.dumps(EVALUACION_EXAMEN_PUA, ensure_ascii=False)};window.SG_PLANTILLA_EP={json.dumps(PLANTILLA_EPORTFOLIO)};window.SG_TOPE_SEMANA={TOPE_RETOS_SEMANA};;window.SG_TRIPULANTES={_TRIPUL_JSON};window.SG_RUTA={json.dumps(RUTA, ensure_ascii=False)};window.SG_SALA_JORAN={json.dumps(SALA_JORAN, ensure_ascii=False)};window.SG_DIRECTO={json.dumps(DIRECTO, ensure_ascii=False)};window.SG_ASEDIO={json.dumps(ASEDIO, ensure_ascii=False)};window.SG_JUEGOS={json.dumps(JUEGOS)};{_CAMBIO_CROMOS_JS}</script>
+<script>window.SG_RETOS_TIPO={json.dumps(RETOS_TIPO, ensure_ascii=False)};window.SG_TABLERO_API="{TABLERO_API}";window.SG_SEMANAS={SEMANAS_JSON};window.SG_PLANETAS={json.dumps(PLANETAS, ensure_ascii=False)};window.SG_RETOS={json.dumps({"REGULAR": RETOS_REGULAR, "PUA": RETOS_PUA}, ensure_ascii=False)};window.SG_AYUDA_RETOS={json.dumps(_AYUDA_NAVE, ensure_ascii=False)};window.SG_IMGV="?v={hashlib.md5("".join(open(os.path.join(HERE,"assets","img","planetas",k+".png"),"rb").read().hex()[:64] for k,*_ in PLANETAS).encode()).hexdigest()[:10]}";window.SG_CAPITULOS={CAPITULOS_JSON};window.SG_IMG_RECOMPENSA={json.dumps(IMG_RECOMPENSA, ensure_ascii=False)};window.SG_CROMOS={json.dumps([list(c) for c in CROMOS], ensure_ascii=False)};window.SG_CARDV="?v={_cardv}";window.SG_BADGE_NAMES={json.dumps(BADGE_NAME, ensure_ascii=False)};window.SG_REFLEXION={json.dumps(REFLEXION_RETOS, ensure_ascii=False)};window.SG_FRAGMENTOS={FRAGMENTOS_JSON};window.SG_TRAS_BATALLA={TRAS_BATALLA_JSON};window.SG_A_BORDO={json.dumps(_A_BORDO, ensure_ascii=False)};window.SG_BATALLA={json.dumps(BATALLA, ensure_ascii=False)};window.SG_SIN_PUA={json.dumps(SIN_PUA, ensure_ascii=False)};window.SG_VOTACION={json.dumps(VOTACION, ensure_ascii=False)};window.SG_EJEMPLOS={json.dumps(_EJ_NAVE, ensure_ascii=False)};window.SG_TICKET_URL={json.dumps(TICKET_URL)};window.SG_TICKET_TEMAS={json.dumps(TICKET_TEMAS, ensure_ascii=False)};window.SG_ACTIVIDADES={json.dumps(ACTIVIDADES, ensure_ascii=False)};window.SG_SECCIONES_SESION={json.dumps([list(x) for x in SESION_SECCIONES], ensure_ascii=False)};window.SG_NOVEDADES_SESION={json.dumps(NOVEDADES_SESION, ensure_ascii=False)};window.SG_CAPTURAS_SESION={json.dumps(sorted(f[:-4] for f in os.listdir(os.path.join(HERE, "assets/img/sesion")) if f.endswith(".jpg")))};window.SG_EMBARQUE={json.dumps([list(x) for x in SESION_EMBARQUE], ensure_ascii=False)};window.SG_ASIGNATURA={json.dumps(ASIGNATURA, ensure_ascii=False)};window.SG_SEMANAS_PER={json.dumps(SEMANAS_PER)};window.SG_BLOQUES={json.dumps([list(x) for x in BLOQUES_ASIGNATURA], ensure_ascii=False)};window.SG_TEMARIO={json.dumps({str(k): list(v) for k, v in TEMARIO.items()}, ensure_ascii=False)};window.SG_SES_ACT={json.dumps(SESION_ACTIVIDAD, ensure_ascii=False)};window.SG_LECCIONES={json.dumps({str(k): v for k, v in LECCIONES.items()}, ensure_ascii=False)};window.SG_LECCION_AULAS={json.dumps(LECCION_AULAS, ensure_ascii=False)};window.SG_PRACTICA={json.dumps(PRACTICA_EN_VIVO, ensure_ascii=False)};window.SG_MATRIZ_VIVO={json.dumps(dict(MATRIZ_EN_VIVO, inteligencias=INTELIGENCIAS, bloom=BLOOM), ensure_ascii=False)};window.SG_RETO_PREMIO={json.dumps(RETO_PREMIO, ensure_ascii=False)};window.SG_MATRIZ={json.dumps({"plantilla": MATRIZ_PLANTILLA, "inteligencias": INTELIGENCIAS, "bloom": BLOOM}, ensure_ascii=False)};window.SG_ORTOGRAFIA={json.dumps(ORTOGRAFIA, ensure_ascii=False)};window.SG_CAPTURAS={json.dumps(CAPTURAS, ensure_ascii=False)};window.SG_VIDEOS={json.dumps({k: {"id": v[0], "titulo": v[1]} for k, v in V.items()}, ensure_ascii=False)};window.SG_EVALUACION={json.dumps([list(x) for x in EVALUACION], ensure_ascii=False)};window.SG_EVALUACION_EXAMEN={json.dumps(EVALUACION_EXAMEN, ensure_ascii=False)};window.SG_NOTA_FINAL={json.dumps(NOTA_FINAL)};window.SG_NOTA_FINAL_PUA={json.dumps(NOTA_FINAL_PUA)};window.SG_NOTA_EJEMPLO={NOTA_EJEMPLO_JSON};window.SG_EVALUACION_EXAMEN_PUA={json.dumps(EVALUACION_EXAMEN_PUA, ensure_ascii=False)};window.SG_PLANTILLA_EP={json.dumps(PLANTILLA_EPORTFOLIO)};window.SG_TOPE_SEMANA={TOPE_RETOS_SEMANA};;window.SG_TRIPULANTES={_TRIPUL_JSON};window.SG_RUTA={json.dumps(RUTA, ensure_ascii=False)};window.SG_SALA_JORAN={json.dumps(SALA_JORAN, ensure_ascii=False)};window.SG_DIRECTO={json.dumps(DIRECTO, ensure_ascii=False)};window.SG_ASEDIO={json.dumps(ASEDIO, ensure_ascii=False)};window.SG_JUEGOS={json.dumps(JUEGOS)};{_CAMBIO_CROMOS_JS}</script>
 <script src="assets/js/calendario.js" defer></script>
 <script src="assets/js/tkcomun.js" defer></script>
 <script src="assets/js/guia-docente.js" defer></script>
@@ -5074,6 +5125,7 @@ def _cabeza_motor():
         'window.SG_TICKETS_API=' + _json.dumps(TICKETS_API) + ';'
         'window.SG_PANEL_MAESTRO=' + _json.dumps(PANEL_MAESTRO) + ';window.SG_PANEL_MAESTRO_EDICION=' + _json.dumps(PANEL_MAESTRO_EDICION) + ';'
         'window.SG_SECCIONES_SESION=' + _json.dumps([list(x) for x in SESION_SECCIONES], ensure_ascii=False) + ';'
+        'window.SG_NOVEDADES_SESION=' + _json.dumps(NOVEDADES_SESION, ensure_ascii=False) + ';'
         # 18-sep · los comandantes (c1, c2…) salen de la carpeta: se añade una imagen y ya está en la galería. Sin
         # nombres: los retratos inspirados en el equipo forman parte del reparto como los demás (Norberto)
         'window.SG_COMANDANTES_GEN=' + _json.dumps(_comandantes_genericos()) + ';window.SG_CITAS=' + _json.dumps(CITAS_EPICAS, ensure_ascii=False) + ';'

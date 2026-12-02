@@ -119,7 +119,7 @@ var RETOS_PUA = [
 // BONUS-INICIO - Los genera _build_site.py desde _site_data.py: NO editar a mano.
 var BONUS_PLANETA = {"xp": 150, "creditos": 40};
 var BONUS_RACHA = [[3, 40], [6, 80], [10, 150]];
-var BONUS_TUTORIAL = {"creditos": 30};
+var BONUS_TUTORIAL = {"creditos": 50};
 var NOTA_MIN_PLANETAS = 4;
 var BONUS_SERIE = {"creditos": 40};
 var BONUS_ALBUM = {"xp": 300, "creditos": 200};
@@ -400,15 +400,15 @@ var ESCUADRONES = [
 // RECOMPENSAS-INICIO - [nombre, coste en creditos, max por alumno, descripcion, desde (semana
 // REGULAR; en PUA se escala), tipo]. Generado desde _site_data.py: no editar a mano.
 var RECOMPENSAS_INICIALES = [
-  ["Sobre de cromos",15,99,"TRES cartas al azar de las 26 del \u00e1lbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capit\u00e1n, raros; el Recluta y la Est\u00e1tica, \u00e9picos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la ca\u00edda de Vaeon, de ni\u00f1o a general.",2,"cromo"],
+  ["Sobre de cromos",25,99,"TRES cartas al azar de las 26 del \u00e1lbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capit\u00e1n, raros; el Recluta y la Est\u00e1tica, \u00e9picos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la ca\u00edda de Vaeon, de ni\u00f1o a general.",2,"cromo"],
   ["Cambiar 3 repetidos por un sobre",0,99,"\u00bfCartas repetidas? C\u00e1mbialas. Por cada 3 repetidas te llevas un sobre nuevo, gratis. No cuesta cr\u00e9ditos y se comprueba solo: si no llegas a 3, se te avisa y no pierdes nada.",2,"cromo_repes"],
   ["T\u00edtulo de recluta",40,3,"Un t\u00edtulo narrativo bajo tu alias en el tablero y la Nave. Lo eliges t\u00fa en Mi bot\u00edn.",4,"titulo"],
   ["Fondo de ficha: tu planeta",35,1,"Tu ficha de la Nave con el planeta que elijas de fondo. Eliges cu\u00e1l de los ocho en Mi bot\u00edn.",4,"fondo"],
   ["Marco dorado del avatar",60,1,"Tu avatar con marco y brillo dorados en el ranking y la Nave. Te lo pones (y te lo quitas) en Mi bot\u00edn.",4,"marco"],
   ["C\u00e1psula de rescate",60,99,"Una c\u00e1psula de rescate llega a tu Nave con UN h\u00e9roe de la Rebeli\u00f3n dentro, al azar: 30 figuras en tres rangos. La Resistencia (56%): el grueso del ej\u00e9rcito. La Vanguardia (36%): van por delante, cuesta alcanzarlas. Los MITOS (8%, ni uno de cada doce): ni siquiera se dejan ver hasta que caen. Se acumulan \u2014cuantos m\u00e1s tengas, m\u00e1s donde elegir\u2014 y te los pones gratis desde tu Nave. \u00bfRepetido? Con 2 repetidos, uno nuevo al azar.",3,"heroe"],
-  ["Sobre grande",25,99,"CINCO cartas al azar del \u00e1lbum (en vez de tres), con las mismas probabilidades que el sobre de siempre: m\u00e1s cartas por cada cr\u00e9dito.",4,"sobre_grande"],
-  ["Sobre de raras",35,99,"TRES cartas donde las comunes casi desaparecen: rara 64%, \u00e9pica 18%, legendaria 6% (y com\u00fan solo 12%). Para cerrar las series dif\u00edciles.",6,"sobre_raro"],
-  ["Sobre \u00e9pico",60,99,"TRES cartas y ninguna com\u00fan: rara 45%, \u00e9pica 39% y LEGENDARIA 16% en cada carta, cuatro veces m\u00e1s que en el sobre de siempre.",7,"sobre_epico"],
+  ["Sobre grande",40,99,"CINCO cartas al azar del \u00e1lbum (en vez de tres), con las mismas probabilidades que el sobre de siempre: m\u00e1s cartas por cada cr\u00e9dito.",4,"sobre_grande"],
+  ["Sobre de raras",55,99,"TRES cartas donde las comunes casi desaparecen: rara 64%, \u00e9pica 18%, legendaria 6% (y com\u00fan solo 12%). Para cerrar las series dif\u00edciles.",6,"sobre_raro"],
+  ["Sobre \u00e9pico",95,99,"TRES cartas y ninguna com\u00fan: rara 45%, \u00e9pica 39% y LEGENDARIA 16% en cada carta, cuatro veces m\u00e1s que en el sobre de siempre.",7,"sobre_epico"],
   ["C\u00e1psula de \u00e9lite",140,99,"En esta c\u00e1psula no viaja la Resistencia: un h\u00e9roe de la Vanguardia (69%) o un MITO (31%, casi cuatro veces m\u00e1s que en la de rescate).",7,"capsula_elite"],
   ["C\u00e1psula legendaria",320,99,"Un MITO seguro: uno de los h\u00e9roes legendarios de la Rebeli\u00f3n, siempre. La c\u00e1psula m\u00e1s cara del hangar, y tambi\u00e9n la que tu docente puede esconder en una presentaci\u00f3n o darte de premio.",7,"capsula_legendaria"],
   ["Subir 0,5 en un entregable",550,1,"ARSENAL DE BATALLA \u00b7 Medio punto m\u00e1s en una actividad ya entregada y corregida. LEE ESTO ANTES: si ya tienes la nota m\u00e1xima de evaluaci\u00f3n continua, esto NO te sube nada \u2014 estar\u00edas tirando 550 cr\u00e9ditos a la basura. Comprueba tu nota primero. Con esos cr\u00e9ditos cierras media docena de sobres o te llevas nueve h\u00e9roes.",15,"nota"],

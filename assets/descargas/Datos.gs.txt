@@ -119,7 +119,7 @@ var RETOS_PUA = [
 // BONUS-INICIO · Los genera _build_site.py desde _site_data.py: NO editar a mano.
 var BONUS_PLANETA = {"xp": 150, "creditos": 40};
 var BONUS_RACHA = [[3, 40], [6, 80], [10, 150]];
-var BONUS_TUTORIAL = {"creditos": 30};
+var BONUS_TUTORIAL = {"creditos": 50};
 var NOTA_MIN_PLANETAS = 4;
 var BONUS_SERIE = {"creditos": 40};
 var BONUS_ALBUM = {"xp": 300, "creditos": 200};
@@ -400,15 +400,15 @@ var ESCUADRONES = [
 // RECOMPENSAS-INICIO · [nombre, coste en créditos, máx por alumno, descripción, desde (semana
 // REGULAR; en PUA se escala), tipo]. Generado desde _site_data.py: no editar a mano.
 var RECOMPENSAS_INICIALES = [
-  ["Sobre de cromos",15,99,"TRES cartas al azar de las 26 del álbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capitán, raros; el Recluta y la Estática, épicos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la caída de Vaeon, de niño a general.",2,"cromo"],
+  ["Sobre de cromos",25,99,"TRES cartas al azar de las 26 del álbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capitán, raros; el Recluta y la Estática, épicos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la caída de Vaeon, de niño a general.",2,"cromo"],
   ["Cambiar 3 repetidos por un sobre",0,99,"¿Cartas repetidas? Cámbialas. Por cada 3 repetidas te llevas un sobre nuevo, gratis. No cuesta créditos y se comprueba solo: si no llegas a 3, se te avisa y no pierdes nada.",2,"cromo_repes"],
   ["Título de recluta",40,3,"Un título narrativo bajo tu alias en el tablero y la Nave. Lo eliges tú en Mi botín.",4,"titulo"],
   ["Fondo de ficha: tu planeta",35,1,"Tu ficha de la Nave con el planeta que elijas de fondo. Eliges cuál de los ocho en Mi botín.",4,"fondo"],
   ["Marco dorado del avatar",60,1,"Tu avatar con marco y brillo dorados en el ranking y la Nave. Te lo pones (y te lo quitas) en Mi botín.",4,"marco"],
   ["Cápsula de rescate",60,99,"Una cápsula de rescate llega a tu Nave con UN héroe de la Rebelión dentro, al azar: 30 figuras en tres rangos. La Resistencia (56%): el grueso del ejército. La Vanguardia (36%): van por delante, cuesta alcanzarlas. Los MITOS (8%, ni uno de cada doce): ni siquiera se dejan ver hasta que caen. Se acumulan —cuantos más tengas, más donde elegir— y te los pones gratis desde tu Nave. ¿Repetido? Con 2 repetidos, uno nuevo al azar.",3,"heroe"],
-  ["Sobre grande",25,99,"CINCO cartas al azar del álbum (en vez de tres), con las mismas probabilidades que el sobre de siempre: más cartas por cada crédito.",4,"sobre_grande"],
-  ["Sobre de raras",35,99,"TRES cartas donde las comunes casi desaparecen: rara 64%, épica 18%, legendaria 6% (y común solo 12%). Para cerrar las series difíciles.",6,"sobre_raro"],
-  ["Sobre épico",60,99,"TRES cartas y ninguna común: rara 45%, épica 39% y LEGENDARIA 16% en cada carta, cuatro veces más que en el sobre de siempre.",7,"sobre_epico"],
+  ["Sobre grande",40,99,"CINCO cartas al azar del álbum (en vez de tres), con las mismas probabilidades que el sobre de siempre: más cartas por cada crédito.",4,"sobre_grande"],
+  ["Sobre de raras",55,99,"TRES cartas donde las comunes casi desaparecen: rara 64%, épica 18%, legendaria 6% (y común solo 12%). Para cerrar las series difíciles.",6,"sobre_raro"],
+  ["Sobre épico",95,99,"TRES cartas y ninguna común: rara 45%, épica 39% y LEGENDARIA 16% en cada carta, cuatro veces más que en el sobre de siempre.",7,"sobre_epico"],
   ["Cápsula de élite",140,99,"En esta cápsula no viaja la Resistencia: un héroe de la Vanguardia (69%) o un MITO (31%, casi cuatro veces más que en la de rescate).",7,"capsula_elite"],
   ["Cápsula legendaria",320,99,"Un MITO seguro: uno de los héroes legendarios de la Rebelión, siempre. La cápsula más cara del hangar, y también la que tu docente puede esconder en una presentación o darte de premio.",7,"capsula_legendaria"],
   ["Subir 0,5 en un entregable",550,1,"ARSENAL DE BATALLA · Medio punto más en una actividad ya entregada y corregida. LEE ESTO ANTES: si ya tienes la nota máxima de evaluación continua, esto NO te sube nada — estarías tirando 550 créditos a la basura. Comprueba tu nota primero. Con esos créditos cierras media docena de sobres o te llevas nueve héroes.",15,"nota"],

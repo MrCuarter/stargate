@@ -72,7 +72,8 @@ c(nuevoSG(CC, undefined).repesPorSobre(P3) === 3 && nuevoSG(undefined, SDK).repe
 
 // ── 3 · lo que ve el alumnado: idéntico en la 1 y la 2; con 5 en la 3
 console.log("\n  · 3 · 🔴 el álbum, la tienda y los textos: en las versiones 1 y 2, EXACTAMENTE lo de hoy");
-const albumExpr = trozo(REC, "+(repes?'<p class=\"repes'", "\n      +series+'</div>')");
+// 2-dic · con el motor nuevo, la tarjeta de vender y fundir (prueba164); el texto de siempre, igual, detrás de su condición
+const albumExpr = "+(repes?" + trozo(REC, "'<p class=\"repes'", "\n      +series+'</div>')");
 const chipExpr = trozo(REC, "'<span class=\"chip wip\">Necesitas", "\n        :tope?");
 const faltaExpr = trozo(REC, "x.tipo === 'cromo_repes' && (r ?", ";\n");
 const fAlbum = new Function("repes", "libres", "d", "esc", "NR", "return ''" + albumExpr + ";");

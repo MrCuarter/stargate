@@ -58,7 +58,8 @@ stargateSortear: "hacer el Gran Sorteo", modSortear: "hacer el Gran Sorteo", sta
   stargateSecreto: "comprobar una palabra secreta", stargateHitos: "comprobar los logros de a bordo", stargateMiNombre: "cambiar tu nombre en todos tus grupos",
   stargateHeroeRepetido: "cambiar un héroe repetido", deleteProject: "borrar el grupo",
   stargateZocoPoner: "poner algo en el Zoco", stargateZocoRetirar: "retirar algo del Zoco", stargateZocoOfertar: "ofertar en el Zoco",
-  stargateZocoResponder: "responder en el Zoco", stargateZocoDeshacer: "deshacer un trato del Zoco" };
+  stargateZocoResponder: "responder en el Zoco", stargateZocoDeshacer: "deshacer un trato del Zoco",
+  modRepes: "vender o fundir cartas repetidas" };
 
 // ── las funciones del servidor (httpsCallable): las del docente que más se ven, simuladas (premiar, validar y anular un reto,
 // regalar en clase, el equipo, congelar o dar de baja); las demás dicen con palabras que en el ensayo no hay servidor.

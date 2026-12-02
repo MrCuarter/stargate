@@ -932,14 +932,14 @@
       "creditos": 40
     },
     "tutorial": {
-      "creditos": 30
+      "creditos": 50
     }
   },
   "semanasCanjeExtra": 1,
   "recompensas": [
     {
       "nombre": "Sobre de cromos",
-      "coste": 15,
+      "coste": 25,
       "maximo": 99,
       "descripcion": "TRES cartas al azar de las 26 del álbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capitán, raros; el Recluta y la Estática, épicos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la caída de Vaeon, de niño a general.",
       "desdeSemana": 2,
@@ -987,7 +987,7 @@
     },
     {
       "nombre": "Sobre grande",
-      "coste": 25,
+      "coste": 40,
       "maximo": 99,
       "descripcion": "CINCO cartas al azar del álbum (en vez de tres), con las mismas probabilidades que el sobre de siempre: más cartas por cada crédito.",
       "desdeSemana": 4,
@@ -995,7 +995,7 @@
     },
     {
       "nombre": "Sobre de raras",
-      "coste": 35,
+      "coste": 55,
       "maximo": 99,
       "descripcion": "TRES cartas donde las comunes casi desaparecen: rara 64%, épica 18%, legendaria 6% (y común solo 12%). Para cerrar las series difíciles.",
       "desdeSemana": 6,
@@ -1003,7 +1003,7 @@
     },
     {
       "nombre": "Sobre épico",
-      "coste": 60,
+      "coste": 95,
       "maximo": 99,
       "descripcion": "TRES cartas y ninguna común: rara 45%, épica 39% y LEGENDARIA 16% en cada carta, cuatro veces más que en el sobre de siempre.",
       "desdeSemana": 7,

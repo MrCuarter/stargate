@@ -56,7 +56,7 @@ c(/sort\(\(a, b\) => b\.t - a\.t\)/.test(SERVIDOR), "y se cuenta desde la más r
 c(/stargateRegalo: String\(o\.regalo \|\| ""\)/.test(motor),
   "🔴 el regalo se guarda EN LA SESIÓN: todos reciben lo mismo, y quien llega tarde no se lleva otra cosa");
 const llam = raiz("assets/js/llamada.js");
-c(/id="ll-sobre"/.test(llam), "el docente puede marcarlo al tocar llamada");
+c(/SG\.regaloLlamada\.html\("ll"\)/.test(llam) && /SG\.regaloLlamada\.leer\(app\)/.test(llam), "el docente lo elige al tocar llamada (2-dic: cápsula, sobre o nada; prueba164)");
 c(!/regalar.*(xp|cr[ée]ditos)/i.test(llam.slice(llam.indexOf("ll-regalo"), llam.indexOf("ll-regalo") + 600)),
   "🔴 y SOLO un sobre de cromos: ni xp ni créditos, que enturbiarían la puntuación");
 

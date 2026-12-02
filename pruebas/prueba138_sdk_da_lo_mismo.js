@@ -48,6 +48,9 @@ const DIFERENCIAS = {
     espera: (a, b) => a.code === b.code && a.error === b.error.replace("«modAlumno»", "«stargateAlumno»") && /«modAlumno»/.test(b.error) },
   "moverRecluta: un servidor viejo": { porque: "el aviso nombra la función que se llama ahora (modAlumno, la misma que stargateAlumno)",
     espera: (a, b) => a.code === b.code && a.error === b.error.replace("«modAlumno»", "«stargateAlumno»") && /«modAlumno»/.test(b.error) },
+  // 2-dic · fichar devuelve también la cápsula de la llamada (null si la sesión no la lleva): lo demás, igual (prueba164)
+  "ficharLlamada": { porque: "fichar devuelve además `capsula` (la de la llamada a filas; aquí, sin cápsula: null)",
+    espera: (a, b) => !!(b && b.ok) && b.ok.capsula == null && canon(a) === canon(Object.assign({}, b, { ok: Object.assign({}, b.ok, { capsula: undefined }) })) },
   "anularReto: el servidor dice que no (sin tildes)": { porque: "se ve el «no» del servidor, no el del camino viejo del navegador",
     espera: (a, b) => a.error === "Ese reto no existe en este grupo: ZZ" && b.error === "No existe el reto" && b.code === "functions/not-found" },
 };

@@ -872,12 +872,15 @@
         +'<p class="small muted">'+esc(sr[2])+'</p>'
         +'<div class="album">'+cs.map(celda).join('')+'</div></div>';}).join('');
     var album=CROMOS.length?('<div class="album-cromos">'
-      +'<p class="small muted">Cada «Sobre de cromos» (15 ◈) trae una carta al azar. Los ocho tripulantes son <b>comunes</b>; '
+      +'<p class="small muted">Cada «Sobre de cromos» ('+precioSobre()+' ◈) trae tres cartas al azar. Los ocho tripulantes son <b>comunes</b>; '
       +'los Ecos, NEBULA y el Capitán, <b>raros</b>; el Recluta y la Estática, <b>épicos</b>; y hay dos '
       +'<b>LEGENDARIOS</b>: el General Vaeon (2 de cada 100 sobres) y <b>Ander Vaeon</b>, la carta que revela '
       +'quién era antes de ser Vaeon — <b>1 de cada 100</b>, la más difícil de toda la galaxia.'
       +'</p>'
-      +(repes?'<p class="repes'+(libres>=NR?' listo':'')+'"><img class=ico src=assets/img/iconos/p/zoco.png alt> Llevas <b>'+repes+'</b> repetido'+(repes===1?'':'s')
+      // 2-dic · las repetidas, con salida: vender al Bazar o fundir en una cápsula (GamificaPro `modRepes`). Con el motor nuevo (o el
+      // simulacro), la tarjeta nueva; con el sistema viejo, el texto de siempre
+      +(repes&&(motorNuevo()||SIMULACRO)&&window.SG_REPES?tarjetaRepes(repes):'')
+      +(repes&&!((motorNuevo()||SIMULACRO)&&window.SG_REPES)?'<p class="repes'+(libres>=NR?' listo':'')+'"><img class=ico src=assets/img/iconos/p/zoco.png alt> Llevas <b>'+repes+'</b> repetido'+(repes===1?'':'s')
         +(libres>=NR?' — y con '+NR+' te llevas un sobre <b>gratis</b>. Puedes cambiar '+Math.floor(libres/NR)+(Math.floor(libres/NR)===1?' vez':' veces')+'.'
                    :(libres?' ('+libres+' sin cambiar): con '+NR+' te llevas un sobre gratis.':' — ya los has cambiado todos por sobres.'))
         +(libres>=NR&&d.formCanje?' <a class="btn small" href="'+esc(d.formCanje)+'" target="_blank" rel="noopener">Cambiar '+NR+' repetidos →</a>':'')+'</p>':'')
@@ -900,7 +903,7 @@
     var puertas='<div class="bt-puertas" role="group" aria-label="Qué quieres ver">'
       +puerta('insignias','assets/img/iconos/p/medalla.png','Insignias',nIns+' / '+BADGES.length,'Por planetas, y los logros de a bordo')
       +(CROMOS.length?puerta('cromos','assets/img/iconos/p/estrella.png','Cromos',nCromos+' / '+CROMOS.length,'Tu álbum de cartas',
-          libres>=NR?'Tienes repetidas para cambiar':''):'')
+          (motorNuevo()||SIMULACRO)&&window.SG_REPES ? (repes?repes+' repetida'+(repes===1?'':'s')+': véndelas o fúndelas':'') : (libres>=NR?'Tienes repetidas para cambiar':'')):'')
       +puerta('heroes','assets/img/iconos/p/escudo.png','Héroes',(vestuarioAbierto()?nHer+' / '+nHerT:'—'),'Tu personaje, tus héroes y tus adornos',
           rh>=2?rh+' repetidos para cambiar':'')
       +'</div>';
@@ -919,6 +922,109 @@
       +'<div class="bt-panel" id="bt-panel" data-sec="'+sec+'">'+panel+'</div>'
       +'</section>';
   }
+  /** 2-dic · lo que cuesta el sobre de cromos en ESTE grupo (el precio de su recompensa; 25 si aún no se sabe). */
+  function precioSobre(){
+    var x=((st.d&&st.d.recompensas)||[]).filter(function(r){ return r.tipo==='cromo' && r.coste>0; })[0];
+    return x ? x.coste : 25;
+  }
+  /**
+   * 2-dic · LAS REPETIDAS, CON SALIDA (GamificaPro `modRepes`; stargate/ECONOMIA_CROMOS_2026-12.md). Norberto: «Debemos darle salida
+   * a esos cromos. ¿Pueden venderlos directamente y recibir algo de dinero?». En el PER 16450, 1.285 de 4.649 cartas eran repetidas.
+   * Dos salidas, nunca la última copia de nada: VENDER al Bazar (por rareza: SG_REPES.venta, que el build lee del motor) y FUNDIR
+   * (SG_REPES.fundir repetidas cualesquiera, las más baratas primero, por una cápsula al azar: la misma de la llamada a filas).
+   */
+  var RAR_REPES=[['común','Comunes'],['rara','Raras'],['épica','Épicas'],['LEGENDARIA','Legendarias']];
+  function repesPorRareza(){
+    var tengo=(st.yo&&st.yo.cromos)||{}, out={};
+    RAR_REPES.forEach(function(x){ out[x[0]]={n:0, cartas:{}}; });
+    CROMOS.forEach(function(c){ var n=(tengo[c[0]]||0)-1; if(n<1) return;
+      var k=out[c[3]]?c[3]:'común'; out[k].n+=n; out[k].cartas[per+'__cromo_'+c[0]]=n; });
+    return out;
+  }
+  function precioRepe(rz){ var v=(window.SG_REPES||{}).venta||{}; return Number(v[String(rz).toLowerCase()])||0; }
+  function tarjetaRepes(repes){
+    var F=(window.SG_REPES||{}).fundir||5, R=repesPorRareza(), valor=0;
+    RAR_REPES.forEach(function(x){ valor+=R[x[0]].n*precioRepe(x[0]); });
+    return '<div class="card rp-tarjeta"><div class="rp-cab"><img class=ico src=assets/img/iconos/p/zoco.png alt> <b>Llevas '+repes+' repetida'+(repes===1?'':'s')+'</b>'
+      +'<span class="small muted">El Bazar te da hasta '+valor+' ◈ por '+(repes===1?'ella':'ellas')+'. Nunca se toca la última copia de ninguna carta.</span></div>'
+      +'<div class="rp-botones"><button type="button" class="btn primary" data-repes="vender">Vender al Bazar</button>'
+      +'<button type="button" class="btn" data-repes="fundir"'+(repes<F?' disabled':'')+'>Fundir '+F+' en una cápsula</button></div>'
+      +(repes<F?'<p class="small muted rp-pie">Para fundir hacen falta '+F+' repetidas.</p>':'')+'</div>';
+  }
+  /** La ventana de las repetidas: qué rarezas vendes (cuántas y por cuánto) y fundir. Su propio foco y su Esc. */
+  function ventanaRepes(que){
+    if(document.querySelector('.rp-capa')) return;
+    var R=repesPorRareza(), F=(window.SG_REPES||{}).fundir||5, total=0;
+    RAR_REPES.forEach(function(x){ total+=R[x[0]].n; });
+    var marcadas={'común':true}, previo=document.activeElement;
+    var capa=document.createElement('div'); capa.className='neb-capa rp-capa';
+    var fila=function(x){ var o=R[x[0]], p=precioRepe(x[0]);
+      return '<button type="button" class="rp-rz rz-'+x[0].toLowerCase().replace('é','e').replace('ú','u')+'" data-rz="'+x[0]+'" aria-pressed="'+(!!marcadas[x[0]]&&o.n>0)+'"'+(o.n?'':' disabled')+'>'
+        +'<b>'+x[1]+'</b><span>'+o.n+' repetida'+(o.n===1?'':'s')+'</span><em>'+p+' ◈ cada una</em></button>'; };
+    capa.innerHTML='<div class="neb-caja rp-caja" role="dialog" aria-modal="true" aria-labelledby="rp-t">'
+      +'<div class="neb-quien">EL BAZAR</div><h3 id="rp-t">Tus repetidas</h3>'
+      +'<p class="neb-nota">Tienes <b>'+total+'</b>. Lo que vendas o fundas sale de las copias de más: la última de cada carta se queda en tu álbum.</p>'
+      +'<div class="rp-sec"><b class="rp-tit">Vender</b><div class="rp-rejilla">'+RAR_REPES.map(fila).join('')+'</div>'
+      +'<button type="button" class="btn primary rp-vender" data-rp="vender"></button></div>'
+      +'<div class="rp-sec"><b class="rp-tit">Fundir</b><p class="small muted">'+F+' repetidas cualesquiera (las más baratas primero) por una <b>cápsula al azar</b>: casi siempre créditos, a veces un sobre y, rara vez, algo mejor.</p>'
+      +'<button type="button" class="btn rp-fundir" data-rp="fundir"'+(total<F?' disabled':'')+'>'+(total<F?'Te faltan '+(F-total)+' para fundir':'Fundir '+F+' repetidas')+'</button></div>'
+      +'<p class="rp-msg small" aria-live="polite"></p>'
+      +'<div class="neb-botones rp-cerrar"><button type="button" class="btn" data-rp="cerrar">Cerrar</button></div></div>';
+    document.body.appendChild(capa);
+    var msg=capa.querySelector('.rp-msg'), bV=capa.querySelector('.rp-vender'), ocupado=false;
+    var elegidas=function(){ var cartas={}, n=0, cr=0;
+      RAR_REPES.forEach(function(x){ if(!marcadas[x[0]]) return; var o=R[x[0]];
+        Object.keys(o.cartas).forEach(function(id){ cartas[id]=o.cartas[id]; }); n+=o.n; cr+=o.n*precioRepe(x[0]); });
+      return {cartas:cartas, n:n, cr:cr}; };
+    var pintaVender=function(){ var e=elegidas();
+      bV.disabled=!e.n||ocupado; bV.textContent=e.n?'Vender '+e.n+' carta'+(e.n===1?'':'s')+' · +'+e.cr+' ◈':'Elige qué rarezas vendes'; };
+    var cerrar=function(){ document.removeEventListener('keydown', tecla, true); if(capa.parentNode) capa.parentNode.removeChild(capa);
+      if(previo&&previo.focus) try{ previo.focus(); }catch(e){} };
+    var tecla=function(e){
+      if(e.key==='Escape'){ e.preventDefault(); if(!ocupado) cerrar(); return; }
+      if(e.key!=='Tab') return;
+      var f=[].slice.call(capa.querySelectorAll('button:not([disabled])')); if(!f.length) return;
+      var i=f.indexOf(document.activeElement); e.preventDefault();
+      f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+    };
+    document.addEventListener('keydown', tecla, true);
+    capa.onclick=function(e){
+      if(e.target===capa){ if(!ocupado) cerrar(); return; }
+      var rz=e.target.closest&&e.target.closest('[data-rz]');
+      if(rz&&!rz.disabled){ var k=rz.getAttribute('data-rz'); marcadas[k]=!marcadas[k]; rz.setAttribute('aria-pressed', String(!!marcadas[k])); pintaVender(); return; }
+      var b=e.target.closest&&e.target.closest('[data-rp]'); if(!b||b.disabled||ocupado) return;
+      var a=b.getAttribute('data-rp');
+      if(a==='cerrar') return cerrar();
+      var M=SIMULACRO?SG.FUENTE:window.SG.MOTOR;
+      if(a==='vender'){ var e2=elegidas(); if(!e2.n) return;
+        ocupado=true; pintaVender(); msg.textContent='Vendiendo…';
+        Promise.resolve(M.venderRepes(per, e2.cartas)).then(function(r){
+          cerrar(); aviso('<img class=ico src=assets/img/iconos/p/zoco.png alt> Has vendido <b>'+(r.cartas||e2.n)+' carta'+((r.cartas||e2.n)===1?'':'s')+'</b> al Bazar: <b>+'+(r.creditos||e2.cr)+' ◈</b>');
+          if(window.SG.FIESTA) try{ SG.FIESTA.sonar('moneda'); }catch(x){}
+          // los datos al día, como tras un canje (también en el simulacro), y el Botín se queda en el álbum
+          st.botinSec='cromos'; refrescarYCelebrar(JSON.parse(JSON.stringify(st.yo||{})), null, 'canje-mudo');
+        }, function(err){ ocupado=false; pintaVender(); msg.textContent=String(err&&err.message||err); });
+        return; }
+      if(a==='fundir'){ ocupado=true; b.disabled=true; msg.textContent='Fundiendo…';
+        var antes=JSON.parse(JSON.stringify(st.yo||{}));
+        Promise.resolve(M.fundirRepes(per, st.yo&&st.yo.ficha)).then(function(r){
+          cerrar(); var tenia=inventarioDe(antes);
+          SG.SOBRE.capsula(r.capsula, { titulo:'Tu cápsula', nota:'Por fundir '+F+' repetidas.' }).then(function(){
+            if(r.regalo&&r.regalo.length) return SG.SOBRE.revelar(r.regalo.map(function(c){ return marcaRepetida(c, tenia); }),
+              { titulo:'Lo que traía tu cápsula', alAlbum:function(sec){ irABotin(sec||'cromos'); } });
+          });
+          st.botinSec='cromos'; refrescarYCelebrar(antes, null, 'canje-mudo');
+        }, function(err){ ocupado=false; b.disabled=false; msg.textContent=String(err&&err.message||err); });
+      }
+    };
+    pintaVender();
+    setTimeout(function(){ var f=capa.querySelector(que==='fundir'?'.rp-fundir:not([disabled])':'.rp-vender:not([disabled])')||capa.querySelector('[data-rp=cerrar]'); if(f) f.focus(); }, 30);
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-repes]'); if(!b||b.disabled) return;
+    if(enDemo()){ aviso('<b>Esto es una demostración.</b> En tu Nave de verdad podrías vender o fundir tus repetidas.'); return; }
+    ventanaRepes(b.getAttribute('data-repes'));
+  });
   var BOTIN_SECS=['insignias','cromos','heroes'];
   /** 25-sep · a Mi botín, con una de sus tres puertas ya abierta */
   function irABotin(sec){ st.botinSec=sec; irA('botin'); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){} }
@@ -2549,7 +2655,8 @@
     return '<div class="pase-nave"><b><img class=ico src=assets/img/iconos/p/clase.png alt> Llamada a filas</b>'
       +'<span class="small">'+esc(L.comandante||'Tu Comandante')+' ha tocado llamada'
       +(L.escuadron?' para <b>'+esc(L.escuadron)+'</b>':'')+'. Responde y te llevas <b>'
-      +(L.xp||0)+' xp</b> y <b>'+(L.creditos||0)+' ◈</b>.</span>'
+      +(L.xp||0)+' xp</b>'+(L.regalo?', ':' y ')+'<b>'+(L.creditos||0)+' ◈</b>'
+      +(L.regalo==='capsula'?' y una <b>cápsula al azar</b>':L.regalo==='sobre'?' y un <b>sobre de cromos</b>':'')+'.</span>'
       +'<div class="pase-fila"><button class="btn primary" id="pase-ok" type="button">Presente</button>'
       +'<span class="pase-cuenta" id="pase-cuenta">'+reloj(seg)+'</span></div>'
       +'<div class="small muted" id="pase-msg"></div></div>';
@@ -2583,7 +2690,8 @@
         comandante: sesion.teacherDisplayName || '',
         escuadron: nombreEscuadron(sesion.restrictedFactionId),
         faccion: sesion.restrictedFactionId || '',
-        xp: Number(sesion.pointsReward||15), creditos: Number(sesion.coinsReward||30)
+        xp: Number(sesion.pointsReward||15), creditos: Number(sesion.coinsReward||30),
+        regalo: String(sesion.stargateRegalo||'')   // 2-dic · 'capsula', 'sobre' o '': se dice en el aviso
       } : null;
       if((st.llamada ? st.llamada.id : null)!==antes){
         st.fichado=false; render();
@@ -2631,7 +2739,7 @@
     (SIMULACRO ? SG.FUENTE.fichar() : window.SG.MOTOR.ficharLlamada(per, st.yo.ficha)).then(function(r){
       st.fichado=true;
       // 11-nov · y su ciudad, si aún no la ha dicho (solo la ciudad y el país: se enciende en el globo de la Llamada a filas)
-      if(!SIMULACRO && window.SG.origen) setTimeout(function(){ SG.origen.alFichar(per, { alGuardar:function(g, t){ aviso(t); } }); }, r&&r.regalo&&r.regalo.length ? 4500 : 900);
+      if(!SIMULACRO && window.SG.origen) setTimeout(function(){ SG.origen.alFichar(per, { alGuardar:function(g, t){ aviso(t); } }); }, r&&((r.regalo&&r.regalo.length)||r.capsula) ? 4500 : 900);
       if(r&&r.repetido){ if(m) m.textContent='Ya constabas en la lista de hoy.'; render(); return; }
       /**
        * 🔴 LA RACHA SE DICE, o no sirve de nada. Un bonus que llega sin avisar es dinero que
@@ -2643,7 +2751,17 @@
       // 🔴 12-sep · Carta a carta, con el mismo sobre que el Mercado: tres cartas de golpe en una
       // línea de texto es tirar el mejor momento de la clase. Se deja un segundo para que suban los
       // contadores de la asistencia, y luego se abre el regalo.
-      if(r && r.regalo && r.regalo.length && window.SG.SOBRE){
+      // 2-dic · LA CÁPSULA AL AZAR (GamificaPro functions/modCapsula.js): primero se abre la cápsula y dice qué ha tocado; si era
+      // un sobre, después sus cartas, como siempre
+      if(r && r.capsula && window.SG.SOBRE && SG.SOBRE.capsula){
+        var tenia0 = inventarioDe(antes);
+        setTimeout(function(){
+          SG.SOBRE.capsula(r.capsula, { titulo:'Tu cápsula de la llamada', nota:'Por venir a clase. Cada recluta, la suya.' }).then(function(){
+            if(r.regalo && r.regalo.length) SG.SOBRE.revelar(r.regalo.map(function(c){ return marcaRepetida(c, tenia0); }),
+              { titulo:'Lo que traía tu cápsula', alAlbum:function(sec){ irABotin(sec||'cromos'); } });
+          });
+        }, 1300);
+      } else if(r && r.regalo && r.regalo.length && window.SG.SOBRE){
         var tenia = inventarioDe(antes);
         setTimeout(function(){
           SG.SOBRE.revelar(r.regalo.map(function(c){ return marcaRepetida(c, tenia); }),
@@ -4003,12 +4121,13 @@
   }
   var PASOS_CAP={
     c1:null,   // se arma al momento (pasosCap1): depende de lo que ya esté abierto
-    c2:[{t:'Se abre el Mercado Estelar',foco:'.nb-t[data-tab="mercado"]',
-         x:'Tus <b>xp</b> no se gastan nunca: suben tu nivel. Lo que se gasta son los <b>créditos ◈</b>, y es aquí. Empieza por un <b>sobre de cromos</b>: tres cartas al azar por 15 ◈.'},
+    // 2-dic · función: el precio del sobre y las salidas de las repetidas son las del grupo (no un número escrito a mano)
+    c2:function(){ return [{t:'Se abre el Mercado Estelar',foco:'.nb-t[data-tab="mercado"]',
+         x:'Tus <b>xp</b> no se gastan nunca: suben tu nivel. Lo que se gasta son los <b>créditos ◈</b>, y es aquí. Empieza por un <b>sobre de cromos</b>: tres cartas al azar por '+precioSobre()+' ◈.'},
         {t:'Tu álbum y las repetidas',foco:'.nb-t[data-tab="botin"]',
-         x:'Las cartas van a tu <b>álbum</b>, en Mi botín. ¿Te sale una repetida? Con <b>tres repetidas</b> te llevas un sobre nuevo, gratis.'},
+         x:'Las cartas van a tu <b>álbum</b>, en Mi botín. ¿Te sale una repetida? Con <b>tres repetidas</b> te llevas un sobre nuevo, gratis.'+(window.SG_REPES?' Y las que te sobren, las <b>vendes</b> al Bazar o las <b>fundes</b> en una cápsula.':'')},
         {t:'Y los rankings',foco:'.nb-t[data-tab="rankings"]',
-         x:'Tu clase de <b>seis maneras</b>: por xp, por la semana, por colección, por constancia… Si no destacas en una, destacas en otra. Y en Mi nave, tu <b>duelo</b> con quien va justo delante y justo detrás.'}],
+         x:'Tu clase de <b>seis maneras</b>: por xp, por la semana, por colección, por constancia… Si no destacas en una, destacas en otra. Y en Mi nave, tu <b>duelo</b> con quien va justo delante y justo detrás.'}]; },
     c3:[{t:'Llegan los Héroes de la Rebelión',foco:'.nb-t[data-tab="mercado"]',
          x:'En el Mercado ya está la <b>cápsula de rescate</b>: llega a tu Nave con un <b>héroe al azar</b> de los 30 dentro, por 60 ◈. Tres rangos: la Resistencia, la Vanguardia y los <b>MITOS</b>, que casi nadie llega a ver.'},
         {t:'Tu vestuario',foco:'.nb-t[data-tab="botin"]',
@@ -5702,7 +5821,7 @@
     });
     var ll=document.getElementById('sim-ll');
     if(ll) ll.onclick=function(){
-      st.llamada={ id:'simulacro', hasta:Date.now()+10*60000, comandante:(SG.FUENTE.comandante&&SG.FUENTE.comandante())||'', escuadron:'', faccion:'', xp:15, creditos:30 };
+      st.llamada={ id:'simulacro', hasta:Date.now()+10*60000, comandante:(SG.FUENTE.comandante&&SG.FUENTE.comandante())||'', escuadron:'', faccion:'', xp:15, creditos:30, regalo:'capsula' };
       st.fichado=false; render();
       if(!st.relojLlamada) st.relojLlamada=setInterval(function(){
         if(!st.llamada) return; var seg=Math.round((st.llamada.hasta-Date.now())/1000);

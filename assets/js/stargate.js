@@ -1114,3 +1114,44 @@ window.SG.avisar = function (titulo, texto, peligro) {
   window.SG.repesDelGrupo = repesDelGrupo;
   window.SG.conRepes = conRepes;
 })();
+
+/*
+ * 2-dic · EL REGALO DE LA LLAMADA A FILAS (stargate/ECONOMIA_CROMOS_2026-12.md). Norberto: «Una recompensa aleatoria sería mejor, un
+ * cofre o cápsula… no siempre cromos. A veces es solo dinero». La sesión guarda `stargateRegalo`: 'capsula' (lo que viene marcado:
+ * GamificaPro la abre al fichar con functions/modCapsula.js), 'sobre' (el sobre de cromos de siempre) o '' (sin regalo). Lo usan la
+ * llamada suelta (llamada.js) y la de la sesión (sesion.js): un solo selector, el mismo texto en los dos sitios. Lo vigila
+ * pruebas/prueba164_capsula_y_repes.js.
+ */
+(function () {
+  window.SG = window.SG || {};
+  var OPCIONES = [
+    { v: "capsula", t: "Cápsula al azar", d: "Casi siempre créditos; a veces un sobre y, rara vez, uno raro, uno épico o una participación del sorteo. Quien va por detrás tiene más suerte." },
+    { v: "sobre", t: "Sobre de cromos", d: "Tres cartas al azar a cada recluta, como hasta ahora." },
+    { v: "", t: "Sin regalo", d: "Solo los xp y los créditos de fichar." }
+  ];
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (x) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]; }); };
+  function html(pre, marcado) {
+    var m = marcado == null ? "capsula" : marcado, p = esc(pre || "ll");
+    return '<fieldset class="ll-regalos" data-regalos="' + p + '"><legend>Regalo a quien fiche</legend>'
+      + OPCIONES.map(function (o) {
+        var on = o.v === m;
+        return '<label class="ll-reg' + (on ? " on" : "") + '"><input type="radio" name="' + p + '-regalo" value="' + o.v + '"' + (on ? " checked" : "") + '>'
+          + '<span><b>' + o.t + '</b><small>' + o.d + '</small></span></label>';
+      }).join("")
+      + '<p class="ll-nota small muted">No toca los xp ni el ranking: es un regalo por venir.</p></fieldset>';
+  }
+  function leer(root) {
+    var r = (root && root.querySelector) ? root.querySelector(".ll-regalos input[type=radio]:checked") : null;
+    return r ? r.value : "capsula";
+  }
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t || t.type !== "radio" || !t.closest || !t.closest(".ll-regalos")) return;
+      Array.prototype.forEach.call(t.closest(".ll-regalos").querySelectorAll(".ll-reg"), function (l) {
+        var i = l.querySelector("input"); l.classList.toggle("on", !!(i && i.checked));
+      });
+    });
+  }
+  window.SG.regaloLlamada = { html: html, leer: leer, OPCIONES: OPCIONES };
+})();

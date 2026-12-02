@@ -850,7 +850,10 @@ BONUS_RACHA = [[3, 40], [6, 80], [10, 150]]
 # El Capitán paga el tutorial. 30 ◈ = DOS sobres de cromos exactos: acabas de aprender cómo funciona
 # el álbum y puedes ir a abrirlo, en vez de quedarte con un número abstracto. Sin xp: no has
 # producido nada, solo has escuchado.
-BONUS_TUTORIAL = {"creditos": 30}
+# 2-dic · el precio del sobre de cromos, en UN sitio: lo usan BONUS_TUTORIAL (dos sobres justos), CAPITULOS (texto) y
+# RECOMPENSAS (stargate/ECONOMIA_CROMOS_2026-12.md: de 15 a 25)
+PRECIO_SOBRE = 25
+BONUS_TUTORIAL = {"creditos": PRECIO_SOBRE * 2}
 
 # 🔴 SUBIR NOTA EXIGE HABER TRABAJADO. La idea no es que alguien se ponga la última semana a entregar
 # chapuzas y compre puntos: es premiar a quien ha hecho varias misiones. Se pide en PLANETAS
@@ -2872,8 +2875,10 @@ CAPITULOS = [
     {"n": 2, "clave": "c2", "titulo": "El Mercado Estelar", "icono": "<img class=ico src=assets/img/iconos/p/mercado.png alt>", "semana": 2,
      "abre": ["mercado", "rankings"], "mercado": ["cromo", "cromo_repes"],
      "cabecera": "Ya puedes gastar tus créditos",
-     "puedes": ["Comprar sobres de cromos: tres cartas al azar por 15 ◈",
+     "puedes": [f"Comprar sobres de cromos: tres cartas al azar por {PRECIO_SOBRE} ◈",
                 "Cambiar 3 cartas repetidas por un sobre nuevo, gratis",
+                # 2-dic · las repetidas con salida (functions/modRepes.js del motor; plan ECONOMIA_CROMOS_2026-12.md)
+                "Vender las cartas repetidas al Bazar (nunca la última copia) o fundir 5 en una cápsula al azar",
                 "Los rankings: tu clase de seis maneras distintas, y tu duelo con quien tienes cerca"],
      "imagen": "assets/img/canje/sobre.jpg"},
     {"n": 3, "clave": "c3", "titulo": "La Rebelión", "icono": "<img class=ico src=assets/img/iconos/p/escudo.png alt>", "semana": 3,
@@ -2979,6 +2984,20 @@ CAPITULOS = [
                 "Queda pendiente hasta que tu docente lo apruebe",
                 "Ojo: si ya tienes la nota máxima, no te sube nada"],
      "imagen": "assets/img/canje/nota_1punto.jpg"},
+]
+
+# 2-dic · LAS NOVEDADES DE LA SESIÓN: lo que cambia a mitad de curso para los grupos que ya pasaron su capítulo. La sesión proyectable
+# (sesion.js → diapositivasNuevas) las enseña como una diapositiva más de «Novedades» mientras la fecha de hoy esté entre `desde` y
+# `hasta` (las dos incluidas, AAAA-MM-DD). Plan: stargate/ECONOMIA_CROMOS_2026-12.md.
+NOVEDADES_SESION = [
+    {"desde": "2026-12-02", "hasta": "2026-12-23", "clave": "economia-cromos",
+     "titulo": "Novedad en el Bazar", "icono": "<img class=ico src=assets/img/iconos/p/mercado.png alt>",
+     "cabecera": "Tus repetidas ya valen algo",
+     "puedes": ["En la llamada a filas, una cápsula al azar: créditos casi siempre y, a veces, un sobre, una carta rara o épica o una participación del sorteo",
+                "Vender las cartas repetidas al Bazar: común 2 ◈, rara 4, épica 8, legendaria 20 (nunca la última copia)",
+                "O fundir 5 repetidas en una cápsula al azar",
+                f"El sobre de cromos pasa a {PRECIO_SOBRE} ◈ (el grande, 40; el de raras, 55; el épico, 95)"],
+     "imagen": "assets/img/canje/sobre.jpg"},
 ]
 for _c in CAPITULOS:
     _c["semanas"] = {"REGULAR": _c["semana"], "PUA": _c.get("semana_pua") or semana_capitulo(_c["semana"], "PUA")}
@@ -3247,7 +3266,7 @@ IMG_RECOMPENSA = {
 }
 
 RECOMPENSAS = [
- ("Sobre de cromos", 15, 99,
+ ("Sobre de cromos", PRECIO_SOBRE, 99,
   "TRES cartas al azar de las 26 del álbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capitán, raros; el Recluta y la Estática, épicos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la caída de Vaeon, de niño a general.", 2, "cromo"),
  ("Cambiar 3 repetidos por un sobre", 0, 99,
   "¿Cartas repetidas? Cámbialas. Por cada 3 repetidas te llevas un sobre nuevo, gratis. No cuesta créditos y se comprueba solo: si no llegas a 3, se te avisa y no pierdes nada.", 2, "cromo_repes"),
@@ -3259,11 +3278,11 @@ RECOMPENSAS = [
   "Tu avatar con marco y brillo dorados en el ranking y la Nave. Te lo pones (y te lo quitas) en Mi botín.", 4, "marco"),
  ("Cápsula de rescate", 60, 99,
   "Una cápsula de rescate llega a tu Nave con UN héroe de la Rebelión dentro, al azar: 30 figuras en tres rangos. La Resistencia (%d%%): el grueso del ejército. La Vanguardia (%d%%): van por delante, cuesta alcanzarlas. Los MITOS (%d%%, ni uno de cada doce): ni siquiera se dejan ver hasta que caen. Se acumulan —cuantos más tengas, más donde elegir— y te los pones gratis desde tu Nave. ¿Repetido? Con 2 repetidos, uno nuevo al azar." % (_pct_cofre("heroe")["rara"], _pct_cofre("heroe")["épica"], _pct_cofre("heroe")["legendaria"]), 3, "heroe"),
- ("Sobre grande", 25, 99,
+ ("Sobre grande", 40, 99,
   "CINCO cartas al azar del álbum (en vez de tres), con las mismas probabilidades que el sobre de siempre: más cartas por cada crédito.", 4, "sobre_grande"),
- ("Sobre de raras", 35, 99,
+ ("Sobre de raras", 55, 99,
   "TRES cartas donde las comunes casi desaparecen: rara %d%%, épica %d%%, legendaria %d%% (y común solo %d%%). Para cerrar las series difíciles." % (_pct_cofre("sobre_raro")["rara"], _pct_cofre("sobre_raro")["épica"], _pct_cofre("sobre_raro")["legendaria"], _pct_cofre("sobre_raro")["común"]), 6, "sobre_raro"),
- ("Sobre épico", 60, 99,
+ ("Sobre épico", 95, 99,
   "TRES cartas y ninguna común: rara %d%%, épica %d%% y LEGENDARIA %d%% en cada carta, cuatro veces más que en el sobre de siempre." % (_pct_cofre("sobre_epico")["rara"], _pct_cofre("sobre_epico")["épica"], _pct_cofre("sobre_epico")["legendaria"]), 7, "sobre_epico"),
  ("Cápsula de élite", 140, 99,
   "En esta cápsula no viaja la Resistencia: un héroe de la Vanguardia (%d%%) o un MITO (%d%%, casi cuatro veces más que en la de rescate)." % (_pct_cofre("capsula_elite")["épica"], _pct_cofre("capsula_elite")["legendaria"]), 7, "capsula_elite"),

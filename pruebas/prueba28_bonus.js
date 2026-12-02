@@ -131,7 +131,8 @@ c(G.valorBonus_("album").creditos > 0, "y créditos");
 // una serie entera, carta a carta
 const G3 = E.nuevoMundo();
 const P3 = E.crearPERDemo(G3).id;
-E.enviarBitacora(G3, P3, { email: "coli@alumno.es", alias: "Coli", nombre: "C C", profe: "Mr Cuarter" });
+// 2-dic · con todo marcado: el sobre sube a 25 ◈ y con lo de alistarse (20) ya no llegaba a pagarlo
+E.reclutaRico(G3, P3, "coli@alumno.es", { alias: "Coli", nombre: "C C" });
 const h = () => G3.tablero_(P3, true).reclutas.filter(x => x.email === "coli@alumno.es")[0];
 const serie1 = G3.SERIES_ALBUM[0];
 const suyas = G3.CROMOS.filter(cr => cr[4] === serie1[1]);

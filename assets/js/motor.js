@@ -956,6 +956,15 @@ async function ficharLlamada(perId, fichaId) {
   const r = await ASISTENCIA.fichar(perId, fichaId, { tz: tz });
   if (r.repetido) return { ok: true, repetido: true };
   let regalo = null;
+  /**
+   * 2-dic · LA CÁPSULA AL AZAR (GamificaPro functions/modCapsula.js). Si la llamada regalaba cápsula, el servidor ya la ha tirado y
+   * cobrado: `r.regalo` = { capsula, texto, creditos? | rewardId+usos+tipo? | participacion+n? }. Si tocó un sobre, se abre aquí
+   * como siempre; la Nave enseña la cápsula (SG.SOBRE.capsula) y después las cartas.
+   */
+  const capsula = r.regalo && r.regalo.capsula ? {
+    id: String(r.regalo.capsula), texto: String(r.regalo.texto || ""), creditos: Number(r.regalo.creditos || 0),
+    sobre: r.regalo.tipo ? String(r.regalo.tipo) : "", participacion: r.regalo.participacion ? Number(r.regalo.n || 1) : 0,
+  } : null;
   try {
     if (r.regalo && r.regalo.rewardId) {
       // en serie (GP_SDK.premios.abrir); lo que no se abra se queda en el inventario, para abrirlo en el álbum. La pantalla de
@@ -966,7 +975,29 @@ async function ficharLlamada(perId, fichaId) {
   } catch (e) { /* el fichaje ya está hecho y pagado: abrir el regalo nunca puede tumbarlo */ }
 
   return { ok: true, xp: Number(r.xp || 0), creditos: Number(r.creditos || 0),
-           racha: Number(r.racha || 1), extra: Number(r.extra || 0), regalo: regalo };
+           racha: Number(r.racha || 1), extra: Number(r.extra || 0), regalo: regalo, capsula: capsula };
+}
+
+/**
+ * 2-dic · LAS REPETIDAS, CON SALIDA (GamificaPro `modRepes`, la pieza `repes`). `op`: una marca al azar por pulsación, para que una
+ * red que repite la llamada cobre una sola vez.
+ *   venderRepes(per, { rewardId: n })  → { ok, cartas, creditos, coins }
+ *   fundirRepes(per, fichaId)          → { ok, retiradas, capsula: {…como al fichar}, regalo: [cartas] | null }
+ */
+const marcaOp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+async function venderRepes(perId, cartas) {
+  return llamar("modRepes", { projectId: perId, accion: "vender", cartas: cartas, op: marcaOp() });
+}
+async function fundirRepes(perId, fichaId) {
+  const r = await llamar("modRepes", { projectId: perId, accion: "fundir", op: marcaOp() });
+  const g = r.regalo || {};
+  const capsula = { id: String(g.capsula || ""), texto: String(g.texto || ""), creditos: Number(g.creditos || 0),
+    sobre: g.tipo ? String(g.tipo) : "", participacion: g.participacion ? Number(g.n || 1) : 0 };
+  let cartas = null;
+  try {
+    if (g.rewardId) cartas = botines((await PREMIOS.abrir(perId, g.rewardId, fichaId, Number(g.usos || 1))).resultados).map(cartaDeBotin);
+  } catch (e) { /* la cápsula ya está cobrada: el sobre se queda sin abrir en el álbum */ }
+  return { ok: true, retiradas: r.retiradas || [], repetidasQuedan: Number(r.repetidasQuedan || 0), capsula: capsula, regalo: cartas };
 }
 
 /** Firestore devuelve Timestamp; de una exportación puede llegar cadena o número. */
@@ -2514,7 +2545,7 @@ window.SG = window.SG || {};
 if (EMU) window.SG.EMU = { entrarComo, cuenta };
 window.SG.MOTOR = { entrar, salir, sesion, credencial, miPapel, cambiarCuenta, leerPER, tablero, misPERs, sembrarPER, alistar, llamar, entrarInvitado, mapaEscuchar,
                     guardarAjustes, guardarCalendario, otorgarReto, anularReto, traspasar, cambiarComandante, avisarRecluta, vigilarMensajes, mensajeLeido, historialMensajes, vigilarMensajesDelSistema, resolverVale,
-                    llamadaAbierta, abrirLlamada, cerrarLlamada, ficharLlamada, fichajesDe, yaFiche, vigilarLlamada, traerPalabra, miFichaDocente, ponerAvatarDocente, avatarEnGrupo, citaEnGrupo, academiaMia, academiaGuardar, academiaInvitar, academiaEscuchar, academiaProfes, academiaTodos, academiaEditar, academiaQuitar, academiaBendecir, academiaResponder, buzonComprimir, buzonAdjuntar, academiaFichas, cambiarMiNombre, ponerModoDocente, misNotas, guardarNotas,
+                    llamadaAbierta, abrirLlamada, cerrarLlamada, ficharLlamada, venderRepes, fundirRepes, fichajesDe, yaFiche, vigilarLlamada, traerPalabra, miFichaDocente, ponerAvatarDocente, avatarEnGrupo, citaEnGrupo, academiaMia, academiaGuardar, academiaInvitar, academiaEscuchar, academiaProfes, academiaTodos, academiaEditar, academiaQuitar, academiaBendecir, academiaResponder, buzonComprimir, buzonAdjuntar, academiaFichas, cambiarMiNombre, ponerModoDocente, misNotas, guardarNotas,
                     premiar, regalarEnClase, presentesDeHoy, darDeBaja, moverRecluta, alumno, nuevoCodigo, guardarForo, guardarForoModo, ticketsGuardados, ticketsDelMotor, marcasTicket, marcarTicket,
                     huevosDe, guardarHuevos, premioNuevo, premiosEnlaceDe, guardarPremioEnlace, borrarPremioEnlace, enlacePremio, destinosDe, huellaPremio, reclamarHuevo, abrirHuevo, resolverHeroeRepetido, estadoHuevo, estadoDePremio, cuandoEs, misGruposDeAlumno, grupoPorCodigo, codigoEs, leerGrupo, esDelEquipoDe, pasarAFantasma, miNombreDeComandante,
                     anadirDocente, quitarDocente, referenteEnTodos, aliasOcupado, cambiarAlias, cambiarMiComandante, guardarFrase,

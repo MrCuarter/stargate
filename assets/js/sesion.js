@@ -675,13 +675,14 @@
       if(PRES){ mando.innerHTML=''; caja.innerHTML=''; if(globo) globo.gente([]); return; }
       var min=MINUTOS[1];
       mando.innerHTML='<div class="ll-minutos">'+MINUTOS.map(function(m){ return '<button type="button" class="ll-m'+(m===min?' on':'')+'" data-min="'+m+'">'+m+' min</button>'; }).join('')+'</div>'
-        +'<label class="ll-regalo"><input type="checkbox" id="ses-ll-sobre"> Regalo: un <b>sobre de cromos</b> a quien fiche</label>'
+        // 2-dic · el regalo, una cápsula al azar por defecto (SG.regaloLlamada, stargate.js)
+        +'<div id="ses-ll-sobre">'+(window.SG&&SG.regaloLlamada?SG.regaloLlamada.html('ses-ll'):'')+'</div>'
         +'<button type="button" class="btn primary grande" id="ses-ll-tocar"><img class=ico src=assets/img/iconos/p/clase.png alt> Tocar llamada a filas</button><p class="ses-err" id="ses-ll-err"></p>';
       Array.prototype.forEach.call(mando.querySelectorAll('.ll-m'),function(b){ b.onclick=function(){
         min=Number(b.getAttribute('data-min')); Array.prototype.forEach.call(mando.querySelectorAll('.ll-m'),function(x){ x.classList.toggle('on', x===b); }); }; });
       mando.querySelector('#ses-ll-tocar').onclick=function(e){
         var b=e.currentTarget; b.disabled=true; b.textContent='Tocando…';
-        M.abrirLlamada(st.per, min, { regalo: mando.querySelector('#ses-ll-sobre').checked ? 'sobre' : '' })
+        M.abrirLlamada(st.per, min, { regalo: window.SG&&SG.regaloLlamada ? SG.regaloLlamada.leer(mando) : 'capsula' })
           .then(function(r){ if(vivo) abierta({ id:r.id, hasta:r.hasta }); })
           .catch(function(err){ b.disabled=false; b.innerHTML='<img class=ico src=assets/img/iconos/p/clase.png alt> Tocar llamada a filas'; mando.querySelector('#ses-ll-err').textContent=String(err&&err.message||err); });
       };
@@ -1923,6 +1924,16 @@
         // 17-nov · «Cambiar 3 cartas repetidas…»: con el número del grupo (SG.conRepes, stargate.js; con 3, lo de siempre)
         +'<ul class="nn-lista">'+(c.puedes||[]).map(function(x,i){ return '<li style="--i:'+i+'">'+esc(window.SG&&SG.conRepes?SG.conRepes(x):x)+'</li>'; }).join('')+'</ul></div>'
         +(c.imagen?'<img class="nn-img" src="'+esc(c.imagen)+'" alt="">':'')+'</div>'});
+    });
+    // 2-dic · LAS NOVEDADES DE LA SESIÓN (NOVEDADES_SESION, _site_data.py): lo que cambia a mitad de curso, con fecha de caducidad
+    var hoy=new Date(), dd=function(n){ return (n<10?'0':'')+n; };
+    hoy=hoy.getFullYear()+'-'+dd(hoy.getMonth()+1)+'-'+dd(hoy.getDate());
+    (window.SG_NOVEDADES_SESION||[]).filter(function(n){ return n.desde<=hoy && hoy<=n.hasta; }).forEach(function(n){
+      out.push({k:'nuevo', rot:'Novedades', html:
+        '<div class="dia nuevo-nave"><div class="nn-txt"><div class="kicker"><img class=ico src=assets/img/iconos/p/abierto.png alt> Novedad en STARGATE</div>'
+        +'<h2>'+n.icono+' '+esc(n.titulo)+'</h2><p class="sub">'+esc(n.cabecera||'')+'</p>'
+        +'<ul class="nn-lista">'+(n.puedes||[]).map(function(x,i){ return '<li style="--i:'+i+'">'+esc(x)+'</li>'; }).join('')+'</ul></div>'
+        +(n.imagen?'<img class="nn-img" src="'+esc(n.imagen)+'" alt="">':'')+'</div>'});
     });
     out.push(diaSimulacro(s, caps));
     return out;
@@ -3697,11 +3708,11 @@
     { k:'llamada', titulo:'La llamada a filas', uso:{sel:'#ses-ll-tocar'},
       n0:[
         {sel:'#ses-ll .ll-m', t:'La <b>llamada a filas</b>: tu clase ficha desde su Nave y gana xp. Elige cuánto tiempo queda abierta (30 min va bien).'},
-        {sel:'#ses-ll-sobre', t:'Opcional: marca esto y quien fiche se lleva además un <b>sobre</b> de cromos.'},
+        {sel:'#ses-ll-sobre', t:'El regalo de quien fiche: una <b>cápsula al azar</b> (casi siempre créditos, a veces un sobre), un sobre de cromos o nada.'},
         {sel:'#ses-ll-tocar', espera:true, ms:120000, t:'Pulsa <b>«Tocar llamada a filas»</b>.'},
         {sel:'#ses-ll-gente', ms:8000, t:'Van apareciendo sus caras al fichar. La llamada se cierra sola; o ciérrala tú cuando quieras.'}
       ],
-      n1:[{sel:'#ses-ll-sobre', t:'¿Y si hoy regalas un <b>sobre</b> a quien fiche? Marca esto antes de tocar la llamada.'}] },
+      n1:[{sel:'#ses-ll-sobre', t:'Quien fiche se lleva una <b>cápsula al azar</b>. Si prefieres un sobre o nada, elígelo antes de tocar la llamada.'}] },
     { k:'', clave:'relampago', pri:1, titulo:'El reto relámpago', cuando:function(){ return !!document.querySelector('.rel-crono [data-rc="go"]'); }, uso:{sel:'.rel-crono [data-rc="go"]'},
       n0:[{sel:'.rel-crono [data-rc="go"]', espera:true, ms:600000, t:'Este reto es <b>relámpago</b>: se hace en clase. Cuando lo lances, pulsa <b>«Empezar»</b> y toda la clase verá la cuenta atrás.'}] },
     { k:'asedio', titulo:'El Asedio', cuando:function(){ var f=document.querySelector(JUEGO); return !!(f&&/vista=lanza/.test(f.src)); }, uso:'visto',

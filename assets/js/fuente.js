@@ -867,6 +867,13 @@
       for (var i = 0; i < it.length; i++) { z -= Number(it[i].probability) || 0; if (z <= 0) return it[i].rewardId; }
       return it.length ? it[it.length - 1].rewardId : carta();
     };
+    /** 2-dic · una cápsula al azar de mentira: 3 de cada 4, créditos; si no, un sobre o una participación. → { capsula, cartas } */
+    var capsulaSim = function () {
+      var z = Math.random(), P = perfil;
+      if (z < 0.75) { var cr = [10, 15, 20, 25][Math.floor(Math.random() * 4)]; P.coins += cr; return { capsula: { id: "c" + cr, texto: cr + " créditos", creditos: cr }, cartas: null }; }
+      if (z < 0.93) { var cs = [carta(), carta(), carta()]; P.inventory = P.inventory.concat(cs); return { capsula: { id: "sobre", texto: "un sobre de cromos", sobre: "cromo" }, cartas: cs }; }
+      P.coins += 20; return { capsula: { id: "c20", texto: "20 créditos", creditos: 20 }, cartas: null };
+    };
     var semanaFija = 0;
     var semanaSim = function () {
       var total = ((cat().semanas || {})[(crudo && crudo.proyecto && crudo.proyecto.stargate || {}).tipo === "PUA" ? "PUA" : "REGULAR"]) || 15;
@@ -1104,14 +1111,47 @@
           return { ok: true };   // capítulos de NEBULA y lo demás: en un simulacro no se apunta nada
         });
       },
-      /** La llamada a filas, de mentira: créditos y el sobre de regalo, como en clase. */
+      /**
+       * La llamada a filas, de mentira: créditos y, desde el 2-dic, la cápsula al azar como en clase (las probabilidades de verdad, con
+       * el ajuste por tercio, son del servidor: GamificaPro `capsula` de functions/mods/stargate.js; aquí, las del tercio de en medio).
+       */
       fichar: function () {
         return cargar().then(function () {
           if (perfil._fichado) return { repetido: true };
           perfil._fichado = true;
           perfil.totalPoints += 15; perfil.coins += 30;
-          var regalo = [carta(), carta(), carta()]; perfil.inventory = perfil.inventory.concat(regalo);
-          return { ok: true, regalo: regalo, racha: 1 };
+          var c = capsulaSim();
+          return { ok: true, regalo: c.cartas, capsula: c.capsula, racha: 1 };
+        });
+      },
+      /** 2-dic · vender repetidas al Bazar, de mentira (lo de verdad: GamificaPro `modRepes`). Nunca la última copia. */
+      venderRepes: function (_per, cartas) {
+        return cargar().then(function () {
+          var P = perfil, cr = 0, n = 0, V = (window.SG_REPES || {}).venta || {};
+          Object.keys(cartas || {}).forEach(function (id) {
+            var tiene = P.inventory.filter(function (x) { return x === id; }).length, k = Math.min(Number(cartas[id]) || 0, tiene - 1);
+            var fila = (window.SG_CROMOS || []).filter(function (c) { return per + "__cromo_" + c[0] === id; })[0];
+            for (var i = 0; i < k; i++) { P.inventory.splice(P.inventory.lastIndexOf(id), 1); n++; cr += Number(V[String(fila ? fila[3] : "común").toLowerCase()]) || 0; }
+          });
+          if (!n) throw new Error("No tienes esas repetidas.");
+          P.coins += cr;
+          return { ok: true, cartas: n, creditos: cr, coins: P.coins };
+        });
+      },
+      /** 2-dic · fundir repetidas en una cápsula, de mentira (las más baratas primero). */
+      fundirRepes: function () {
+        return cargar().then(function () {
+          var F = (window.SG_REPES || {}).fundir || 5, P = perfil, orden = { "común": 0, "rara": 1, "épica": 2, "legendaria": 3 };
+          var rz = function (id) { var f = (window.SG_CROMOS || []).filter(function (c) { return per + "__cromo_" + c[0] === id; })[0]; return f ? orden[String(f[3]).toLowerCase()] || 0 : 0; };
+          var fuera = [];
+          for (var k = 0; k < F; k++) {
+            var copias = {}; P.inventory.forEach(function (x) { if (/__cromo_/.test(x)) copias[x] = (copias[x] || 0) + 1; });
+            var id = Object.keys(copias).filter(function (x) { return copias[x] > 1; }).sort(function (a, b) { return rz(a) - rz(b) || copias[b] - copias[a]; })[0];
+            if (!id) throw new Error("Necesitas " + F + " repetidas.");
+            P.inventory.splice(P.inventory.lastIndexOf(id), 1); fuera.push(id);
+          }
+          var c = capsulaSim();
+          return { ok: true, retiradas: fuera, capsula: c.capsula, regalo: c.cartas };
         });
       },
       reiniciar: function () { return cargar().then(function () { sembrar(); zoco = null; }); },

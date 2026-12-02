@@ -117,9 +117,8 @@
        * y regalarlos por venir mezclaría lo aprendido con lo asistido. Un sobre de cromos no ordena
        * a nadie: es colección, no puntuación. Por eso solo se puede regalar eso.
        */
-      + '<label class="ll-campo ll-regalo"><input type="checkbox" id="ll-sobre"> '
-      + '<span>Regalar un <b>sobre de cromos</b> a quien fiche</span></label>'
-      + '<p class="ll-nota">Tres cartas al azar. No toca ni los xp ni el ranking: es colección.</p>'
+      // 2-dic · el regalo, una cápsula al azar por defecto (SG.regaloLlamada, stargate.js; GamificaPro functions/modCapsula.js)
+      + (window.SG && SG.regaloLlamada ? SG.regaloLlamada.html("ll") : "")
       + '<button class="ll-btn grande" id="ll-tocar"><img class=ico src=assets/img/iconos/p/clase.png alt> Tocar llamada</button>'
       + '<p class="ll-pie" id="ll-msg"></p>'
       + '<p class="ll-pie"><a href="buzon.html?desde=llamada&per=' + encodeURIComponent(PER || "") + '" target="_blank" rel="noopener"><img class=ico src=assets/img/iconos/p/envivo.png alt> ¿Dudas? ¿Algo falla? Escribe al Mando</a></p></div>');
@@ -136,8 +135,7 @@
     if (sel) sel.onchange = function () { PER = sel.value; };
     document.getElementById("ll-tocar").onclick = function (e) {
       var b = e.currentTarget; b.disabled = true; b.textContent = "Tocando…";
-      var regalo = document.getElementById("ll-sobre");
-      MOTOR.abrirLlamada(PER, min, { regalo: regalo && regalo.checked ? "sobre" : "" })
+      MOTOR.abrirLlamada(PER, min, { regalo: window.SG && SG.regaloLlamada ? SG.regaloLlamada.leer(app) : "capsula" })
         .then(function (r) { SESION = r; enMarcha(); })
         .catch(function (err) {
           b.disabled = false; b.innerHTML = "<img class=ico src=assets/img/iconos/p/clase.png alt> Tocar llamada";
