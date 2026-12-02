@@ -1595,15 +1595,28 @@
    * insignias (encendidas las ganadas) y sus retos (en verde los registrados, que se pulsan para otorgar o anular). Las
    * insignias que no son de ningún reto —los hitos que se ganan solos— van al final, en «Hitos del viaje».
    */
+  /** La fecha en que el recluta registró un reto (la última vez), o null si no la hay. */
+  function fechaRetoDe(r, id) {
+    var x = (r.retos || {})[id], v = x && typeof x === "object" ? x.fecha : null;
+    if (!v) return null;
+    var d = new Date(v); return isNaN(d.getTime()) ? null : d;
+  }
+  function fechaRetoLarga(d) {
+    try { return d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) + ", " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return d.toISOString().slice(0, 10); }
+  }
   function temasDeLaFicha(r, retos) {
     var suyas = r.insignias || [], N = window.SG_BADGE_NAMES || {}, cat = window.SG_CATALOGO || {}, vistas = {};
     // 12-oct · los relámpago son voluntarios: sin hacer, «disponible», no «pendiente» (Norberto, tras Anita)
     var insRel = {};
     retos.forEach(function (mi) { if (/^L\d/.test(mi.id)) (mi.stargateBadges || []).forEach(function (k) { insRel[k] = 1; }); });
+    // 🔴 2-dic · LA FECHA DE CADA RETO. Adriana Segura (PER 16450): «¿en qué fecha registró cada recluta la Actividad 1?».
+    // El tablero ya la traía (`retos[id].fecha`, el último registro); ahora se ve: corta en el botón y entera al pasar por encima.
     var chip = function (mi) {
-      var tiene = !!(r.retos || {})[mi.id], rel = /^L\d/.test(mi.id);
+      var tiene = !!(r.retos || {})[mi.id], rel = /^L\d/.test(mi.id), f = tiene ? fechaRetoDe(r, mi.id) : null;
       return '<button type="button" class="reto' + (tiene ? " hecho" : "") + (rel ? " rel" : "") + '" data-reto="' + esc(mi.id) + '" data-tiene="' + (tiene ? 1 : 0) +
-        '" title="' + esc(mi.title) + (rel && !tiene ? " · disponible (voluntario)" : "") + '">' + esc(mi.id) + (tiene ? " ✓" : "") + "</button>";
+        '" title="' + esc(mi.title) + (rel && !tiene ? " · disponible (voluntario)" : "") + (f ? " · registrado el " + esc(fechaRetoLarga(f)) : "") + '">' +
+        esc(mi.id) + (tiene ? " ✓" : "") + (f ? '<span class="reto-f">' + esc(f.getDate() + "/" + (f.getMonth() + 1)) + "</span>" : "") + "</button>";
     };
     var ins = function (k) {
       vistas[k] = 1; var on = suyas.indexOf(k) >= 0;
@@ -1828,12 +1841,15 @@
         var enlaces = entregado ? entregado.split(/\s+/).map(function (u) {
           var url = /^https?:\/\//i.test(u) ? u : "https://" + u;
           return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><img class=ico src=assets/img/iconos/p/enlace.png alt> ' + esc(u.replace(/^https?:\/\//i, "").slice(0, 70)) + "</a>"; }).join(" ") : "";
+        var fr = tiene ? fechaRetoDe(r, id) : null;   // (2-dic · y cuándo lo registró)
+        var cuandoHtml = fr ? '<p class="small muted sgp-cuando">Registrado el <b>' + esc(fechaRetoLarga(fr)) + "</b></p>" : "";
         // 19-sep · en PILOTO AUTOMÁTICO se ve lo entregado (enlace y reflexión), pero validar o anular lo hace el referente
         if (!manual()) {
           await window.SG.preguntar({ aqui: b.closest(".retos-ficha") || b, marca: b,
             titulo: id + " · " + r.alias,
             html: '<p class="sgp-reto"><b>' + esc(id) + " · " + esc(mi.title || "") + "</b>" +
                     (tiene ? (enlaces ? "<span>" + enlaces + "</span>" : '<span class="small muted">sin enlace</span>') : '<span class="small muted">todavía no lo ha registrado</span>') + "</p>" +
+                  cuandoHtml +
                   (tiene && rfx ? '<div class="sgp-rf"><p class="sgp-rf-cab"><b>Su reflexión</b> · «' + esc((RFX1 && RFX1.titulo) || "") + "»</p>" +
                     '<p class="sgp-rf-txt">' + esc(rfx.texto || "") + "</p></div>" : "") +
                   '<p class="small muted">Validar o anular retos lo hace tu referente. Si quieres hacerlo tú, pasa a <b>Mando manual</b> (en tu ficha, en el Puente).</p>',
@@ -1846,6 +1862,7 @@
           html: '<p class="sgp-reto"><b>' + esc(id) + " · " + esc(mi.title || "") + "</b>" +
                   (tiene ? (enlaces ? "<span>" + enlaces + "</span>"
                                     : (RFX1 && RFX1.modo === "texto" ? "" : '<span class="small muted">sin enlace</span>')) : "") + "</p>" +
+                cuandoHtml +
                 (tiene && RFX1 ? (rfx
                   ? '<div class="sgp-rf"><p class="sgp-rf-cab"><img class=ico src=assets/img/iconos/p/editar.png alt> <b>Su reflexión</b> · «' + esc(RFX1.titulo || "") + "»</p>" +
                     '<p class="sgp-rf-txt">' + esc(rfx.texto || "") + "</p>" +
