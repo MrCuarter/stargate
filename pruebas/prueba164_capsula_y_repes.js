@@ -96,5 +96,15 @@ c(dentro.some(d => d.k === "nuevo" && /Novedad en el Bazar/.test(d.html)), "dent
 c(!fuera.some(d => d.k === "nuevo"), "pasada la fecha, ya no sale");
 c(/Vender las cartas repetidas al Bazar/.test(leer("_site_data.py")), "y el capítulo del Mercado lo dice para los grupos que lleguen después");
 
+// ── 7 · «Cambiar 3 repetidos por un sobre», retirado (2-dic, Norberto: «Retirarlo»)
+console.log("\n  · 7 · el cambio de 3 repetidos, retirado");
+const CATJ = JSON.parse(leer("motor/catalogo.json"));
+const iRepes = CATJ.recompensas.findIndex((x) => x.tipo === "cromo_repes");
+c((CATJ.retiradas || []).indexOf("cromo_repes") >= 0, "el catálogo lo da por retirado (TIENDA_RETIRADA → motor/catalogo.json)", CATJ.retiradas);
+c(iRepes === 1 && CATJ.recompensas[0].tipo === "cromo", "🔴 pero la fila sigue en su sitio (rec2): el id de cada recompensa es su posición", iRepes);
+{ const PQ = leer("motor/paquete.js"); c(/\.concat\(cat\.retiradas \|\| \[\]\)/.test(PQ) && /if \(fuera\.indexOf\(r\.tipo\) >= 0\) return null;/.test(PQ), "los grupos nuevos no lo tienen, sin renumerar (paquete.js, como lo que un PUA no tiene)"); }
+c(/r\.inStore !== false && !r\.stargateRetirado/.test(leer("motor/tablero.js")), "y en los grupos en marcha, `stargateRetirado` lo saca del Mercado (motor/tablero.js)");
+c(!/Tres repetidos se cambian/.test(FAQ) && !/se cambian gratis por sobres/.test(FAQ), "NEBULA ya no lo ofrece");
+
 console.log("\n  " + (ok + fallos.length) + " comprobaciones, " + fallos.length + " fallos");
 if (fallos.length) process.exit(1);

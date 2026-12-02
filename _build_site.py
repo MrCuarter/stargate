@@ -14,7 +14,7 @@ from _site_data import (FEEDBACK_M1_AULAS, NOVEDADES_SESION, GOOGLE_CLIENT_ID, R
                         NOTA_MIN_PLANETAS, BONUS_SERIE, BONUS_ALBUM, BONUS_TRIPULACION, BONUS_PASE,
                         PASOS, ESCUADRONES, PER_DEMO, PER_ESCUELA, PER_ACADEMIA, ACADEMIA, ENLACES_EQUIPO, TICKET_URL, TICKET_TEMAS, TICKETS_API, TICKETS_HOJA, PANEL_MAESTRO, PANEL_MAESTRO_EDICION, DRIVE_EQUIPO,
                         ALIAS_SUGERIDOS, CAPITULOS, SORTEOS, COFRES,
-                        HITOS_A_BORDO, CUBIERTAS_A_BORDO, HEROES_A_BORDO, CARTA_A_BORDO, BATALLA, SIN_PUA, VOTACION,
+                        HITOS_A_BORDO, CUBIERTAS_A_BORDO, HEROES_A_BORDO, CARTA_A_BORDO, BATALLA, SIN_PUA, TIENDA_RETIRADA, VOTACION,
                         PLANETA_FIN, TRIPULANTES,
                         PRIVACIDAD_V, PRIVACIDAD_FECHA, PRIVACIDAD_CONTACTO, CONSENTIMIENTO_TEXTO, CONSENTIMIENTO_PIEL,
                         INVESTIGACION_V, INVESTIGACION_TITULO, INVESTIGACION_TEXTO, INVESTIGACION_ACEPTO, INVESTIGACION_PIEL,
@@ -1493,7 +1493,7 @@ encender: el curso entero termina en ella, y además <b>vale el 20 % de cada Act
 <div class="gr-dos">
 <div>
 <p><b>Insignias.</b> El relámpago y el reto principal de cada tema tienen la suya, ordenadas por planeta. Las apagadas son las que te faltan: púlsalas para ver cómo se ganan.</p>
-<p><b>Cromos.</b> {sum(1 for c in CROMOS)} cartas en series: salen de los sobres del Mercado, y los repetidos se cambian por sobres nuevos o se truecan en el Zoco.</p>
+<p><b>Cromos.</b> {sum(1 for c in CROMOS)} cartas en series: salen de los sobres del Mercado, y las repetidas se venden al Bazar, se funden en una cápsula o se truecan en el Zoco.</p>
 <p><b>Héroes.</b> Salen de las cápsulas y visten tu ficha; los más raros son muy difíciles de conseguir. Para cambiarte, <b>pulsa tu personaje</b> en Mi nave: se abre tu vestuario con todo lo que tienes.</p>
 <p class="small muted">En Mi botín cada cosa tiene su botón grande arriba: Insignias, Cromos y Héroes. Al abrir cartas, «Ver mi álbum» te lleva directo a los cromos.</p>
 <p><b>Logros de a bordo.</b> La Nave apunta la primera vez que haces cada cosa y los días que vienes. {len(HITOS_A_BORDO)} logros en {len(CUBIERTAS_A_BORDO)} cubiertas;
@@ -4819,6 +4819,7 @@ _gs = _sustituir(_gs, "var RECOMPENSAS_INICIALES = [\n", "\n];\n// RECOMPENSAS-F
 _gs = _sustituir(_gs, "var IMG_RECOMPENSA = {\n", "\n};\n// IMG-RECOMPENSA-FIN", _js_img_recompensas())
 _gs = _sustituir(_gs, "var SORTEOS = [\n", "\n];\n// SORTEOS-FIN", _js_sorteos())
 _gs = _sustituir(_gs, "var SIN_PUA = ", ";\n// SINPUA-FIN", json.dumps(SIN_PUA, ensure_ascii=False))
+_gs = _sustituir(_gs, "var TIENDA_RETIRADA = ", ";\n// RETIRADA-FIN", json.dumps(TIENDA_RETIRADA, ensure_ascii=False))
 # 14-sep · los sobres y las cápsulas: cuántas piezas trae cada uno y cuánto pesa cada rareza
 _gs = _sustituir(_gs, "var COFRES = ", ";\n// COFRES-FIN", json.dumps(COFRES, ensure_ascii=False))
 _gs = _sustituir(_gs, "var BONUS_PLANETA = ", ";\n// BONUS-FIN",

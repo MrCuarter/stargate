@@ -775,7 +775,7 @@ HITOS_A_BORDO = [
  ("viste",      "camarote",   "<img class=ico src=assets/img/iconos/p/gente.png alt>", "Otra cara",             "Ponte uno de tus héroes como avatar.",                       "botin"),
  ("skin",       "camarote",   "<img class=ico src=assets/img/iconos/p/rankings.png alt>", "Has evolucionado",      "Ponte una skin que hayas desbloqueado al subir de nivel.",   "botin"),
  ("adorno",     "camarote",   "<img class=ico src=assets/img/iconos/p/estrella.png alt>", "Con estilo",            "Ponte un título, un marco o un fondo.",                      "botin"),
- ("cambio",     "zoco",       "<img class=ico src=assets/img/iconos/p/zoco.png alt>", "Nada se tira",          "Cambia tus repetidos por un sobre o por un héroe nuevo.",    "botin"),
+ ("cambio",     "zoco",       "<img class=ico src=assets/img/iconos/p/zoco.png alt>", "Nada se tira",          "Vende o funde tus cartas repetidas; cambia tus héroes repetidos.", "botin"),
  ("zoco",       "zoco",       "<img class=ico src=assets/img/iconos/p/monedas.png alt>", "Tu puesto",             "Pon una pieza en el Zoco Estelar.",                          "zoco"),
  ("trato",      "zoco",       "<img class=ico src=assets/img/iconos/p/hecho.png alt>", "Trato hecho",           "Cierra un trato en el Zoco, comprando o vendiendo.",         "zoco"),
  ("dias3",      "constancia", "<img class=ico src=assets/img/iconos/p/fuego.png alt>", "Tres días seguidos",    "Entra en tu Nave tres días seguidos.",                       ""),
@@ -2873,10 +2873,10 @@ CAPITULOS = [
                 "Mi botín: tus insignias y tu álbum de cromos"],
      "imagen": "assets/img/canje/sobre.jpg"},
     {"n": 2, "clave": "c2", "titulo": "El Mercado Estelar", "icono": "<img class=ico src=assets/img/iconos/p/mercado.png alt>", "semana": 2,
-     "abre": ["mercado", "rankings"], "mercado": ["cromo", "cromo_repes"],
+     "abre": ["mercado", "rankings"], "mercado": ["cromo"],
      "cabecera": "Ya puedes gastar tus créditos",
      "puedes": [f"Comprar sobres de cromos: tres cartas al azar por {PRECIO_SOBRE} ◈",
-                "Cambiar 3 cartas repetidas por un sobre nuevo, gratis",
+                # 2-dic · «Cambiar 3 repetidos por un sobre» se retira (Norberto: «Retirarlo»): con vender y fundir, rendía más que fundir
                 # 2-dic · las repetidas con salida (functions/modRepes.js del motor; plan ECONOMIA_CROMOS_2026-12.md)
                 "Vender las cartas repetidas al Bazar (nunca la última copia) o fundir 5 en una cápsula al azar",
                 "Los rankings: tu clase de seis maneras distintas, y tu duelo con quien tienes cerca"],
@@ -3015,6 +3015,11 @@ CAPITULOS_PUA = [c for c in CAPITULOS if not c.get("sin_pua")]
 #     y el Contramaestre llega al completar las cuatro (el premio es el mismo: nadie se queda sin poder ganarlo).
 # Lo miran igual la web (la Nave, la consola, la sesión), el paquete del grupo (motor/paquete.js) y el servidor
 # (GamificaPro: stargateABordo.js y stargateZoco.js). La batería 81 los compara.
+# 2-dic · LO QUE SE HA RETIRADO DE LA TIENDA (por tipo). Los grupos nuevos no lo tienen (motor/paquete.js, como lo que un PUA no tiene:
+# sin renumerar) y en los que están en marcha se marca `stargateRetirado` con un lote (GamificaPro scripts/retirar-tienda.mjs).
+# «Cambiar 3 repetidos por un sobre»: Norberto, 2-dic, «Retirarlo» (con vender y fundir, rendía más que fundir).
+TIENDA_RETIRADA = ["cromo_repes"]
+
 SIN_PUA = {
     "capitulos": [c["clave"] for c in CAPITULOS if c.get("sin_pua")],
     "tienda": sorted({t for c in CAPITULOS if c.get("sin_pua") for t in c["mercado"]}),
@@ -3268,6 +3273,8 @@ IMG_RECOMPENSA = {
 RECOMPENSAS = [
  ("Sobre de cromos", PRECIO_SOBRE, 99,
   "TRES cartas al azar de las 26 del álbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capitán, raros; el Recluta y la Estática, épicos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la caída de Vaeon, de niño a general.", 2, "cromo"),
+ # 2-dic · RETIRADA (TIENDA_RETIRADA, abajo): las repetidas se venden o se funden desde el álbum. 🔴 La fila se queda: el id de cada
+ # recompensa es su posición (rec1, rec2…; motor/paquete.js) y quitarla correría las de debajo en todos los grupos.
  ("Cambiar 3 repetidos por un sobre", 0, 99,
   "¿Cartas repetidas? Cámbialas. Por cada 3 repetidas te llevas un sobre nuevo, gratis. No cuesta créditos y se comprueba solo: si no llegas a 3, se te avisa y no pierdes nada.", 2, "cromo_repes"),
  ("Título de recluta", 40, 3,

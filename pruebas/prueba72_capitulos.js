@@ -33,8 +33,8 @@ CAPS.forEach(ca => (ca.mercado || []).forEach(tipo => {
     c(r.desdeSemana === ca.semana, "🔴 «" + r.nombre + "» se vende en la semana de su capítulo (" + ca.titulo + ")",
       "catálogo: semana " + r.desdeSemana + " · capítulo: semana " + ca.semana));
 }));
-// y nada del Mercado queda sin capítulo que lo presente
-cat.recompensas.forEach(r => c(CAPS.some(ca => (ca.mercado || []).indexOf(r.tipo) >= 0),
+// y nada del Mercado queda sin capítulo que lo presente (lo retirado de la tienda, TIENDA_RETIRADA, ya no se presenta: 2-dic)
+cat.recompensas.filter(r => (cat.retiradas || []).indexOf(r.tipo) < 0).forEach(r => c(CAPS.some(ca => (ca.mercado || []).indexOf(r.tipo) >= 0),
   "«" + r.nombre + "» tiene un capítulo que lo cuenta", r.tipo));
 
 // 2b · 14-sep · el Gran Sorteo: se vende desde la semana de su capítulo (y en PUA, también)

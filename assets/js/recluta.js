@@ -4206,7 +4206,7 @@
     c2:function(){ return [{t:'Se abre el Mercado Estelar',foco:'.nb-t[data-tab="mercado"]',
          x:'Tus <b>xp</b> no se gastan nunca: suben tu nivel. Lo que se gasta son los <b>créditos ◈</b>, y es aquí. Empieza por un <b>sobre de cromos</b>: tres cartas al azar por '+precioSobre()+' ◈.'},
         {t:'Tu álbum y las repetidas',foco:'.nb-t[data-tab="botin"]',
-         x:'Las cartas van a tu <b>álbum</b>, en Mi botín. ¿Te sale una repetida? Con <b>tres repetidas</b> te llevas un sobre nuevo, gratis.'+(window.SG_REPES?' Y las que te sobren, las <b>vendes</b> al Bazar o las <b>fundes</b> en una cápsula.':'')},
+         x:'Las cartas van a tu <b>álbum</b>, en Mi botín. ¿Te sale una repetida? '+(window.SG_REPES?'La <b>vendes</b> al Bazar o fundes '+(window.SG_REPES.fundir||5)+' en una <b>cápsula</b> al azar.':'Con <b>tres repetidas</b> te llevas un sobre nuevo, gratis.')},
         {t:'Y los rankings',foco:'.nb-t[data-tab="rankings"]',
          x:'Tu clase de <b>seis maneras</b>: por xp, por la semana, por colección, por constancia… Si no destacas en una, destacas en otra. Y en Mi nave, tu <b>duelo</b> con quien va justo delante y justo detrás.'}]; },
     c3:[{t:'Llegan los Héroes de la Rebelión',foco:'.nb-t[data-tab="mercado"]',

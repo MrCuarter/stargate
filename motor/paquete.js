@@ -355,7 +355,8 @@
      * Los ids de las recompensas NO se renumeran: `rec7` sigue siendo `rec7` en los dos tipos, porque el índice de la
      * lista es lo que enlaza cofres, ofertas y regalos. Lo que hace un PUA es no tenerlas.
      */
-    var fuera = (tipo === "PUA" ? ((cat.sinPua || {}).tienda || []) : []);
+    // 2-dic · y lo retirado de la tienda (`retiradas`, _site_data.py → TIENDA_RETIRADA), igual: sin renumerar
+    var fuera = (tipo === "PUA" ? ((cat.sinPua || {}).tienda || []) : []).concat(cat.retiradas || []);
     var tienda = cat.recompensas.map(function (r, i) {
       if (fuera.indexOf(r.tipo) >= 0) return null;
       var semana = semanaTienda(r.desdeSemana, tipo, cat);

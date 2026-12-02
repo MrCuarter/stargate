@@ -84,6 +84,8 @@ function catalogo() {
     semanaArsenal: D.SEMANA_ARSENAL,
     // 16-sep · lo que un PUA no tiene (capítulos, tienda, sorteo, logros): lo mira motor/paquete.js
     sinPua: D.SIN_PUA || {},
+    // 2-dic · lo retirado de la tienda (por tipo): los grupos nuevos no lo tienen (motor/paquete.js)
+    retiradas: D.TIENDA_RETIRADA || [],
     bonus: { planeta: D.BONUS_PLANETA, racha: D.BONUS_RACHA, album: D.BONUS_ALBUM,
              serie: D.BONUS_SERIE, tutorial: D.BONUS_TUTORIAL },
     semanasCanjeExtra: D.SEMANAS_CANJE_EXTRA,

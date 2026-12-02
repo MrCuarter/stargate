@@ -125,11 +125,13 @@ const HEROES = ["Repetido: con dos héroes repetidos, uno nuevo al azar (en tu v
 c(HEROES.every((t) => S5.conRepes(t) === t), "   los héroes (2), el precio del sobre y lo que no es la regla, intactos también con 5");
 // y esos textos siguen en su sitio (si alguien los cambia, esta batería tiene que enterarse)
 c(leer("assets/js/sobre.js").indexOf("conRepes('" + TEXTOS["el sobre (sobre.js)"][0] + "')") >= 0, "   sobre.js pasa su texto por SG.conRepes");
-c(leer("assets/js/nebula-faq.js").indexOf(TEXTOS["NEBULA (nebula-faq.js)"][0]) >= 0 && /SG\.conRepes\(e\.r\)/.test(leer("assets/js/nebula-chat.js")), "   NEBULA responde con SG.conRepes");
-c(REC.indexOf(TEXTOS["la visita (recluta.js)"][0]) >= 0 && /return pasosConRepes\(/.test(REC), "   la visita pasa sus pasos por el número del grupo");
-c(RH.indexOf(TEXTOS["las novedades del capítulo 2 (sesión)"][0]) >= 0 && /SG\.conRepes\(x\)/.test(leer("assets/js/sesion.js")), "   la sesión pinta las novedades con SG.conRepes");
-c(leer("_site_data.py").indexOf(TEXTOS["la descripción en la tienda (_site_data.py)"][0]) >= 0 && /nomV=x\.tipo==='cromo_repes'\?conRepes\(x\.nombre\)/.test(REC)
-  && /data-nombre="'\+esc\(x\.nombre\)/.test(REC), "   la tienda lee nombre y descripción con el número; la clave (data-nombre, canjeados, imagen), intacta");
+// 2-dic · «Cambiar 3 repetidos por un sobre» se RETIRA (Norberto: «Retirarlo»; vender y fundir, batería 164): NEBULA, la sesión y la tienda
+// ya no lo ofrecen; la visita y el sobre solo lo dicen en un grupo sin la venta (sin SG_REPES), y por SG.conRepes
+c(leer("assets/js/nebula-faq.js").indexOf(TEXTOS["NEBULA (nebula-faq.js)"][0]) < 0 && /SG\.conRepes\(e\.r\)/.test(leer("assets/js/nebula-chat.js")), "   NEBULA ya no ofrece el cambio (y sigue pasando sus respuestas por SG.conRepes)");
+c(/window\.SG_REPES\?'La <b>vendes<\/b>/.test(REC) && REC.indexOf("Con <b>tres repetidas</b> te llevas un sobre nuevo, gratis.") >= 0 && /return pasosConRepes\(/.test(REC), "   la visita: vender y fundir; el cambio, solo sin la venta y por el número del grupo");
+c(RH.indexOf(TEXTOS["las novedades del capítulo 2 (sesión)"][0]) < 0 && /SG\.conRepes\(x\)/.test(leer("assets/js/sesion.js")), "   la sesión ya no lo presenta en el capítulo 2");
+c(leer("_site_data.py").indexOf(TEXTOS["la descripción en la tienda (_site_data.py)"][0]) >= 0 && /TIENDA_RETIRADA = \["cromo_repes"\]/.test(leer("_site_data.py")) && /nomV=x\.tipo==='cromo_repes'\?conRepes\(x\.nombre\)/.test(REC)
+  && /data-nombre="'\+esc\(x\.nombre\)/.test(REC), "   la fila sigue (su id es su posición) pero retirada (TIENDA_RETIRADA); si un grupo la tuviera, se leería con su número");
 
 // ── 4 · de dónde sale el número en cada pantalla
 console.log("\n  · 4 · el número de cada grupo: su tarjeta, y lo que contesta el servidor");
