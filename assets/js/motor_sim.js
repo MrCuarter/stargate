@@ -1356,6 +1356,13 @@ async function lanzarPregunta(perId, texto, por) {
   return r.id;
 }
 async function cerrarPregunta(perId) { await llamar("modClase", await conAulas(perId, { accion: "cerrarPregunta", projectId: perId, sala: "envivo" })); }
+/**
+ * 18-oct (publicado el 2-dic) · «PREGUNTA A NEBULA» (GamificaPro modDudaDirecto, modo privado): una duda suelta durante la clase en directo.
+ * La respuesta vuelve solo a quien pregunta (no se escribe en ningún chat). → { respondido, texto? }; si NEBULA no tiene respuesta, respondido es false.
+ */
+async function preguntarANebula(perId, sesion, texto) {
+  return llamar("modDudaDirecto", { projectId: String(perId), sesion: String(sesion), texto: String(texto || "").slice(0, 200) });
+}
 // (`alias` ya no viaja: el servidor pone el de la ficha, que es el que exigían las reglas)
 async function responderPregunta(perId, preguntaId, fichaId, alias, texto) {
   const u = auth.currentUser;
@@ -2561,7 +2568,7 @@ window.SG.MOTOR = { entrar, salir, sesion, credencial, miPapel, cambiarCuenta, l
                     guardarReflexion, enlaceDeReflexion, reflexionesDe, misReflexiones, comentariosDe, comentar, borrarComentario,
                     borrarReflexion, idReflexion, hitos, batalla,
                     votaciones, crearVotacion, cerrarVotacion, borrarVotacion, votar, miPapeleta,
-                    vigilarVotaciones, vigilarVotacionesAlumno, vigilarEnVivo, publicarEnVivo, apuntarFallo, lanzarPregunta, cerrarPregunta, responderPregunta, vigilarRespuestas, quitarRespuesta, miRespuesta,
+                    vigilarVotaciones, vigilarVotacionesAlumno, vigilarEnVivo, publicarEnVivo, apuntarFallo, lanzarPregunta, cerrarPregunta, responderPregunta, preguntarANebula, vigilarRespuestas, quitarRespuesta, miRespuesta,
                     referenteGlobal, crearInvitacion, leerInvitacion, canjearInvitacion, invitaciones, referentes, ponerReferente,
                     profes, anotarConexion, fichaDocenteRef, fichaDocenteDatos, todosLosGrupos, VITALICIOS: REFERENTES_VITALICIOS,
                     directoYo, directoCanal, aulasDe, pasarEscuadron, escuadronNuevo, apoyarEscuadron,
