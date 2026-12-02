@@ -3396,6 +3396,59 @@
     return dia <= hoy ? "<img class=ico src=assets/img/iconos/p/hecho.png alt> Abierto desde el <b>" + diaLargo(dia) + "</b> (semana " + sem + ")."
                       : "<img class=ico src=assets/img/iconos/p/calendario.png alt> Se abre el <b>" + diaLargo(dia) + "</b> (semana " + sem + ").";
   }
+  /**
+   * 🔴 2-dic · EL REGISTRO DEL ZOCO, ORDENADO (Norberto, 30-nov: «Hay mucho desorden! […] clasificar por tipo de lo que se vende,
+   * precio, etc… Filtrar por usuario, tipo, etc…»). La pieza es del motor (GamificaPro sdk/escaparate.js, `GP.escaparate`); aquí,
+   * qué se busca (quién vende, quién compra, qué y los mensajes), los filtros (estado, qué y recluta, venda o compre) y los órdenes
+   * (lo más reciente, por recluta y por créditos: el «precio» del Zoco es lo que se paga u ofrece). El estado, en ZOCO_FILTRO:
+   * sigue puesto al volver a la pestaña o tras deshacer un trueque. Con pocos tratos (ZOCO_ORDENAR_DESDE) no sale la barra.
+   */
+  var ZOCO_FILTRO = null, ZOCO_ORDENAR_DESDE = 5;
+  var TXT_ESTADO_ZOCO = { abierto: "En marcha", aceptado: "Cambiado", rechazado: "Rechazado", retirado: "Retirado", caducado: "Caducado",
+    anulado: "Anulado", vendido: "Se lo quedó otro", deshecho: "Deshecho" };
+  var TIPO_ZOCO = { heroe: "Héroes", cromo: "Cromos", participacion: "Participaciones" };
+  function tipoPiezaZoco(id) { return /__sorteo[a-z0-9]*$/i.test(String(id)) ? "participacion" : /^heroe_/.test(String(id).split("__").pop()) ? "heroe" : "cromo"; }
+  /** El nombre de una pieza, en texto (para buscar y ordenar): el héroe o el cromo del catálogo, o el premio del sorteo. */
+  function nombrePiezaZoco(id) {
+    if (tipoPiezaZoco(id) === "participacion") {
+      var t = ((DATOS && DATOS.recompensas) || []).filter(function (r) { return r.docId === id; })[0];
+      return "Participación · " + (((t && t.stargateSorteo) || {}).premio || "sorteo");
+    }
+    var k = String(id).split("__").pop(), h = /^heroe_/.test(k), c = k.replace(/^(heroe|cromo)_/, "");
+    var x = ((window.SG_CATALOGO && SG_CATALOGO[h ? "heroes" : "cromos"]) || []).filter(function (y) { return y.clave === c; })[0];
+    return (x && x.nombre) || c;
+  }
+  /** Lo que se paga (cerrado) o se ofrece/pide (en marcha): el mismo paquete que enseña la tabla. */
+  function pagoZoco(x) { return x.estado === "aceptado" ? (x.pagado || x.ofrece) : (x.pide || x.ofrece); }
+  function itemsZocoDocente(lista) {
+    return (lista || []).map(function (x) {
+      var pg = pagoZoco(x) || {};
+      return { x: x, tipo: tipoPiezaZoco(x.pieza && x.pieza.id), nombre: nombrePiezaZoco(x.pieza && x.pieza.id),
+        vende: String((x.vende && x.vende.alias) || ""), compra: String((x.compra && x.compra.alias) || ""),
+        creditos: Number(pg.creditos) || 0, cuando: Number(x.actualizado || x.creado) || 0 };
+    });
+  }
+  function confZocoDocente() {
+    var az = function (a, b) { return a.localeCompare(b, "es", { sensitivity: "base" }); };
+    return {
+      textos: { buscar: "Recluta, pieza o mensaje", orden: "Ordenar", todo: "Todos", limpiar: "Quitar filtros",
+                cuantas: "{n} de {total} tratos", nada: "Ningún trato coincide con lo que buscas." },
+      buscarEn: function (i) {
+        return [i.vende, i.compra, i.nombre, TXT_ESTADO_ZOCO[i.x.estado] || "", (i.x.mensajes || []).map(function (m) { return m.texto; }).join(" ")].join(" ");
+      },
+      filtros: [
+        { clave: "estado", etiqueta: "Estado", valor: function (i) { return i.x.estado; }, nombre: function (v) { return TXT_ESTADO_ZOCO[v] || v; },
+          orden: ["abierto", "aceptado", "rechazado", "retirado", "caducado", "anulado", "vendido", "deshecho"] },
+        { clave: "tipo", etiqueta: "Qué", valor: function (i) { return i.tipo; }, nombre: function (v) { return TIPO_ZOCO[v] || v; }, orden: ["heroe", "cromo", "participacion"] },
+        { clave: "recluta", etiqueta: "Recluta (vende o compra)", valor: function (i) { return [i.vende, i.compra]; }, como: "lista" }
+      ],
+      ordenes: [
+        { clave: "reciente", etiqueta: "Lo más reciente", cmp: function (a, b) { return b.cuando - a.cuando; } },
+        { clave: "recluta", etiqueta: "Por recluta", cmp: function (a, b) { return az(a.vende, b.vende) || az(a.compra, b.compra) || b.cuando - a.cuando; } },
+        { clave: "creditos", etiqueta: "Por créditos pagados u ofrecidos", cmp: function (a, b) { return b.creditos - a.creditos || b.cuando - a.cuando; } }
+      ]
+    };
+  }
   function verZoco(t) {
     $("#c-cuerpo").innerHTML = '<div class="card"><h3>El Zoco Estelar</h3><p class="muted">Cargando los trueques…</p></div>';
     MOTOR.zocoTratosGrupo(PER).then(function (lista) {
@@ -3414,19 +3467,35 @@
       var sorteada = function (id) { return ((DATOS && DATOS.recompensas) || []).some(function (r) { return r.docId === id && r.isRaffleCompleted; }); };
       var pq = function (q) { if (!q) return "—"; var o = []; if (q.creditos) o.push(q.creditos + " ◈"); (q.piezas || []).forEach(function (id) { o.push(pieza(id)); }); return o.join(" + ") || "nada"; };
       var cerrados = lista.filter(function (x) { return x.estado === "aceptado"; }).length;
-      $("#c-cuerpo").innerHTML = '<div class="card"><h3>El Zoco Estelar</h3>' +
-        '<p class="zoco-abre">' + zocoCuando() + '</p>' +
-        '<p class="small muted">Los trueques entre tu alumnado: ' + lista.length + ' tratos, ' + cerrados + ' cerrados. ' +
-        'Lo que se ofrece queda apartado hasta que responden; cada trato, 3 pasos como mucho.</p>' +
-        (lista.length ? '<div class="tabla-envoltura"><table class="tabla zoco-tabla"><thead><tr><th>Estado</th><th>Vende</th><th>Qué</th><th>Compra</th><th>Ofrece / paga</th><th>Mensajes</th><th></th></tr></thead><tbody>' +
-          lista.map(function (x) {
-            var pago = x.estado === "aceptado" ? (x.pagado || x.ofrece) : (x.pide || x.ofrece);
+      var fila = function (x) {
+            var pago = pagoZoco(x);
             var estado = x.estado === "anulado" && x.motivo === "sorteo" ? "<img class=ico src=assets/img/iconos/p/ticket.png alt> Anulado: ya se sorteó" : (NOM_ESTADO[x.estado] || esc(x.estado));
             return '<tr><td>' + estado + '</td><td>' + esc(x.vende.alias) + '</td><td>' + pieza(x.pieza.id) +
               '</td><td>' + esc(x.compra.alias) + '</td><td>' + pq(pago) + '</td><td class="small">' +
               (x.mensajes || []).map(function (m) { return "<b>" + esc(m.de === "vendedor" ? x.vende.alias : x.compra.alias) + ":</b> «" + esc(m.texto) + "»"; }).join("<br>") +
               '</td><td>' + (x.estado === "aceptado" && !sorteada(x.pieza.id) ? '<button class="btn min" data-deshacer-z="' + esc(x.id) + '">Deshacer</button>' : "") + '</td></tr>';
-          }).join("") + '</tbody></table></div>' : '<p class="small muted">Todavía no ha habido ningún trueque.</p>') + '</div>';
+      };
+      var tabla = function (L) {
+        return '<div class="tabla-envoltura"><table class="tabla zoco-tabla"><thead><tr><th>Estado</th><th>Vende</th><th>Qué</th><th>Compra</th><th>Ofrece / paga</th><th>Mensajes</th><th></th></tr></thead><tbody>' +
+          L.map(fila).join("") + '</tbody></table></div>';
+      };
+      // 2-dic · con bastantes tratos, la barra del escaparate (GP.escaparate) encima de la tabla
+      var E = lista.length >= ZOCO_ORDENAR_DESDE && window.GP && window.GP.escaparate, esq = null;
+      if (E) {
+        esq = { items: itemsZocoDocente(lista), conf: confZocoDocente(), pintar: function (L) { return tabla(L.map(function (i) { return i.x; })); } };
+        ZOCO_FILTRO = E.estadoInicial(esq.conf, ZOCO_FILTRO);
+      }
+      $("#c-cuerpo").innerHTML = '<div class="card"><h3>El Zoco Estelar</h3>' +
+        '<p class="zoco-abre">' + zocoCuando() + '</p>' +
+        '<p class="small muted">Los trueques entre tu alumnado: ' + lista.length + ' tratos, ' + cerrados + ' cerrados. ' +
+        'Lo que se ofrece queda apartado hasta que responden; cada trato, 3 pasos como mucho.</p>' +
+        (!lista.length ? '<p class="small muted">Todavía no ha habido ningún trueque.</p>'
+          : E ? '<div id="zoco-esc" class="z-esc">' + E.html({ items: esq.items, conf: esq.conf, estado: ZOCO_FILTRO, pintar: esq.pintar }) + "</div>"
+          : tabla(lista)) + '</div>';
+      if (E) E.enganchar($("#zoco-esc"), { items: esq.items, conf: esq.conf, estado: ZOCO_FILTRO, pintar: esq.pintar, alPintar: cablearDeshacer });
+      cablearDeshacer();
+    }).catch(function (e) { $("#c-cuerpo").innerHTML = '<div class="card"><p class="malo">' + esc(e.message) + "</p></div>"; });
+    function cablearDeshacer() {
       Array.prototype.forEach.call(app.querySelectorAll("[data-deshacer-z]"), function (b) {
         b.onclick = async function () {
           // todo o nada: solo se deshace si cada uno conserva lo que recibió (si no, se crearía algo de la nada)
@@ -3447,7 +3516,7 @@
           });
         };
       });
-    }).catch(function (e) { $("#c-cuerpo").innerHTML = '<div class="card"><p class="malo">' + esc(e.message) + "</p></div>"; });
+    }
   }
 
   // ---------------------------------------------------------------- equipo docente
