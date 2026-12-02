@@ -222,6 +222,10 @@ GB.copiar_pieza(HERE, "leccion.js", os.path.join(HERE, "assets", "js", "leccion.
 # pequeño y no se podía ampliar». Pulsar un bloque con texto lo abre grande; la lupa amplía la diapositiva donde se pulse; pellizco y
 # Ctrl + rueda, también. En el mando, sale igual en la presentación (por el canal del presentador). La carga sesion.html.
 GB.copiar_pieza(HERE, "lupa.js", os.path.join(HERE, "assets", "js", "lupa.js"), decir=print)
+# 2-dic · EL ZOCO, ORDENADO (GamificaPro sdk/escaparate.js, `GP.escaparate`): buscar, filtrar, ordenar y agrupar una lista. Norberto
+# (30-nov): «Hay mucho desorden! […] Permite filtrar o buscar de forma rápida. Filtrar por usuario, tipo, etc…». Aquí solo la
+# configuración y la tarjeta (recluta.js → confZoco, consola.js → confZocoDocente). La cargan recluta.html y consola.html (más abajo).
+GB.copiar_pieza(HERE, "escaparate.js", os.path.join(HERE, "assets", "js", "escaparate.js"), decir=print)
 # y el guion de cada diapositiva (_guiones_sg.json: {clave: [líneas]}; la clave, la `k` de la diapositiva, o «s3:k» / «act1:k» / «pres:k»
 # para una sesión concreta, que gana a la general). Solo lo ve el docente, en sus notas.
 GUIONES_SG = json.load(open(os.path.join(HERE, "_guiones_sg.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "_guiones_sg.json")) else {}
@@ -6109,6 +6113,18 @@ for _html in [os.path.join(HERE, "consola.html"), os.path.join(HERE, "recluta.ht
     _s2 = _re2.sub(r'<script src="assets/js/anuncio\.js(\?v=[0-9a-f]+)?" defer></script>\n?', '', _s)
     assert "</head>" in _s2, os.path.basename(_html) + " sin </head>: revisa el anuncio"
     _s2 = _s2.replace("</head>", _TAG_ANUNCIO + "\n</head>", 1)
+    if _s2 != _s:
+        open(_html, "w", encoding="utf-8").write(_s2)
+
+# ---------------------------------------------------------------- 2-dic · el escaparate del Zoco (GamificaPro sdk/escaparate.js)
+# La Nave del recluta (zocoVista) y la consola del docente (verZoco; y su gemela, la consola de ensayo): en el <head>, con defer y
+# su huella, antes que su JS.
+_TAG_ESCAPARATE = '<script src="assets/js/escaparate.js?v=' + _ver("assets/js/escaparate.js") + '" defer></script>'
+for _html in [os.path.join(HERE, "consola.html"), os.path.join(HERE, "ensayo.html"), os.path.join(HERE, "recluta.html")]:
+    _s = open(_html, encoding="utf-8").read()
+    _s2 = _re2.sub(r'<script src="assets/js/escaparate\.js(\?v=[0-9a-f]+)?" defer></script>\n?', '', _s)
+    assert "</head>" in _s2, os.path.basename(_html) + " sin </head>: revisa el escaparate"
+    _s2 = _s2.replace("</head>", _TAG_ESCAPARATE + "\n</head>", 1)
     if _s2 != _s:
         open(_html, "w", encoding="utf-8").write(_s2)
 

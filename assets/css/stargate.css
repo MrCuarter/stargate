@@ -3135,6 +3135,24 @@ body.simulacro .nav .brand{pointer-events:none}
 .zm-campo input{padding:10px 12px;border-radius:10px;border:1px solid #24304a;background:#0a1018;color:#e8eefc;font:inherit}
 .zm-et{margin:12px 0 0;font-weight:600;font-size:.92rem}
 .zm-pie{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* 2-dic · EL ZOCO, ORDENADO: la barra del escaparate del motor (GamificaPro sdk/escaparate.js, sin piel: variables --gpe-*), en la
+   Nave del recluta (#z-escaparate) y en la consola del docente (#zoco-esc). Los botones se reparten en varias líneas (nunca una
+   tira que se desliza) y miden 40 px; en el móvil, el buscador y el orden a todo el ancho. */
+.z-esc{--gpe-borde:#2c4a6a;--gpe-fondo:#0b1320;--gpe-activo:var(--teal,#37e0ec);--gpe-activo-texto:#061018;min-width:0}
+.z-esc .gpe-barra{padding:12px 14px;border:1px solid var(--line,#1c2c40);border-radius:14px;background:rgba(13,20,32,.7)}
+.z-esc .gpe-et{color:var(--mut,#9fb2c2);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;opacity:1}
+.z-esc .gpe-b{font-weight:600}
+.z-esc .gpe-b[aria-pressed=true]{font-weight:800}
+.z-esc .gpe-sel select{background:#0b1320;color:var(--ink,#e9f0f6)}
+.z-esc .sgsel-b{min-height:40px}
+.z-esc .gpe-sel .sgsel{min-width:0;max-width:100%}
+.z-esc .gpe-pie{color:var(--mut,#9fb2c2)}
+.z-esc .gpe-limpiar{color:var(--teal,#37e0ec)}
+.z-esc .z-grupo{margin:18px 0 10px;font-size:1rem;color:var(--ink,#e9f0f6)}
+.z-esc .z-grupo:first-child{margin-top:4px}
+.z-esc .gpe-nada{color:var(--mut,#9fb2c2)}
+@media(max-width:560px){.z-esc .gpe-barra{padding:10px}.z-esc .gpe-fila>.gpe-q,.z-esc .gpe-fila>.gpe-sel{flex:1 1 100%}
+  .z-esc .gpe-sel{flex:1 1 100%}.z-esc .gpe-sel select{flex:1 1 auto}}
 .lupa-zoco{margin-top:10px}
 .vest-caja{position:relative;display:flex}
 .vest-caja>.vest{flex:1}

@@ -3609,6 +3609,65 @@
       +'<div><p class="zt-tit">'+tit+'</p>'+estado+(t.paso===2&&t.estado==='abierto'?' <span class="chip">paso 2 de 3</span>':'')+'</div></div>'
       +cuerpo+(botones?'<div class="zt-btns">'+botones+'</div>':'')+'</div>';
   }
+  /**
+   * 🔴 2-dic · EL ZOCO, ORDENADO. Norberto (30-nov): «Hay mucho desorden! Es una locura. Debemos clasificar por tipo de lo que se
+   * vende […] Permite filtrar o buscar de forma rápida. Filtrar por usuario, tipo, etc…». La pieza es del motor (GamificaPro
+   * sdk/escaparate.js, `GP.escaparate`: buscar, filtrar, ordenar y agrupar); aquí solo qué se busca, por qué se filtra y cómo se
+   * ordena (confZoco) y la tarjeta de siempre. El estado, en st.zocoFiltro: sobrevive a render(). Con pocos anuncios
+   * (ZOCO_ORDENAR_DESDE) no sale la barra: no hay nada que ordenar. En el Zoco no hay precio pedido (es trueque: el precio es la oferta).
+   */
+  var ZOCO_ORDENAR_DESDE=5, RAREZAS_ZOCO=['legendaria','epica','rara','comun'],
+      NOM_RAREZA_ZOCO={legendaria:'Legendaria',epica:'Épica',rara:'Rara',comun:'Común'},
+      NOM_TIPO_ZOCO={heroe:'Héroes',cromo:'Cromos',participacion:'Participaciones'},
+      ICO_TIPO_ZOCO={heroe:'escudo',cromo:'estrella',participacion:'ticket'}, zocoEsc=null;
+  function claveRareza(r){ var t=String(r||'').toLowerCase(); if(t.normalize) t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,''); return t.trim(); }
+  /** Cada anuncio, con lo que se busca y se filtra: nombre, tipo, rareza, serie (los cromos), quién lo pone y cuándo. */
+  function itemsZoco(anuncios){
+    return (anuncios||[]).map(function(a){
+      var d=datosPieza(a.pieza), c=a.pieza.tipo==='cromo'?(window.SG_CROMOS||[]).filter(function(x){ return x[0]===a.pieza.clave; })[0]:null;
+      return { a:a, nombre:d.nombre, tipo:a.pieza.tipo, rareza:claveRareza(d.rareza), serie:c?String(c[2]||''):'', alias:String((a.vende&&a.vende.alias)||''), creado:Number(a.creado)||0 };
+    });
+  }
+  /** «Solo lo que me falta»: el héroe o el cromo que no tengo; la participación de un sorteo en el que aún no estoy. */
+  function meFaltaZoco(x, r){
+    var p=x.a.pieza; r=r||{};
+    if(p.tipo==='heroe') return !(((r.heroes_n||{})[p.clave]||0)>0);
+    if(p.tipo==='cromo') return !(((r.cromos||{})[p.clave]||0)>0);
+    return !(((r.participaciones||{})[p.id]||0)>0);
+  }
+  function rangoZoco(x){ var i=RAREZAS_ZOCO.indexOf(x.rareza); return i<0?RAREZAS_ZOCO.length:i; }
+  function porNombreZoco(a,b){ return a.nombre.localeCompare(b.nombre,'es',{sensitivity:'base'}); }
+  function confZoco(r){
+    return {
+      textos:{ buscar:'Nombre, recluta o serie', orden:'Ordenar', todo:'Todo', limpiar:'Quitar filtros',
+               cuantas:'{n} de {total} en el Zoco', nada:'Nada en el Zoco coincide con lo que buscas.' },
+      buscarEn:function(x){ return [x.nombre, x.alias, x.serie?'serie '+x.serie:'', NOM_RAREZA_ZOCO[x.rareza]||'', NOM_TIPO_ZOCO[x.tipo]||''].join(' '); },
+      filtros:[
+        { clave:'tipo', etiqueta:'Qué', valor:function(x){ return x.tipo; }, nombre:function(v){ return NOM_TIPO_ZOCO[v]||v; }, orden:['heroe','cromo','participacion'] },
+        { clave:'rareza', etiqueta:'Rareza', valor:function(x){ return x.rareza; }, nombre:function(v){ return NOM_RAREZA_ZOCO[v]||v; }, orden:RAREZAS_ZOCO },
+        { clave:'quien', etiqueta:'Quién lo pone', valor:function(x){ return x.alias; }, como:'lista' }
+      ],
+      casillas:[{ clave:'falta', etiqueta:'Solo lo que me falta', cumple:function(x){ return meFaltaZoco(x, r); } }],
+      ordenes:[
+        { clave:'nuevo', etiqueta:'Lo último', cmp:function(a,b){ return b.creado-a.creado; } },
+        { clave:'raro', etiqueta:'Más raro primero', cmp:function(a,b){ return rangoZoco(a)-rangoZoco(b)||porNombreZoco(a,b); } },
+        { clave:'az', etiqueta:'A–Z', cmp:porNombreZoco },
+        { clave:'recluta', etiqueta:'Por recluta', cmp:function(a,b){ return a.alias.localeCompare(b.alias,'es',{sensitivity:'base'})||porNombreZoco(a,b); } }
+      ],
+      agrupar:'tipo'
+    };
+  }
+  /** La lista de «En el Zoco ahora»: seguida o, con «Qué» en Todo, por tipo (Héroes, Cromos, Participaciones), cada uno con su rejilla. */
+  function pintarZoco(tarjeta){
+    return function(lista, grupos){
+      var rejilla=function(L){ return '<div class="zc-grid">'+L.map(function(x){ return tarjeta(x.a,false); }).join('')+'</div>'; };
+      if(!grupos) return rejilla(lista);
+      return grupos.map(function(g){
+        return '<h4 class="z-grupo gpe-grupo-t"><img class=ico src=assets/img/iconos/p/'+(ICO_TIPO_ZOCO[g.valor]||'zoco')+'.png alt> '+esc(g.nombre)
+          +' <span class="small muted">'+g.items.length+'</span></h4>'+rejilla(g.items);
+      }).join('');
+    };
+  }
   function zocoVista(){
     var z=st.zoco, r=st.yo||{};
     if(!z){ cargarZoco().then(function(){ if(st.tab==='zoco') render(); }); return '<section><h2>El Zoco Estelar</h2><div class="card">'+cargando('Abriendo el Zoco…','')+'</div></section>'; }
@@ -3632,6 +3691,13 @@
                    : '<button class="btn primary" data-zofertar="'+a.id+'">Hacer una oferta</button>')
         +'</div></div>';
     };
+    // 2-dic · con bastantes anuncios, buscar, filtrar, ordenar y agrupar (GP.escaparate, del motor); el estado se queda en st
+    var esc_=(otros.length>=ZOCO_ORDENAR_DESDE&&window.GP&&window.GP.escaparate)||null;
+    zocoEsc=null;
+    if(esc_){
+      zocoEsc={ items:itemsZoco(otros), conf:confZoco(r), pintar:pintarZoco(tarjeta) };
+      st.zocoFiltro=esc_.estadoInicial(zocoEsc.conf, st.zocoFiltro);
+    }
     if(!st.zocoNov){ st.zocoNov=zocoNovedades().map(function(t){ return t.id; }); marcaZocoVisto(); }
     var nov=z.tratos.filter(function(t){ return t.estado!=='abierto' && st.zocoNov.indexOf(t.id)>=0; });
     var hist=z.tratos.filter(function(t){ return t.estado!=='abierto' && nov.indexOf(t)<0; }).slice(0,6);
@@ -3646,7 +3712,8 @@
       +(nov.length?'<h3 class="z-h"><img class=ico src=assets/img/iconos/p/estrella.png alt> Novedades</h3><div class="zt-lista">'+nov.map(function(t){ return '<p class="zt-nov">'+fraseNovedad(t)+'</p>'+tarjetaTrato(t,z); }).join('')+'</div>':'')
       +(pend.length?'<h3 class="z-h">Te toca responder</h3><div class="zt-lista">'+pend.map(function(t){ return tarjetaTrato(t,z); }).join('')+'</div>':'')
       +'<h3 class="z-h">En el Zoco ahora <span class="small muted">'+otros.length+'</span></h3>'
-      +(otros.length?'<div class="zc-grid">'+otros.map(function(a){ return tarjeta(a,false); }).join('')+'</div>'
+      +(esc_?'<div id="z-escaparate" class="z-esc">'+esc_.html({ items:zocoEsc.items, conf:zocoEsc.conf, estado:st.zocoFiltro, pintar:zocoEsc.pintar })+'</div>'
+       :otros.length?'<div class="zc-grid">'+otros.map(function(a){ return tarjeta(a,false); }).join('')+'</div>'
                     :'<p class="small muted">Todavía nadie ha puesto nada. Sé el primero: pulsa «Poner algo mío».</p>')
       +(mios.length?'<h3 class="z-h">Lo tuyo en el Zoco <span class="small muted">'+mios.length+'</span></h3><div class="zc-grid">'+mios.map(function(a){ return tarjeta(a,true); }).join('')+'</div>':'')
       +(abiertos.length?'<h3 class="z-h">Tus tratos en marcha</h3><div class="zt-lista">'+abiertos.map(function(t){ return tarjetaTrato(t,z); }).join('')+'</div>':'')
@@ -3800,6 +3867,20 @@
     if(st.tab!=='zoco') return;
     var z=st.zoco; if(!z) return;
     var b=document.getElementById('z-poner'); if(b) b.onclick=function(){ zocoPonerVentana(); };
+    cablearZocoBotones(z);
+    // 2-dic · el escaparate (GP.escaparate): al filtrar repinta solo la lista, y sus botones se vuelven a cablear (alPintar).
+    // Si se repinta la Nave entera con el buscador en uso (llegan datos), el foco vuelve a él, al final de lo escrito.
+    var caja=document.getElementById('z-escaparate');
+    if(caja && zocoEsc && window.GP && window.GP.escaparate){
+      window.GP.escaparate.enganchar(caja, { items:zocoEsc.items, conf:zocoEsc.conf, estado:st.zocoFiltro, pintar:zocoEsc.pintar,
+        alPintar:function(){ cablearZocoBotones(z); } });
+      caja.addEventListener('focusin', function(e){ st.zocoFocoQ=!!(e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-gpe-q')); });
+      caja.addEventListener('focusout', function(e){ if(!e.relatedTarget||!caja.contains(e.relatedTarget)) st.zocoFocoQ=false; });
+      var q=caja.querySelector('[data-gpe-q]');
+      if(st.zocoFocoQ && q){ try{ q.focus({preventScroll:true}); var n=q.value.length; q.setSelectionRange(n,n); }catch(_){} }
+    }
+  }
+  function cablearZocoBotones(z){
     Array.prototype.forEach.call(root.querySelectorAll('[data-zofertar]'),function(x){
       x.onclick=function(){ var a=z.anuncios.filter(function(y){ return y.id===x.getAttribute('data-zofertar'); })[0]; if(a) zocoOfertaVentana(a); }; });
     Array.prototype.forEach.call(root.querySelectorAll('[data-zretirar]'),function(x){

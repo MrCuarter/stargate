@@ -991,7 +991,9 @@
       if (zoco) return;
       zoco = { n: 0, anuncios: [], tratos: [] };
       var s = semanaSim();
-      [carta(), carta(), s >= 3 ? heroe() : carta(), s >= 3 ? heroe() : carta()].forEach(function (id) {
+      // 2-dic · un Zoco con bastante dentro (cartas de varias rarezas y, desde la semana 3, héroes), para que el simulacro enseñe
+      // el Zoco ordenado: buscar, filtrar por qué, rareza y quién lo pone, y agrupado por tipo (GP.escaparate)
+      [carta(), carta(), carta(), carta(), carta(), carta(), s >= 3 ? heroe() : carta(), s >= 3 ? heroe() : carta(), s >= 3 ? heroe() : carta()].forEach(function (id) {
         zoco.anuncios.push({ id: "sa" + (++zoco.n), projectId: per, estado: "abierto", vende: otroZ(), pieza: piezaDe(id), creado: Date.now() - zoco.n * 36e5 });
       });
     };
