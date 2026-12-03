@@ -2789,7 +2789,7 @@ for _k, _v in EJEMPLOS_EXTRA.items():
     EJEMPLOS_RETOS[_k].update(_v)
 # 15-sep · EL RETO SECRETO (S7) ES EL ESCAPE UNI (Norberto). En la Nave, su botón de entrada; al final del escape, el
 # botón lleva a validar.html?reto=S7&llave=… (la llave, PALABRA_HUEVO de Datos.gs; la web solo lleva su huella).
-ESCAPE_UNI = "https://view.genially.com/6a461360d187e3f8869ca453"
+ESCAPE_UNI = "https://view.genially.com/6aa82499d7530bb39dea3d85"   # 3-dic · la copia del equipo MUTECD: su final lleva el botón que registra el S7 (la de antes era la plantilla del equipo de Genially, sin botón)
 
 GANCHO_RETOS = {
  "A0": "Un vídeo de 60 s presentándote, al padlet de la clase, y el enlace de tu publicación.",
