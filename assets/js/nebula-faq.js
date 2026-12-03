@@ -156,9 +156,10 @@ window.SG_NEBULA_FAQ = [
   { id: "reto_valida", p: ["quién revisa mis retos", "el profesor ve mis retos", "se validan los retos", "alguien comprueba los enlaces"],
     claves: ["revisa", "valida", "comprueba", "ve", "enlaces"],
     r: "Tu docente ve cada enlace que registras. Si algo no está hecho, lo anula. Por eso: enlace público y que lleve directo a lo tuyo." },
-  { id: "reto_secreto", p: ["cuál es el reto secreto", "dónde está el reto secreto", "cómo encuentro el reto oculto"],
-    claves: ["secreto", "oculto", "escondido", "huevo"],
-    r: "Es secreto, recluta: nadie lo anuncia y yo tampoco. Mantén los ojos abiertos." },
+  // 3-dic · Norberto: «Es nuestro huevo de Pascua. Si un estudiante pregunta dónde está, dale largas»
+  { id: "reto_secreto", p: ["cuál es el reto secreto", "dónde está el reto secreto", "dónde está el huevo de pascua", "cómo encuentro el reto oculto", "dónde está el escape"],
+    claves: ["secreto", "oculto", "escondido", "huevo", "pascua"],
+    r: "Un secreto que se cuenta deja de ser secreto, recluta. Nadie lo anuncia y yo tampoco: lo encuentran los que miran donde nadie mira. Mantén los ojos abiertos." },
   { id: "reto_presentacion", p: ["qué es el reto preséntate", "cómo hago el vídeo de presentación", "preséntate a tu tripulación", "vídeo de 60 segundos"],
     claves: ["presentate", "presentacion", "video", "padlet", "segundos"],
     r: "Un vídeo de <b>máximo 60 segundos</b> presentándote, en la sección «Preséntate» del padlet de la clase (título = tu alias). Luego copia el enlace de <b>tu publicación</b> (⋮ → «Copiar el enlace a la publicación») y pégalo en el reto. Natural gana a perfecto.", ir: "retos" },

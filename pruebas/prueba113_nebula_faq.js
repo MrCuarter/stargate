@@ -69,6 +69,8 @@ c(N && typeof N.buscar === "function" && typeof N.decidir === "function" && type
 const CASOS = [
   ["donde subo el reto", "reto_registrar"], ["como compro un sobre de cromos", "sobres"], ["donde compro cromos", "sobres"],
   ["como compro en el zoco", "zoco_comprar"],
+  // 3-dic · el huevo de pascua (S7): largas, nunca la puerta; y quien ya ha hecho el escape no recibe las largas
+  ["donde esta el huevo de pascua", "reto_secreto"], ["hay algun reto secreto", "reto_secreto"], ["he terminado el escape y no me registra el reto", "reto_registrar"],
   ["me he equivocado de enlace", "reto_equivocado"], ["cuantos temas hay", "temas"], ["el examen es tipo test", "examen"], ["que pasa si pierdo en la ruta", "ruta_repetir"], ["como gasto las monedas", "comprar"], ["no me sale presente", "no_presente"],
   ["cuanto vale el examen", "examen_valor"], ["q es el zoco", "zoco"], ["como me apunto a esto", "alistarse"],
   ["he entrado con el correo del curro y no veo nada", ["otra_cuenta", "no_veo_nave"]], ["olvide la contraseña", "contrasena"],
