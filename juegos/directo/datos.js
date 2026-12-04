@@ -39,5 +39,5 @@ export const DIRECTO = {
   "podio": 10,
   "equipo": 10
  },
- "v": "512cf8fef2"
+ "v": "ccb65ca186"
 };

@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=512cf8fef2';
-import { SERVIDOR, enEnsayo } from './servidor.js?v=512cf8fef2';
+import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=ccb65ca186';
+import { SERVIDOR, enEnsayo } from './servidor.js?v=ccb65ca186';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ const MISIONES = [
 
 // 🔴 En la web, lo que se CUENTA de cada misión (título, lema, cuándo) llega de _site_data.py → datos.js (lo escribe el
 // build); aquí manda solo la jugabilidad. En el borrador no hay datos.js y se queda lo de arriba.
-try { const D = await import('./datos.js?v=512cf8fef2'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
+try { const D = await import('./datos.js?v=ccb65ca186'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
 
 // el tramo que solo existe en el repaso: preguntas de los ocho temas, rumbo a la Estática
 const VIAJE = { id: 'viaje', n: '∞', de: 0, a: 9, tema: 'todo', cuando: 'Simulador de vuelo', titulo: 'Todo el viaje',
@@ -866,7 +866,7 @@ function enhorabuena() {
     <p>Puedes seguir jugando o pasar al siguiente módulo.</p>
     <div class="botones"><button class="sec" id="b-seguir">Seguir jugando</button><button id="b-sig">Pasar al siguiente módulo</button></div>`);
   $('b-seguir').onclick = () => { pausa = false; try { if (actx) actx.resume(); } catch (e) { /* sin audio */ } $('pantalla').classList.add('oculto'); };
-  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=512cf8fef2'; };
+  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=ccb65ca186'; };
 }
 
 // ───────────────────────────────────────── VAEON
@@ -1271,7 +1271,7 @@ async function fin(llego, motivo = '') {
       <p>Aciertos en este vuelo: <b>${X.aciertos} de ${X.preguntas}</b>. ${quedan ? `Te ${quedan === 1 ? 'queda una pregunta' : 'quedan ' + quedan + ' preguntas'} por acertar: vuelve a volar y te esperarán en las puertas.` : 'Has acertado todas las preguntas de este planeta.'}</p>
       <div class="botones"><button id="b-otra">${quedan ? 'Volver a volar' : 'Volar otra vez'}</button>${quedan ? '' : '<button class="sec" id="b-sig">Pasar al siguiente módulo</button>'}</div>`);
       $('b-otra').onclick = () => { $('pantalla').classList.add('oculto'); briefing(m); };
-      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=512cf8fef2'; };
+      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=ccb65ca186'; };
     }, llego ? 1200 : 1500);
     return;
   }
@@ -1279,7 +1279,7 @@ async function fin(llego, motivo = '') {
   try { window.parent !== window && window.parent.postMessage({ sgRuta: { mision: m.id, medalla: r.medalla, puntos: Math.round(datos.puntos) } }, '*'); } catch (e) { /* sin padre */ }
   const X = M;
   if (r.repaso) { // el Simulador de vuelo: la marca va a la sala de Joran (su ranking y sus hitos)
-    try { const S = await import(SALA + 'comun.js?v=512cf8fef2'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
+    try { const S = await import(SALA + 'comun.js?v=ccb65ca186'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
     setTimeout(() => {
       $('hud').classList.add('oculto');
       pantalla(`<div class="kicker">Simulador de vuelo · nivel ${esc(NIVELES[r.nivel].n)} (×${String(NIVELES[r.nivel].mult).replace('.', ',')})</div>
@@ -1301,7 +1301,8 @@ async function fin(llego, motivo = '') {
     const premio = r.premio && r.premio.escalones.length
       ? `<div class="premio">Primera vez en ${r.premio.escalones.map((e) => `<span class="med ${e}">${NOMBRE_MED[e]}</span>`).join(' ')}: <b>+${r.premio.xp} xp</b> y <b>+${r.premio.cr} ◈</b> y el sello de la ruta en tu Nave.</div>`
       : r.medalla !== 'nada' ? `<div class="premio">Ya tenías esta medalla (o una mejor): esta vez no hay premio, pero cuenta para el ranking de la clase.</div>` : '';
-    const sig = { oro: '', plata: 'Para el oro: acierta 2 de cada 3, puntería ≥ 35 % y llega con ≥ 40 % de escudo.', bronce: 'Para la plata: acierta la mitad y puntería ≥ 20 %.', nada: 'Llegar al planeta ya es bronce.' }[r.medalla];
+    const sig = { oro: '', plata: 'Para el oro: acierta 2 de cada 3, puntería ≥ 35 % y llega con ≥ 40 % de escudo.', bronce: 'Para la plata: acierta la mitad y puntería ≥ 20 %.', nada: 'Llegar al planeta ya es bronce.' }[r.medalla]
+      + (r.medalla === 'plata' || r.medalla === 'bronce' ? ' La puntería son los disparos que dan en algo: los que van al aire la bajan, así que dispara solo con un blanco delante.' : '');
     pantalla(`<div class="kicker">Misión ${m.n} · ${esc(m.titulo)}</div>
     <h2>${llego ? (m.final ? '¡Vaeon derrotado!' : `¡Has llegado a ${esc(NODOS[m.a].n)}!`) : 'Misión sin terminar'}</h2>
     ${motivo ? `<p>${esc(motivo)}</p>` : llego && r.medalla === 'nada' ? '<p>La misión ha sido demasiado corta para contar: vuela la ruta entera.</p>' : ''}
