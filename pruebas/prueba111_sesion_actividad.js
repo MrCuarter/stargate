@@ -27,7 +27,11 @@ const SA = global(SH, "SG_SES_ACT") || {};
 c(SA.a1 && SA.a2, "🔴 la sesión recibe el contenido de las dos actividades (SG_SES_ACT)");
 const pesos = k => (SA[k].rubrica || []).map(r => r[1]);
 c(JSON.stringify(pesos("a1")) === JSON.stringify([1.5, 2.5, 1.5, 1.5, 1, 1, 1]), "🔴 rúbrica de la 1: los siete criterios con los pesos de la oficial (suman 10)", pesos("a1"));
-c(JSON.stringify(pesos("a2")) === JSON.stringify([1, 2, 3, 2, 1.5, 0.5]), "🔴 rúbrica de la 2: los seis criterios con los pesos de la oficial (suman 10)", pesos("a2"));
+// 5-dic · la oficial es la de Moodle (campus): 1 · 2 · 2,5 · 2,5 · 1 · 1. Una estudiante vio «15 % / 5 %» en la sesión y 1 punto
+// en la rúbrica del aula; Norberto: «es 10 % y 10 %, arréglalo para siempre». El texto del ePortfolio sale de la rúbrica.
+c(JSON.stringify(pesos("a2")) === JSON.stringify([1, 2, 2.5, 2.5, 1, 1]), "🔴 rúbrica de la 2: los seis criterios con los pesos de la oficial de Moodle (suman 10)", pesos("a2"));
+c(/Evidencias \(10 %\)/.test(SA.a2.portfolio[0]) && /Justificación \(10 %\)/.test(SA.a2.portfolio[1]) && !/15 ?%|\(5 ?%\)/.test(JSON.stringify(SA.a2.portfolio)),
+  "🔴 el ePortfolio de la 2, en la sesión: evidencias 10 % y justificación 10 % (nunca 15/5)", SA.a2.portfolio.slice(0, 2));
 c(["a1", "a2"].every(k => SA[k].rubrica.every(r => r[3] && r[3].length > 30 && /^(PDF|ePortfolio)$/.test(r[2]))), "   cada criterio dice lo que pide el sobresaliente y si va en el PDF o en el ePortfolio");
 c(["a1", "a2"].every(k => SA[k].pdf.length >= 4 && SA[k].portfolio.length >= 3 && SA[k].errores.length >= 5 && SA[k].mision[1].length > 80),
   "   la misión del Capitán, qué va en el PDF y en el ePortfolio, y lo que más se olvida");

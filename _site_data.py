@@ -1029,6 +1029,26 @@ AVISO_RETOS_DIA = 6
 #              No son «retos del mismo tema»: cada línea dice la PIEZA de la entrega que ese reto ya produce. Si un día
 #              un reto deja de alimentar la actividad, se quita de aquí y desaparece de los tres sitios a la vez.
 #   resuelve → la semana en la que se corrige y se devuelve (no la de entrega). Sale de CRONO («Se resuelve la Act. 1»).
+# ─────────────── 🔴 5-dic · LA RÚBRICA DE LA ACTIVIDAD 2, UN SOLO DATO ───────────────
+# Una estudiante escribió: la sesión decía «Evidencias (15 %) · Justificación (5 %)» y la rúbrica del aula virtual da 1 punto
+# a cada una. Norberto: «es 10 % y 10 %, arréglalo para siempre». La rúbrica buena es la de Moodle (campus, 7-nov-2026; la
+# misma de la ficha del corrector ccd-act2): 1 · 2 · 2,5 · 2,5 · 1 · 1. El PDF y el xlsx oficiales de referencias/ dicen
+# 15/5 y 3/2: están desfasados, no se copian. Los porcentajes del ePortfolio que se leen en la página y en la sesión SALEN de
+# aquí (_pct_a2): si un día cambia un peso, se cambia en esta lista y en ningún otro sitio.
+#   (criterio, puntos, dónde se entrega, lo que pide el nivel 4)
+RUBRICA_A2 = [
+ ("Contextualización", 1, "PDF", "Completa: nivel, área, objetivos, contenidos o competencias y criterios, y justifica las decisiones del paisaje."),
+ ("Matriz de programación", 2, "PDF", "Cruces realistas y explicados entre la demanda cognitiva y cada actividad, alineados con los objetivos."),
+ ("Diseño de las actividades", 2.5, "PDF", "Completas y coherentes con la matriz, con obligatorias, optativas y voluntarias bien diferenciadas."),
+ ("El paisaje de aprendizaje", 2.5, "PDF", "Cuidado y motivador, con varios itinerarios que dan autonomía al alumnado."),
+ ("ePortfolio · evidencias", 1, "ePortfolio", "El paisaje embebido o compartido, con la matriz a la vista y coherente con lo planificado."),
+ ("ePortfolio · justificación", 1, "ePortfolio", "Precisa: con referencias a tus actividades, tu matriz y la atención a la diversidad."),
+]
+assert sum(r[1] for r in RUBRICA_A2) == 10, "la rúbrica de la actividad 2 suma 10"
+def _pct_a2(criterio=None, donde=None):
+    """El peso en % (sobre 10 puntos) de un criterio de RUBRICA_A2, o de todo lo que se entrega en `donde`."""
+    p = sum(r[1] for r in RUBRICA_A2 if (criterio is None or r[0] == criterio) and (donde is None or r[2] == donde))
+    return f"{p * 10:g}%"
 ACTIVIDADES = [
  dict(clave="a1", n=1, entrega=5, recuerda=[4, 5], orden="I", reto="X1", video="act1", tema=1, sem=2, resuelve=9, puntos="4,3",
       planeta="Fôrge", lema="La primera chispa",
@@ -1079,9 +1099,9 @@ ACTIVIDADES = [
          "Convierte una **imagen interactiva** (no una presentación) en el paisaje, con las actividades "
          "integradas dentro del territorio y **sin un orden fijo**: cada cual entra por donde quiere."),
         ("Entregables", "",
-         "**PDF (80%)** (máx. 10 páginas para 6 actividades, +1 por actividad extra) con planificación y matriz. "
-         "**ePortfolio (20%)**: evidencias de matriz y paisaje (15%) + justificación del diseño y atención a la "
-         "diversidad (5%)."),
+         f"**PDF ({_pct_a2(donde='PDF')})** (máx. 10 páginas para 6 actividades, +1 por actividad extra) con planificación y matriz. "
+         f"**ePortfolio ({_pct_a2(donde='ePortfolio')})**: evidencias de matriz y paisaje ({_pct_a2('ePortfolio · evidencias')}) "
+         f"+ justificación del diseño y atención a la diversidad ({_pct_a2('ePortfolio · justificación')})."),
       ],
       retos=[
         ("L0", "La unidad de tu aula que programaste en la clase 2: **la actividad empieza describiéndola**."),
@@ -1204,8 +1224,8 @@ SESION_ACTIVIDAD = {
          "Máximo **10 páginas** para seis actividades (**+1** por cada actividad más).",
          "La **contextualización**, la **matriz** (con enlace y captura si es digital) y la **ficha** de cada actividad.",
          "El **enlace** a tu ePortfolio, con el paisaje y la matriz."],
-    portfolio=["**Evidencias (15 %)**: la matriz y el paisaje, mejor **embebido**.",
-               "**Justificación (5 %)**: un párrafo argumentado sobre cómo tu diseño atiende a la **diversidad** y a los **ritmos**.",
+    portfolio=[f"**Evidencias ({_pct_a2('ePortfolio · evidencias').replace('%', ' %')})**: la matriz y el paisaje, mejor **embebido**.",
+               f"**Justificación ({_pct_a2('ePortfolio · justificación').replace('%', ' %')})**: un párrafo argumentado sobre cómo tu diseño atiende a la **diversidad** y a los **ritmos**.",
                "Si usaste IA (opcional): para qué, con qué criterios y con qué prompts."],
     ejemplo=dict(
       quien="Patricia, maestra de 3.º de Primaria", imagen="X2_paisaje.jpg",
@@ -1250,12 +1270,7 @@ SESION_ACTIVIDAD = {
              ("Sin decir el tipo", "Obligatoria, optativa o voluntaria (y si hay que seguir un orden)."),
              ("La IA sin citar", "La herramienta, el prompt y qué cambiaste de su respuesta."),
              ("El paisaje escondido", "En el ePortfolio, a la vista: embebido o enlazado, junto a la matriz.")],
-    rubrica=[("Contextualización", 1, "PDF", "Completa: nivel, área, objetivos, contenidos o competencias y criterios, y justifica las decisiones del paisaje."),
-             ("Matriz de programación", 2, "PDF", "Cruces realistas y explicados entre la demanda cognitiva y cada actividad, alineados con los objetivos."),
-             ("Diseño de las actividades", 3, "PDF", "Completas y coherentes con la matriz, con obligatorias, optativas y voluntarias bien diferenciadas."),
-             ("El paisaje de aprendizaje", 2, "PDF", "Cuidado y motivador, con varios itinerarios que dan autonomía al alumnado."),
-             ("ePortfolio · evidencias", 1.5, "ePortfolio", "El paisaje embebido o compartido, con la matriz a la vista y coherente con lo planificado."),
-             ("ePortfolio · justificación", 0.5, "ePortfolio", "Precisa: con referencias a tus actividades, tu matriz y la atención a la diversidad.")]),
+    rubrica=RUBRICA_A2),
 }
 
 EVALUACION = [("Actividad %d" % a["n"], a["puntos"], "%s · se lanza en la semana %d, se entrega el último día de la semana %d y se resuelve en la %d" % (a["titulo"], a["sem"], a["entrega"], a["resuelve"]))
@@ -2998,6 +3013,19 @@ NOVEDADES_SESION = [
                 "O fundir 5 repetidas en una cápsula al azar",
                 f"El sobre de cromos pasa a {PRECIO_SOBRE} ◈ (el grande, 40; el de raras, 55; el épico, 95)"],
      "imagen": "assets/img/canje/sobre.jpg"},
+    # 5-dic · LA ENCUESTA BITÁCORA DE LA UNIR. Norberto: «no están respondiendo a la encuesta… la he tenido que poner en un
+    # lateral porque ocultaba documentación… de momento solo la diapositiva». Es la encuesta del campus, NO la Bitácora de
+    # STARGATE (el ePortfolio): la diapositiva lo dice para que nadie se confunda. Imagen: su captura del campus, recortada.
+    # La misión con recompensa (personaje legendario + validar con enlace o palabra secreta, sin captura) queda en la memoria.
+    {"desde": "2026-12-05", "hasta": "2026-12-23", "clave": "encuesta-bitacora",
+     "kicker": "Misión para hoy · 3 minutos", "rot": "Encuesta",
+     "titulo": "La Encuesta Bitácora", "icono": "<img class=ico src=assets/img/iconos/p/tiempo.png alt>",
+     "cabecera": "Tu voz cambia la asignatura: respóndela ahora, en clase",
+     "puedes": ["Dónde: en el campus, «Programación semanal» → a la derecha, «Otros accesos» → «Encuesta Bitácora»",
+                "No es tu Bitácora de STARGATE (tu ePortfolio): es la encuesta de la UNIR sobre la asignatura",
+                "Son 3 minutos: dinos con sinceridad qué te sirve y qué cambiarías",
+                "Con vuestras respuestas mejoramos la asignatura: cuantas más, mejor"],
+     "imagen": "assets/img/novedades/encuesta-bitacora.jpg"},
 ]
 for _c in CAPITULOS:
     _c["semanas"] = {"REGULAR": _c["semana"], "PUA": _c.get("semana_pua") or semana_capitulo(_c["semana"], "PUA")}

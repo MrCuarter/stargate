@@ -1929,8 +1929,8 @@
     var hoy=new Date(), dd=function(n){ return (n<10?'0':'')+n; };
     hoy=hoy.getFullYear()+'-'+dd(hoy.getMonth()+1)+'-'+dd(hoy.getDate());
     (window.SG_NOVEDADES_SESION||[]).filter(function(n){ return n.desde<=hoy && hoy<=n.hasta; }).forEach(function(n){
-      out.push({k:'nuevo', rot:'Novedades', html:
-        '<div class="dia nuevo-nave"><div class="nn-txt"><div class="kicker"><img class=ico src=assets/img/iconos/p/abierto.png alt> Novedad en STARGATE</div>'
+      out.push({k:'nuevo', rot:n.rot||'Novedades', html:
+        '<div class="dia nuevo-nave"><div class="nn-txt"><div class="kicker"><img class=ico src=assets/img/iconos/p/abierto.png alt> '+esc(n.kicker||'Novedad en STARGATE')+'</div>'
         +'<h2>'+n.icono+' '+esc(n.titulo)+'</h2><p class="sub">'+esc(n.cabecera||'')+'</p>'
         +'<ul class="nn-lista">'+(n.puedes||[]).map(function(x,i){ return '<li style="--i:'+i+'">'+esc(x)+'</li>'; }).join('')+'</ul></div>'
         +(n.imagen?'<img class="nn-img" src="'+esc(n.imagen)+'" alt="">':'')+'</div>'});
