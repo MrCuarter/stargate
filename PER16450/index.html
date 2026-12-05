@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>CCD · Resúmenes y enlaces de clase</title>
+<style>
+:root {
+  --fondo: #f4f6f8; --tarjeta: #ffffff; --texto: #1b2430; --suave: #5b6676; --borde: #dde3ea;
+  --acento: #0a7ea4; --acento-suave: #e3f3f8; --nota: #8a5a00; --nota-fondo: #fff6e0;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fondo: #10151b; --tarjeta: #18202a; --texto: #e8edf2; --suave: #a3afbd; --borde: #2a3542;
+    --acento: #4cc3e6; --acento-suave: #12323d; --nota: #f3c46b; --nota-fondo: #2e2610; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 12px; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: env(safe-area-inset-bottom); }
+main, .cab, .pie { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.cab { padding-top: 28px; padding-bottom: 8px; }
+.sigla { display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 999px; background: var(--acento); color: #fff;
+  font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+h1 { font-size: clamp(26px, 7vw, 34px); line-height: 1.15; margin: 0 0 8px; }
+.asig { margin: 0 0 10px; font-weight: 600; }
+.asig span { font-weight: 400; color: var(--suave); font-size: 15px; }
+.aviso { margin: 0; color: var(--suave); }
+.indice { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 18px 0 14px; }
+.indice a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px; border-radius: 10px;
+  background: var(--tarjeta); border: 1px solid var(--borde); color: var(--acento); text-decoration: none; font-weight: 600; font-size: 15px; }
+.buscar { display: block; margin: 0 0 16px; }
+.buscar span { display: block; font-size: 14px; color: var(--suave); margin-bottom: 4px; }
+.buscar input { width: 100%; min-height: 46px; padding: 10px 14px; font: inherit; border-radius: 12px; border: 1px solid var(--borde);
+  background: var(--tarjeta); color: var(--texto); }
+.vacio { color: var(--suave); }
+.bloque { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 18px 16px; margin: 0 0 16px; min-width: 0; }
+.bloque h2 { font-size: 22px; line-height: 1.25; margin: 0 0 10px; }
+.bloque h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); margin: 18px 0 8px; }
+.fecha { margin: 0 0 4px; color: var(--acento); font-weight: 600; font-size: 15px; }
+.fecha::first-letter { text-transform: uppercase; }
+.presentacion { display: grid; gap: 2px; margin: 4px 0 12px; padding: 12px 14px; min-height: 48px; border-radius: 12px;
+  background: var(--acento); color: #fff; text-decoration: none; }
+.presentacion .tipo, .presentacion .dominio { color: rgba(255,255,255,.88); }
+.presentacion:hover, .presentacion:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) { .presentacion { color: #0b1a20; } .presentacion .tipo, .presentacion .dominio { color: rgba(11,26,32,.8); } }
+.copiar { min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--borde); background: transparent; color: var(--suave);
+  font: inherit; font-size: 14px; cursor: pointer; }
+.resumen { margin: 0; padding-left: 20px; }
+.resumen li { margin: 0 0 8px; }
+.enlaces { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.enlace { min-width: 0; }
+.enlace a { display: grid; gap: 2px; padding: 12px 14px; min-height: 48px; border-radius: 12px; background: var(--acento-suave);
+  color: var(--texto); text-decoration: none; border: 1px solid transparent; }
+.enlace a:hover, .enlace a:focus-visible { border-color: var(--acento); }
+.tipo { justify-self: start; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acento); }
+.titulo { font-weight: 600; overflow-wrap: anywhere; }
+.dominio { font-size: 14px; color: var(--suave); overflow-wrap: anywhere; }
+.nota { margin: 6px 2px 0; padding: 8px 12px; border-radius: 10px; background: var(--nota-fondo); color: var(--nota); font-size: 15px; }
+details { margin-top: 16px; }
+summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; color: var(--acento); }
+details .enlaces { margin-top: 8px; }
+.pie { color: var(--suave); font-size: 14px; padding-top: 4px; padding-bottom: 32px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="cab">
+  <p class="sigla">CCD</p>
+  <h1>Resúmenes y enlaces de clase</h1>
+  <p class="asig">Creación de Contenidos, Mobile Learning y Gamificación en el Aula<br><span>Máster en Tecnología Educativa y Competencias Digitales (MUTECD) · curso 2026-27</span></p>
+  <p class="aviso">Aquí tienes lo que vemos en cada clase en directo y todos los enlaces que comparto. Guarda esta página: se actualiza después de cada clase.</p>
+</header>
+<main>
+  <nav class="indice" aria-label="Clases">
+    <a href="#clase-2026-11-25">25 nov</a>
+  </nav>
+
+  <label class="buscar">
+    <span>Busca un enlace o un tema</span>
+    <input type="search" id="buscar" placeholder="Ej.: plantilla, Classroom, paisaje…" autocomplete="off">
+  </label>
+  <p class="vacio" id="vacio" hidden>No hay nada con esas palabras.</p>
+
+  <section class="bloque siempre" data-texto="">
+    <h2>Siempre a mano</h2>
+    <ul class="enlaces">
+        <li class="enlace" data-texto="plantilla de eportfolio (genially)  plantilla view.genially.com">
+          <a href="https://view.genially.com/695f825d05cc22f3f7fac45b/interactive-content-portfolio-mutecd" target="_blank" rel="noopener">
+            <span class="tipo t-plantilla">Plantilla</span>
+            <span class="titulo">Plantilla de ePortfolio (Genially)</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+        </li>
+        <li class="enlace" data-texto="plantilla de la matriz de programación  plantilla view.genially.com">
+          <a href="https://view.genially.com/6829b625ff56e91aba84861d/horizontal-infographic-review-corregida-matriz-de-programacion" target="_blank" rel="noopener">
+            <span class="tipo t-plantilla">Plantilla</span>
+            <span class="titulo">Plantilla de la matriz de programación</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+        </li>
+        <li class="enlace" data-texto="mi perfil en la comunidad de genially: más plantillas y ejemplos  perfil view.genially.com">
+          <a href="https://view.genially.com/ws/mrcuarter" target="_blank" rel="noopener">
+            <span class="tipo t-perfil">Perfil</span>
+            <span class="titulo">Mi perfil en la comunidad de Genially: más plantillas y ejemplos</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+        </li>
+    </ul>
+  </section>
+
+  <section class="bloque clase" id="clase-2026-11-25" data-texto="paisajes de aprendizaje en genially y google classroom tema 4 (2.ª parte) presentación diapositivas semana 8 · tema 4 (cont.) · reliae · el entorno digital de aula repasamos la actividad 2. la matriz de programación y el paisaje son dos entregables distintos: la matriz es de uso interno (vale en word sin que cambie la nota) y el diseño del paisaje es lo que más pesa. la evaluación y la temporalización del paisaje son libres (rúbrica, resultados de las actividades o lista de cotejo; sesiones en clase o dos semanas en casa): lo importante es que sirva a tu contexto real. índice siempre, salvo en documentos de una o dos páginas, y el pdf en español aunque el paisaje esté en otro idioma. en genially, un paisaje no se navega en línea: ponlo en modo microsite y añade botones para volver. ojo con los enlaces a «última página»: son páginas fijas y se descolocan si añades o quitas páginas. derechos de autor: pasé mi plantilla de pokémon a «domadores de criaturas» para no usar personajes con copyright. usa material propio o con permiso. google classroom: ajustes recomendados, banner animado en gif hecho con canva, tareas con una copia para cada estudiante y rúbricas con ia y gems (muchas opciones solo existen en cuentas educativas). stargate: se abre el zoco (comprar, cambiar cromos, poner cosas a la venta). si no ves tu nave, entra con la cuenta de google con la que la creaste o pregúntale a nebula.">
+    <p class="fecha">miércoles 25 de noviembre · Tema 4 (2.ª parte)</p>
+    <h2>Paisajes de aprendizaje en Genially y Google Classroom</h2>
+    <a class="presentacion" href="https://stargate.mistercuarter.es/sesion.html?embed=1&amp;diferido=1&amp;per=per-16450&amp;sem=8" target="_blank" rel="noopener">
+      <span class="tipo">Presentación de la sesión</span>
+      <span class="titulo">Semana 8 · Tema 4 (cont.) · Reliae · El entorno digital de aula</span>
+      <span class="dominio">Sin cuenta · stargate.mistercuarter.es ↗</span>
+    </a>
+    <button class="copiar" type="button" data-ancla="clase-2026-11-25">Copiar enlace a esta clase</button>
+    <h3>Lo que vimos</h3>
+    <ul class="resumen">
+      <li>Repasamos la Actividad 2. La matriz de programación y el paisaje son dos entregables distintos: la matriz es de uso interno (vale en Word sin que cambie la nota) y el diseño del paisaje es lo que más pesa.</li>
+      <li>La evaluación y la temporalización del paisaje son libres (rúbrica, resultados de las actividades o lista de cotejo; sesiones en clase o dos semanas en casa): lo importante es que sirva a tu contexto real. Índice siempre, salvo en documentos de una o dos páginas, y el PDF en español aunque el paisaje esté en otro idioma.</li>
+      <li>En Genially, un paisaje no se navega en línea: ponlo en modo microsite y añade botones para volver. Ojo con los enlaces a «última página»: son páginas fijas y se descolocan si añades o quitas páginas.</li>
+      <li>Derechos de autor: pasé mi plantilla de Pokémon a «Domadores de criaturas» para no usar personajes con copyright. Usa material propio o con permiso.</li>
+      <li>Google Classroom: ajustes recomendados, banner animado en GIF hecho con Canva, tareas con una copia para cada estudiante y rúbricas con IA y Gems (muchas opciones solo existen en cuentas educativas).</li>
+      <li>STARGATE: se abre el Zoco (comprar, cambiar cromos, poner cosas a la venta). Si no ves tu nave, entra con la cuenta de Google con la que la creaste o pregúntale a Nebula.</li>
+    </ul>
+    <h3>Enlaces de la clase</h3>
+    <ul class="enlaces">
+        <li class="enlace" data-texto="domadores de criaturas: plantilla de paisaje de aprendizaje reutilizable desde el menú de los tres puntos. plantilla view.genially.com">
+          <a href="https://view.genially.com/6b06f624b4c8013f3d30395b" target="_blank" rel="noopener">
+            <span class="tipo t-plantilla">Plantilla</span>
+            <span class="titulo">Domadores de criaturas: plantilla de paisaje de aprendizaje</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+          <p class="nota">Reutilizable desde el menú de los tres puntos.</p>
+        </li>
+        <li class="enlace" data-texto="plantilla de gamificación pokémon solo para tu aula: los personajes tienen derechos. domadores es la versión sin ese problema. plantilla view.genially.com">
+          <a href="https://view.genially.com/620404fb2c3df50011604e26" target="_blank" rel="noopener">
+            <span class="tipo t-plantilla">Plantilla</span>
+            <span class="titulo">Plantilla de gamificación Pokémon</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+          <p class="nota">Solo para tu aula: los personajes tienen derechos. Domadores es la versión sin ese problema.</p>
+        </li>
+        <li class="enlace" data-texto="google classroom: tutorial en genially ajustes, tareas con copia para cada estudiante y rúbricas. algunas opciones solo existen en cuentas educativas. tutorial view.genially.com">
+          <a href="https://view.genially.com/6187a3bf4ce62f0de369da3d" target="_blank" rel="noopener">
+            <span class="tipo t-tutorial">Tutorial</span>
+            <span class="titulo">Google Classroom: tutorial en Genially</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+          <p class="nota">Ajustes, tareas con copia para cada estudiante y rúbricas. Algunas opciones solo existen en cuentas educativas.</p>
+        </li>
+    </ul>
+    <details>
+      <summary>Ejemplos de la presentación del Tema 3 (3)</summary>
+      <ul class="enlaces">
+        <li class="enlace" data-texto="matriz y paisaje de un supuesto práctico  ejemplo view.genially.com">
+          <a href="https://view.genially.com/66f153d7a70fbb90bdfcfa7e" target="_blank" rel="noopener">
+            <span class="tipo t-ejemplo">Ejemplo</span>
+            <span class="titulo">Matriz y paisaje de un supuesto práctico</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+        </li>
+        <li class="enlace" data-texto="el viaje del endurance: la matriz (para el equipo docente)  ejemplo view.genially.com">
+          <a href="https://view.genially.com/6098e3cec9b3ff0d04037757" target="_blank" rel="noopener">
+            <span class="tipo t-ejemplo">Ejemplo</span>
+            <span class="titulo">El viaje del Endurance: la matriz (para el equipo docente)</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+        </li>
+        <li class="enlace" data-texto="el viaje del endurance: el paisaje (lo que ve el alumnado)  ejemplo view.genially.com">
+          <a href="https://view.genially.com/6098e4ecf72e040d45edd509" target="_blank" rel="noopener">
+            <span class="tipo t-ejemplo">Ejemplo</span>
+            <span class="titulo">El viaje del Endurance: el paisaje (lo que ve el alumnado)</span>
+            <span class="dominio">view.genially.com ↗</span>
+          </a>
+        </li>
+      </ul>
+    </details>
+  </section>
+</main>
+<footer class="pie">
+  <p>1 clase · 7 enlaces · actualizada el 5 de diciembre de 2026.</p>
+  <p>¿Falta algún enlace que viste en clase? Pregúntalo en el foro «Pregúntale a tu profesor».</p>
+</footer>
+<script>
+const q = document.getElementById("buscar"), vacio = document.getElementById("vacio");
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+q.addEventListener("input", () => {
+  const t = norm(q.value.trim()); let algo = false;
+  document.querySelectorAll(".bloque").forEach((b) => {
+    const propio = t && norm(b.dataset.texto || "").includes(t);
+    let hijos = 0;
+    b.querySelectorAll(".enlace").forEach((e) => { const si = !t || propio || norm(e.dataset.texto).includes(t); e.hidden = !si; if (si) hijos++; });
+    const ver = !t || propio || hijos > 0;
+    b.hidden = !ver; if (ver) algo = true;
+    if (t && hijos) b.querySelectorAll("details").forEach((d) => { if (d.querySelector(".enlace:not([hidden])")) d.open = true; });
+  });
+  vacio.hidden = algo;
+});
+document.querySelectorAll(".copiar").forEach((b) => b.addEventListener("click", async () => {
+  const url = location.href.split("#")[0] + "#" + b.dataset.ancla;
+  try { await navigator.clipboard.writeText(url); b.textContent = "Enlace copiado ✓"; }
+  catch { location.hash = b.dataset.ancla; b.textContent = "Copia la dirección de la barra"; }
+  setTimeout(() => (b.textContent = "Copiar enlace a esta clase"), 2500);
+}));
+</script>
+</body>
+</html>
