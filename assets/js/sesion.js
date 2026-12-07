@@ -3683,7 +3683,7 @@
     var dia=lienzo.firstElementChild; if(dia) dia.classList.add('entra');
     frags();
     if(sl.montar){ try{ st.fuera=sl.montar(lienzo)||null; }catch(e){ st.fuera=null; } }
-    escalarLeccion();
+    escalarLeccion(); encajar(); encajarLuego();
     guiar(false);
   }
   /**
@@ -3696,12 +3696,43 @@
    *     Ctrl + rueda, también; Esc o 0 vuelven. Con dos pantallas, lo que se amplía en el mando sale igual en la presentación
    *     (por el canal del presentador, `acc`; nada por el directo de Firestore). Para todos: docente, presentación y recluta.
    */
+  /**
+   * 🔴 7-dic · TODAS LAS DIAPOSITIVAS, 16:9 (Norberto: «quiero que las diapositivas siempre tengan la misma proporción, 16:9… ahora hay
+   * descuadres»). En una pantalla de ordenador la diapositiva es una caja 16:9 dentro del lienzo (stargate.css, «16:9»): en la ventana,
+   * el lienzo mide 16:9; a pantalla completa, proyectando o dentro del Genially, la caja se centra con bandas si la pantalla es de otra
+   * proporción. La lección mide esa caja (no el lienzo) y crece desde 1280×720; `--sg-z` deshace el zoom en su ancho y su alto.
+   */
   function escalarLeccion(){
     var L=window.GP&&window.GP.leccion, l=root.querySelector('#mazo .lienzo'), d=l&&l.firstElementChild;
-    if(L&&L.escalar&&d&&d.classList.contains('leccion')) L.escalar(d, { caja:l, base:[1280,640] });   // (640: lo que deja la diapositiva en 1280×720, con sus barras)
+    if(!(L&&L.escala&&d&&d.classList.contains('leccion'))) return;
+    var r=l.getBoundingClientRect(), w=Math.min(r.width, r.height*16/9), h=Math.min(r.height, r.width*9/16);
+    var f=L.escala(w, h, [1280,720]);
+    d.style.zoom=f>1?String(f):''; d.style.setProperty('--sg-z', f>1?String(f):'1');
   }
+  /**
+   * 7-dic · LO QUE NO CABE EN LA CAJA 16:9, ENCOGE UN POCO. En la ventana de un portátil (1366×768) 22 de las 230 diapositivas
+   * no cabían (el relámpago con sus insignias, el ticket de salida, la actividad): antes estiraban la diapositiva (el descuadre).
+   * Ahora el contenido se reduce (zoom, hasta el 70 %) dentro de la misma caja, y `--sg-z` le devuelve el tamaño de la caja; si
+   * ni así cabe, se desplaza dentro. Proyectada a 1920×1080, caben todas a tamaño normal. Se mide al montar, cuando llega lo que
+   * se pinta después (los datos de la clase) y al cambiar el tamaño. En el móvil (sin caja 16:9), nada.
+   */
+  function encajar(){
+    var l=root.querySelector('#mazo .lienzo'), d=l&&l.firstElementChild;
+    if(!d||d.classList.contains('leccion')) return;
+    d.style.zoom=''; d.style.removeProperty('--sg-z');
+    if(getComputedStyle(l).containerType!=='size') return;
+    for(var k=0;k<4;k++){
+      var z=Number(d.style.getPropertyValue('--sg-z'))||1, h=d.clientHeight, sh=d.scrollHeight;
+      if(!h||sh<=h+4) break;
+      var nz=Math.max(0.7, Math.floor(z*h/sh*1000)/1000); if(nz>=z-0.005) break;
+      d.style.zoom=String(nz); d.style.setProperty('--sg-z', String(nz));
+    }
+  }
+  var ENCAJE=null;
+  function encajarLuego(){ clearTimeout(ENCAJE); ENCAJE=setTimeout(function(){ encajar(); ENCAJE=setTimeout(encajar, 1100); }, 350); }
   window.addEventListener('resize', escalarLeccion);
-  document.addEventListener('fullscreenchange', function(){ setTimeout(escalarLeccion, 60); });
+  window.addEventListener('resize', encajarLuego);
+  document.addEventListener('fullscreenchange', function(){ setTimeout(escalarLeccion, 60); encajarLuego(); });
   var LUPA=null, LUPA_ICO='assets/img/iconos/lupa.png';
   function lupaIniciar(){
     var Z=window.GP&&window.GP.lupa; if(!Z) return;

@@ -21,7 +21,8 @@ c(/assets\/js\/lupa\.js(\?v=[0-9a-f]+)?" defer/.test(H) && H.indexOf("lupa.js") 
 const LJ = R("assets/js/leccion.js");
 c(/function escalar\(el, o\)/.test(LJ) && /escala: escala, escalar: escalar/.test(LJ), "   la lección copiada ya trae escala/escalar");
 c(/function montar\(\)\{[\s\S]{0,400}escalarLeccion\(\);/.test(S), "🔴 cada diapositiva, al montarse, se escala (si es de la lección)");
-c(/d\.classList\.contains\('leccion'\)\) L\.escalar\(d, \{ caja:l, base:\[1280,640\] \}\)/.test(S), "   solo la lección, con su lienzo como caja y la base de 1280×640 (lo que deja la diapositiva en 1280×720)");
+c(/d\.classList\.contains\('leccion'\)\)\) return;/.test(S) && /w=Math\.min\(r\.width, r\.height\*16\/9\), h=Math\.min\(r\.height, r\.width\*9\/16\)/.test(S) && /L\.escala\(w, h, \[1280,720\]\)/.test(S) && /setProperty\('--sg-z'/.test(S),
+  "   solo la lección: mide la caja 16:9 que le deja el lienzo (7-dic) y crece desde 1280×720; --sg-z deshace el zoom en su tamaño");
 c(/window\.addEventListener\('resize', escalarLeccion\)/.test(S) && /fullscreenchange', function\(\)\{ setTimeout\(escalarLeccion/.test(S), "   y otra vez al cambiar el tamaño o la pantalla completa");
 c(/lupaIniciar\(\); publicarNotas\(\); presIniciar\(\);/.test(S), "🔴 la lupa se enciende al pintar, antes que el presentador");
 c(/Z\.poner\('#mazo \.lienzo'/.test(S), "   sobre la diapositiva (#mazo .lienzo)");

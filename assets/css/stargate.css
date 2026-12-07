@@ -8869,3 +8869,22 @@ body .mazo .dia.leccion h2{font-size:clamp(1.3rem,2.7vw,2.15rem)}
 .neb-pregunta textarea{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:max(.95rem,16px);color:#e8f3fa;background:#0b1119;border:1px solid #24304a;border-radius:10px;padding:10px 12px;resize:vertical}
 .neb-pregunta textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
 .neb-resp{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#0f1a26;border:1px solid #24304a;overflow-wrap:anywhere}
+
+/* ════════ 7-dic · TODAS LAS DIAPOSITIVAS, 16:9 ════════
+   Norberto: «quiero que las diapositivas siempre tengan la misma proporción, 16:9… ahora hay descuadres» (cada una medía lo que
+   su contenido: unas más altas que otras, y a pantalla completa tomaban la proporción de la pantalla). En un ordenador (≥ 900 px de
+   ancho y ≥ 500 de alto) la diapositiva es una CAJA 16:9: en la ventana, el lienzo mide 16:9; a pantalla completa, proyectando, con
+   dos pantallas o dentro del Genially, el lienzo ocupa lo que haya y la caja se centra con bandas. Lo que no cabe se desplaza dentro.
+   La lección crece entera desde 1280×720 (sesion.js → escalarLeccion): --sg-z deshace su zoom en el ancho y el alto de la caja.
+   En el móvil y la tableta en vertical, como antes: la diapositiva crece con lo que lleva. El informe (.inf) tiene su hoja propia. */
+@media (min-width:900px) and (min-height:500px){
+  #mazo:not(.inf) .lienzo{aspect-ratio:16/9;min-height:0;height:auto;container-type:size;display:grid;place-items:center;overflow:hidden;
+    background:#03060b}
+  #mazo:not(.inf) .lienzo>*{grid-area:1/1}
+  #mazo:not(.inf) .lienzo>.dia{box-sizing:border-box;width:calc(min(100cqw,177.78cqh) / var(--sg-z,1));
+    height:calc(min(100cqh,56.25cqw) / var(--sg-z,1));overflow:hidden auto;overscroll-behavior:contain;
+    background:radial-gradient(120% 100% at 50% 0,rgba(55,224,236,.10),transparent 60%),#070b12}
+  #mazo:not(.inf):fullscreen{display:flex;flex-direction:column}
+  #mazo:not(.inf):fullscreen .lienzo,body.proyectando #mazo:not(.inf) .lienzo,body.embed #mazo:not(.inf) .lienzo{aspect-ratio:auto;flex:1;min-height:0}
+  body.ses-mando-on #mazo:not(.inf) .lienzo{aspect-ratio:auto}
+}
