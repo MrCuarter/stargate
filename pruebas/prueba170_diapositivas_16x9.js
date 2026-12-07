@@ -18,7 +18,7 @@ const fn = n => { const i = S.indexOf("\n  function " + n + "("); if (i < 0) ret
 
 console.log("\n  · La caja 16:9 (stargate.css)");
 const iB = CSS.indexOf("7-dic · TODAS LAS DIAPOSITIVAS, 16:9"), B = iB > 0 ? CSS.slice(iB) : "";
-c(iB > 0 && CSS.length - iB < 4000, "el bloque está al final de la hoja (gana a las reglas de antes)");
+c(iB > 0 && iB > CSS.lastIndexOf("body.embed .mazo .lienzo{") && iB > CSS.lastIndexOf("body.ses-mando-on #mazo .lienzo{") && iB > CSS.lastIndexOf(".mazo .lienzo{"), "el bloque va detrás de todas las reglas del lienzo (gana a las de antes)");
 c(/@media \(min-width:900px\) and \(min-height:500px\)\{/.test(B), "solo en pantallas de ordenador (≥ 900 × 500): en el móvil y la tableta en vertical, como antes");
 c(/#mazo:not\(\.inf\) \.lienzo\{aspect-ratio:16\/9;[^}]*container-type:size;display:grid;place-items:center;overflow:hidden/.test(B), "🔴 en la ventana, el lienzo mide 16:9 y la diapositiva va centrada dentro");
 c(/\.lienzo>\.dia\{[^}]*width:calc\(min\(100cqw,177\.78cqh\) \/ var\(--sg-z,1\)\);[^}]*height:calc\(min\(100cqh,56\.25cqw\) \/ var\(--sg-z,1\)\);overflow:hidden auto/.test(B),

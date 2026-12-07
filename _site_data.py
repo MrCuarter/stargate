@@ -1467,6 +1467,7 @@ SESION_SECCIONES = [
     # 27-sep · el reto entre escuadrones: semana 11, el lanzamiento; semana 12, el resultado (borrador)
     ("asedio", "El Asedio", "Semana 11: el reto entre escuadrones. Semana 12: el podio y el salón de héroes y heroínas."),
     ("despegue", "El despegue", "Tu Genially: la teoría y la práctica guiada."),
+    ("herramientas", "Herramientas para jugar", "Tema 6 (semana 10): Kahoot, Wayground, Blooket, Gimkit, Wordwall y Neural Quiz, tras el despegue."),
     ("misiones", "Misiones", "El vídeo del planeta, la misión y los retos que se lanzan."),
     # 21-sep · solo en las semanas que lanzan una actividad (la 2 y la 6): qué pide y qué retos la construyen
     ("actividad", "La misión mayor", "La actividad que puntúa y los retos que ya le han hecho un trozo; y su entrega, las semanas antes."),
@@ -1493,6 +1494,59 @@ SESION_SECCIONES = [
 # LECCION_AULAS: dónde sale, de estreno. (PER, Comandante): None = todo el grupo. En PER 16450 están Norberto (grupos 25 y 55,
 # «Norberto Cuartero») y Caridad: solo el aula de él. `?leccion=1` en la URL la enseña en cualquier grupo, para mirarla.
 LECCION_AULAS = [("per-16450", "Norberto Cuartero"), ("demo-stargate", None)]
+
+# 🔴 7-dic · HERRAMIENTAS PARA JUGAR Y NEURAL QUIZ, TRAS EL DESPEGUE (Norberto: «en el tema 6 de juego, añade logos y enlaces directos y
+# descripciones de varias herramientas, kahoot, wayground, wordwall, gimkit, blooket… Habla de NEURALQUIZ, explica qué es y dedica un par
+# de diapositivas»). Van justo después del Genially (o de la lección), en su propia sección («herramientas»: la rueda la apaga y la
+# mueve), para todo el profesorado. Cada tarjeta aparece al pasar (→ o pulsando). Los logos y las imágenes son los de Neural Quiz
+# (~/Proyectos/NeuralQuiz/public), copiados en assets/img/herramientas; los enlaces, los del Genially del tema 6.
+# Por semana: {sem: [diapositiva]}; cada una, {k, rot, kicker, titulo, sub, tipo: "cartas" | "neural", …}.
+HERRAMIENTAS_SESION = {
+    10: [
+        {"k": "jugar-1", "rot": "Para jugar (1)", "tipo": "cartas", "kicker": "Tema 6 · Herramientas para jugar en clase",
+         "titulo": "Concursos en directo", "sub": "La pregunta en el proyector y cada recluta responde desde su móvil, con un código.",
+         "cartas": [
+             {"nom": "Kahoot!", "logo": "kahoot", "url": "https://kahoot.com/", "web": "kahoot.com",
+              "que": "El concurso de siempre: preguntas con tiempo, respuestas por colores y el ranking tras cada pregunta.",
+              "para": "Arrancar o cerrar una clase con ritmo y ruido."},
+             {"nom": "Wayground", "logo": "wayground", "url": "https://wayground.com/admin", "web": "wayground.com", "antes": "antes Quizizz",
+              "que": "Cada uno ve las preguntas en su pantalla y avanza a su ritmo; tú ves el progreso de la clase en directo.",
+              "para": "Repasar sin prisas, en clase o como tarea, con informe por pregunta."},
+             {"nom": "Blooket", "logo": "blooket", "url": "https://www.blooket.com/", "web": "blooket.com",
+              "que": "Las preguntas van dentro de minijuegos: acertar da ventaja en el juego (defender la torre, buscar oro…).",
+              "para": "Enganchar a quien se aburre con un test de toda la vida."},
+         ]},
+        {"k": "jugar-2", "rot": "Para jugar (2)", "tipo": "cartas", "kicker": "Tema 6 · Herramientas para jugar en clase",
+         "titulo": "Estrategia y plantillas", "sub": "Cuando el juego pide algo más que responder rápido.",
+         "cartas": [
+             {"nom": "Gimkit", "logo": "gimkit", "url": "https://www.gimkit.com/", "web": "gimkit.com",
+              "que": "Cada acierto da dinero que se invierte en mejoras: además de saber, hay que decidir.",
+              "para": "Partidas por equipos; y en KitCollab, el alumnado propone las preguntas."},
+             {"nom": "Wordwall", "logo": "wordwall", "url": "https://wordwall.net/es", "web": "wordwall.net",
+              "que": "Escribes el contenido una vez y cambias de plantilla con un clic: ruleta, emparejar, anagrama, sopa de letras…",
+              "para": "Proyectarlo, que lo jueguen solos o imprimirlo."},
+             {"nom": "¿Cuál elijo?", "icono": "brujula",
+              "que": "¿Repaso rápido? Kahoot. ¿Cada uno a su ritmo? Wayground. ¿Enganchar? Blooket o Gimkit. ¿Variedad o papel? Wordwall.",
+              "para": "Y tus preguntas pasan de una a otra con Neural Quiz (lo vemos ahora)."},
+         ]},
+        {"k": "neural-1", "rot": "Neural Quiz", "tipo": "neural", "kicker": "Tema 6 · Una herramienta de la casa",
+         "titulo": "Neural Quiz", "img": "neuralquiz-portada", "url": "https://neuralquiz.mistercuarter.es", "web": "neuralquiz.mistercuarter.es",
+         "sub": "Crea, convierte y juega cuestionarios en clase. Gratis y sin anuncios.",
+         "puntos": [
+             {"icono": "rayo", "t": "Crea", "d": "Preguntas con IA a partir de un tema, un PDF, una web o un Excel."},
+             {"icono": "enlace", "t": "Convierte", "d": "Trae un Kahoot, un Wayground o un Blooket y llévalo a otra: Kahoot, Wayground, Blooket, Wordwall, Genially, Google Forms, Socrative…"},
+             {"icono": "hecho", "t": "Sin rehacer", "d": "Lo que ya tienes hecho en una herramienta te sirve en todas."},
+         ]},
+        {"k": "neural-2", "rot": "Neural Quiz: jugar", "tipo": "neural", "kicker": "Tema 6 · Neural Quiz",
+         "titulo": "Y además, se juega", "img": "neuralquiz-sala", "fondo": True, "url": "https://neuralquiz.mistercuarter.es", "web": "neuralquiz.mistercuarter.es",
+         "sub": "Tus preguntas, dentro de un juego.",
+         "puntos": [
+             {"icono": "dados", "t": "La sala de juegos", "d": "Minijuegos con las preguntas que eliges, en el proyector o como reto en casa, a su ritmo (también las máquinas de la sala de Joran)."},
+             {"icono": "envivo", "t": "En directo", "d": "Cada estudiante desde su móvil, con su alias: competitivo, por equipos o cooperativo contra el Olvido."},
+             {"icono": "diana", "t": "Pruébalo hoy", "d": "Convierte un cuestionario tuyo y juégalo con la clase antes de que acabe la sesión."},
+         ]},
+    ],
+}
 # 11-nov · EL FEEDBACK DE LA ACTIVIDAD 1, PARA EL ALUMNADO (Norberto, en clase: «cuando inicien sesión solo mi grupo, ponles que
 # el comandante les diga revisa el feedback de la actividad 1 y que lo puedan consultar en el panel, al igual que pueden consultar
 # otras actividades»). Es el Informe de la Misión 1 (los mismos datos, _informe_mision1.py) en una página para reclutas

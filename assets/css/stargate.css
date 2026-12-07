@@ -8888,3 +8888,53 @@ body .mazo .dia.leccion h2{font-size:clamp(1.3rem,2.7vw,2.15rem)}
   #mazo:not(.inf):fullscreen .lienzo,body.proyectando #mazo:not(.inf) .lienzo,body.embed #mazo:not(.inf) .lienzo{aspect-ratio:auto;flex:1;min-height:0}
   body.ses-mando-on #mazo:not(.inf) .lienzo{aspect-ratio:auto}
 }
+
+/* ════════ 7-dic · HERRAMIENTAS PARA JUGAR Y NEURAL QUIZ (sesion.js → diasHerramientas) ════════
+   Tras el despegue del tema 6: tarjetas iguales en rejilla (logo, nombre, qué es, para qué y el enlace directo) que aparecen de una
+   en una, y dos diapositivas de Neural Quiz con su imagen y tres puntos que aparecen al pasar. */
+.dia.hj{justify-content:safe center}
+.hj-rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,22px);margin-top:clamp(6px,1.2vw,16px);align-items:stretch}
+.hj-rejilla.on{cursor:auto}
+.hj-c{display:flex;flex-direction:column;gap:.55em;min-width:0;padding:clamp(14px,1.5vw,24px);border-radius:18px;
+  border:1px solid rgba(55,224,236,.28);background:rgba(8,14,24,.86);box-shadow:0 14px 40px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(28px) scale(.96);transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.3,.4,1)}
+.hj-c.on{opacity:1;transform:none}
+.hj-c:not(.on){pointer-events:none}
+.hj-cab{display:flex;align-items:center;gap:.8em;min-width:0}
+.hj-logo{width:clamp(50px,5.2vw,84px);height:auto;aspect-ratio:1;border-radius:16px;flex:none;object-fit:contain}
+.hj-ico{display:grid;place-items:center;background:rgba(55,224,236,.12);border:1px solid rgba(55,224,236,.35);box-sizing:border-box}
+.hj-ico img{width:62%;height:auto}
+.hj-nom{min-width:0}
+.hj-nom b{display:block;font-size:clamp(1.2rem,2vw,1.75rem);line-height:1.08;color:#eafcff}
+.hj-nom em{display:block;font-style:normal;color:var(--muted);font-size:clamp(.85rem,1.05vw,1rem)}
+.hj-que{margin:0;font-size:clamp(1rem,1.35vw,1.22rem);line-height:1.38;color:var(--ink)}
+.hj-para{margin:0;color:var(--muted);font-size:clamp(.92rem,1.15vw,1.08rem);line-height:1.35}
+.hj-para span{display:inline-block;margin-right:.45em;color:var(--amber);font-weight:800;text-transform:uppercase;font-size:.78em;letter-spacing:.12em}
+.hj-ir{margin-top:auto;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Neural Quiz */
+.dia.hj-nq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,2.6vw,44px);align-items:center;isolation:isolate}
+.hj-nq-img{min-width:0}
+.hj-nq-img img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid rgba(55,224,236,.3);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.hj-nq-txt{min-width:0;display:flex;flex-direction:column;gap:.45em}
+.hj-nq-txt .kicker .ico{border-radius:50%}
+.hj-pts{list-style:none;margin:.5em 0 .3em;padding:0;display:grid;gap:clamp(8px,1.1vw,16px)}
+.hj-pts.on{cursor:auto}
+.hj-p{display:flex;gap:.8em;align-items:flex-start;min-width:0;opacity:0;transform:translateX(26px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.2,.4,1)}
+.hj-p.on{opacity:1;transform:none}
+.hj-p img{width:clamp(34px,3vw,48px);height:auto;flex:none}
+.hj-p div{min-width:0}
+.hj-p b{display:block;color:#eafcff;font-size:clamp(1.08rem,1.65vw,1.4rem);line-height:1.15}
+.hj-p span{display:block;color:var(--ink);font-size:clamp(.96rem,1.3vw,1.15rem);line-height:1.38}
+.hj-nq-txt .hj-ir{align-self:flex-start;margin-top:.3em}
+/* la segunda, con la sala de juegos de fondo (el dibujo va a la derecha; el texto, sobre la parte oscura) */
+.dia.hj-nq.hj-fondo{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+.hj-fondo .hj-nq-img{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hj-fondo .hj-nq-img img{width:100%;height:100%;object-fit:cover;object-position:right center;border:0;border-radius:0;box-shadow:none}
+.hj-fondo .hj-nq-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,14,.94) 0%,rgba(5,8,14,.82) 42%,rgba(5,8,14,.1) 75%)}
+.hj-fondo .hj-nq-txt{grid-column:1}
+@media (max-width:720px){
+  .hj-rejilla{grid-template-columns:minmax(0,1fr)}
+  .dia.hj-nq,.dia.hj-nq.hj-fondo{grid-template-columns:minmax(0,1fr)}
+  .hj-fondo .hj-nq-img img{object-position:70% center;opacity:.45}
+}
+@media (prefers-reduced-motion:reduce){.hj-c,.hj-p{transition:none;transform:none}}

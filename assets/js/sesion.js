@@ -2891,6 +2891,8 @@
       if(panel) medio.push({k:'genially', t:'pr', rot:'El despegue', html:
         '<div class="dia genially"><iframe src="'+esc(panel)+'" title="Panel de control de la clase" loading="lazy" allowfullscreen allow="fullscreen"></iframe></div>'});
     }
+    // 7-dic · tras el despegue (Genially o lección), las herramientas del tema, si la semana las trae (sección «herramientas»)
+    medio=medio.concat(diasHerramientas(s));
 
     var todo = TRAMO==='ap' ? d : TRAMO==='ci' ? ci : d.concat(medio, ci);
     /**
@@ -2956,6 +2958,52 @@
     var N=window.GP&&window.GP.notas; if(!N||!N.ajusteDe) return false;
     oirPerfil();
     return N.ajusteDe(NOTAS.perfil, 'presentacion')==='leccion';
+  }
+  /**
+   * ════════ 7-dic · HERRAMIENTAS PARA JUGAR Y NEURAL QUIZ, TRAS EL DESPEGUE ════════
+   * Norberto: «en el tema 6 de juego, añade logos y enlaces directos y descripciones de varias herramientas, kahoot, wayground, wordwall,
+   * gimkit, blooket… Habla de NEURALQUIZ, explica qué es y dedica un par de diapositivas». El contenido es dato (SG_HERRAMIENTAS, por
+   * semana, en _site_data.py → HERRAMIENTAS_SESION); aquí, la piel. Cada tarjeta y cada punto aparece al pasar (→, o pulsando la
+   * rejilla): `frag` y `data-f`. Para todo el profesorado; la rueda la apaga y la mueve (sección «herramientas»).
+   */
+  var HJ_IMG='assets/img/herramientas/';
+  function diasHerramientas(s){
+    var H=(window.SG_HERRAMIENTAS||{})[String(s&&s.sem)];
+    if(!Array.isArray(H)) return [];
+    return H.map(function(d){ return d.tipo==='neural'?diaNeural(s, d):diaHerramientas(s, d); });
+  }
+  function diaHerramientas(s, d){
+    var cs=d.cartas||[], n=cs.length;
+    return {k:d.k, sec:'herramientas', t:'pr', rot:d.rot, frag:n, html:
+      '<div class="dia hj con-fondo">'+capaFondo(s)
+      +'<div class="kicker"><img class=ico src=assets/img/iconos/p/dados.png alt> '+esc(d.kicker)+'</div><h2>'+esc(d.titulo)+'</h2>'
+      +(d.sub?'<p class="sub">'+esc(d.sub)+'</p>':'')
+      +'<div class="hj-rejilla" data-revelable data-f="'+n+'" role="button" tabindex="0" aria-label="Descubrir la siguiente herramienta">'
+      +cs.map(function(c, i){
+        var cab=c.logo?'<img class="hj-logo" src="'+HJ_IMG+esc(c.logo)+'.webp" alt="" width="180" height="180">'
+          :'<span class="hj-logo hj-ico"><img src="assets/img/iconos/p/'+esc(c.icono||'pregunta')+'.png" alt=""></span>';
+        return '<div class="hj-c" data-f="'+(i+1)+'" style="--i:'+i+'">'
+          +'<div class="hj-cab">'+cab+'<div class="hj-nom"><b>'+esc(c.nom)+'</b>'+(c.antes?'<em>'+esc(c.antes)+'</em>':'')+'</div></div>'
+          +'<p class="hj-que">'+esc(c.que)+'</p>'
+          +(c.para?'<p class="hj-para"><span>Para</span>'+esc(c.para)+'</p>':'')
+          +(c.url?'<a class="hj-ir btn min" href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.web||'Abrir')+' <span aria-hidden="true">↗</span></a>':'')
+          +'</div>';
+      }).join('')+'</div>'
+      +'<p class="rev-sola rev-antes" data-revelable data-f="'+n+'">'+pistaRev('Pulsa o pasa para descubrir la siguiente', 'dados')+'</p></div>'};
+  }
+  function diaNeural(s, d){
+    var ps=d.puntos||[], n=ps.length;
+    return {k:d.k, sec:'herramientas', t:'pr', rot:d.rot, frag:n, html:
+      '<div class="dia hj-nq'+(d.fondo?' hj-fondo':'')+'">'
+      +'<div class="hj-nq-img"><img src="'+HJ_IMG+esc(d.img)+'.webp" alt="" loading="lazy"></div>'
+      +'<div class="hj-nq-txt"><div class="kicker"><img class=ico src=assets/img/herramientas/neuralquiz.webp alt> '+esc(d.kicker)+'</div>'
+      +'<h2>'+esc(d.titulo)+'</h2>'+(d.sub?'<p class="sub">'+esc(d.sub)+'</p>':'')
+      +'<ul class="hj-pts" data-revelable data-f="'+n+'" role="button" tabindex="0" aria-label="Descubrir el siguiente punto">'
+      +ps.map(function(p, i){
+        return '<li class="hj-p" data-f="'+(i+1)+'"><img src="assets/img/iconos/p/'+esc(p.icono||'estrella')+'.png" alt=""><div><b>'+esc(p.t)+'</b><span>'+esc(p.d)+'</span></div></li>';
+      }).join('')+'</ul>'
+      +(d.url?'<a class="hj-ir btn primary min" href="'+esc(d.url)+'" target="_blank" rel="noopener">'+esc(d.web||'Abrir')+' <span aria-hidden="true">↗</span></a>':'')
+      +'</div></div>'};
   }
   var LC_ICONO={cabecera:'libro', consejo:'diana'};
   var LC_CORTO={'Lingüística':'Ling.', 'Lógico-matemática':'Lóg.-mat.', 'Visual-espacial':'Visual', 'Corporal-cinestésica':'Corporal',

@@ -1144,5 +1144,26 @@
   "Qué decir: «Vuelve después de la batalla para ver el desenlace.»",
   "En el aula: Pregunta «¿Qué os lleváis del viaje?» Se abre en El Archivo.",
   "Ojo: no proyectes el Fragmento Prohibido."
+ ],
+ "jugar-1": [
+  "Qué es: tres concursos para jugar en directo; cada tarjeta aparece al pasar.",
+  "Qué decir: «¿Cuántos habéis jugado a un Kahoot? Vamos a ver qué más hay y para qué sirve cada uno.»",
+  "En el aula: Pasa una a una; abre la que quieras enseñar con su enlace (se abre en otra pestaña).",
+  "Ojo: Kahoot premia la velocidad; para pensar con calma, Wayground a su ritmo."
+ ],
+ "jugar-2": [
+  "Qué es: Gimkit y Wordwall, y una chuleta para elegir.",
+  "Qué decir: «No hay una mejor: depende de lo que quieras que pase en tu aula.»",
+  "En el aula: Pregunta cuál usarían en su próxima clase y por qué antes de descubrir «¿Cuál elijo?»."
+ ],
+ "neural-1": [
+  "Qué es: Neural Quiz, la web de la casa para crear y convertir cuestionarios (gratis y sin anuncios).",
+  "Qué decir: «Si ya tenéis un Kahoot hecho, no lo rehagáis: se convierte a la herramienta que queráis.»",
+  "Enseña: [Neural Quiz](https://neuralquiz.mistercuarter.es)"
+ ],
+ "neural-2": [
+  "Qué es: la sala de juegos y el directo de Neural Quiz, con las preguntas del docente.",
+  "Qué decir: «Las máquinas de la sala de Joran que ya conocéis también se juegan con vuestras preguntas.»",
+  "En el aula: Reto: que conviertan un cuestionario suyo y lo jueguen antes de acabar la clase."
  ]
 }
