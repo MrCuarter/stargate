@@ -49,7 +49,7 @@ c(/if\(PRES\) return Array\.isArray\(PZ\.ojo\)/.test(oc) && /if\(st\.alumno\)\{ 
   "🔴 de quién son: el docente, de su ficha (por sesión); la presentación, del mando; el recluta, del mazo de su docente en directo");
 c(/if\(oj\.length\) m\.ojo=oj\.slice\(0,120\)/.test(fn("mazoParaEmitir")) && /m\.ojo\|\|\[\]/.test(fn("firmaMazo")), "   el mazo que viaja lleva `ojo` (y si cambia, el recluta se rehace)");
 c(/otroOjo/.test(fn("seguirMando")), "   la presentación de dos pantallas, también");
-c(/JSON\.stringify\(ocultasOjo\(\)\)!==antes\) repintarOjo\(\)/.test(fn("oirPerfil")) && /OJO\.sigue=sl&&sl\.oj/.test(fn("repintarOjo")),
+c(/JSON\.stringify\(ocultasOjo\(\)\)/.test(fn("oirPerfil")) && /huella\(\)!==antes\) repintarOjo\(\)/.test(fn("oirPerfil")) && /OJO\.sigue=sl&&sl\.oj/.test(fn("repintarOjo")),
   "   si cambia en su ficha (en otra pestaña), se repinta y se queda en la misma diapositiva");
 c(!/conOjo|ocultasOjo/.test(fn("paraDiferido")), "   en diferido (el recluta a su aire), todas: el ojo es para la clase en directo");
 

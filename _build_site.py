@@ -2684,12 +2684,23 @@ window.SG.CFGSESION = (function () {
           : '<b class="m-vista-t">' + e(D.titulo()) + '</b>') + '</div>' +
         '<p class="small muted">Las diapositivas de verdad de esta clase, en su orden. <b>Pulsa el ojo</b> de cualquiera para ocultarla: no saldrá cuando des esta clase en directo, ni a quien te sigue. <b>Solo cambia para ti</b>: el resto del equipo docente la sigue viendo. Pulsa una miniatura para verla en grande y leer o editar sus notas.</p>' +
         '<div class="m-vista-r"></div></div>' : '';
+    // 7-dic · el bloque central de la clase: el Genially de los planetas (de serie, el de todo el equipo) o las Lecciones STARGATE
+    var P = o.presentacion && typeof o.presentacion.cambiar === "function" ? o.presentacion : null;
+    var opPres = function (v, t, d) {
+      return '<label class="m-pres-op"><input type="radio" name="cfg-pres" value="' + v + '"' + (P.valor() === v ? " checked" : "") + '>' +
+        '<span><b>' + t + '</b><em>' + d + '</em></span></label>';
+    };
+    var pres = P ? '<div class="card m-pres"><h3>' + ico("nave") + ' El bloque central de tu clase</h3>' +
+        '<p class="small muted">Lo demás (los vídeos, la llamada a filas, las misiones, el ticket…) es igual con las dos. Vale para todos tus grupos y lo ve también quien te sigue en directo.</p>' +
+        '<div class="m-pres-ops">' + opPres("genially", "Genially", "El Genially con los planetas, como el resto del equipo docente: en clase eliges el tema que toca.") +
+        opPres("leccion", "Lecciones STARGATE", "Las diapositivas de cada tema hechas en la web: lo mínimo, ejemplos, manos a la obra con cronómetro y la galería.") + '</div>' +
+        '<p class="small m-pres-msg" aria-live="polite"></p></div>' : '';
     var capa = document.createElement("div");
     capa.className = "cfg-capa"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true");
     capa.innerHTML = '<div class="cfg-caja">' +
       '<div class="cfg-cab">' + ico("ajustes", true) + '<div><b>Configurar las diapositivas</b><span>' + e(o.grupo || o.per || "") + '</span></div>' +
         '<button type="button" class="btn min" data-cfg-x>Cerrar</button></div>' +
-      vista +
+      pres + vista +
       (o.nombre ? bloque(o.off || [], o.orden || [], ASAS, !!(D && D.miniSeccion)) + '<p class="cfg-pie"><button type="button" class="btn min" data-cfg-todo>Marcar todo</button>' +
                   (ASAS ? ' <button type="button" class="btn min" data-cfg-orden>Orden de serie</button>' : '') +
                   (o.verSesion === false ? '' : ' <a class="btn min" href="sesion.html?per=' + encodeURIComponent(o.per || "") + '" target="_blank" rel="noopener">Ver la sesión ↗</a>') + '</p>'
@@ -2719,6 +2730,19 @@ window.SG.CFGSESION = (function () {
     minisSec();
     var sel = capa.querySelector("[data-cfg-sem]");
     if (sel) sel.onchange = function () { D.cambiar(sel.value); alDiaVista(); minisSec(); };
+    if (P) capa.querySelector(".m-pres-ops").addEventListener("change", function (ev) {
+      var r = ev.target, msg = capa.querySelector(".m-pres-msg"); if (!r || r.name !== "cfg-pres") return;
+      var radios = capa.querySelectorAll('input[name="cfg-pres"]');
+      Array.prototype.forEach.call(radios, function (x) { x.disabled = true; });
+      msg.textContent = "Guardando…";
+      Promise.resolve(P.cambiar(r.value)).then(function () {
+        msg.textContent = r.value === "leccion" ? "Guardado: tus clases llevan las Lecciones STARGATE." : "Guardado: tus clases llevan el Genially de los planetas.";
+        alDiaVista(); minisSec();
+      }).catch(function (err) {
+        msg.textContent = "No se ha podido guardar: " + ((err && err.message) || "inténtalo otra vez") + ".";
+        Array.prototype.forEach.call(radios, function (x) { x.checked = x.value === P.valor(); });
+      }).then(function () { Array.prototype.forEach.call(radios, function (x) { x.disabled = false; }); });
+    });
     var cerrar = function () { if (notas) notas.quitar(); if (o.notas) o.notas.rejilla = null; if (vp) vp.quitar(); if (D) D.rejilla = null;
       capa.remove(); document.removeEventListener("keydown", tecla); if (typeof o.alCerrar === "function") o.alCerrar(); };
     var tecla = function (ev) { if (ev.key === "Escape") cerrar(); };

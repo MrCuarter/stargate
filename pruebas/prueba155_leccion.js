@@ -62,23 +62,41 @@ c((EJ.cruces || []).length >= 6, "   el ejemplo tiene al menos 6 cruces", (EJ.cr
 c((EJ.cruces || []).every(x => (MZ.inteligencias || []).indexOf(x[2]) >= 0 && (MZ.bloom || []).indexOf(x[1]) >= 0 && /^(obligatoria|optativa|voluntaria)$/.test(x[3])),
   "   cada cruce cae en una casilla de verdad (inteligencia × Bloom) y tiene su tipo");
 
-console.log("  Quién la ve (de estreno, solo el aula de Norberto)");
-c(JSON.stringify(AULAS) === JSON.stringify([["per-16450", "Norberto Cuartero"], ["demo-stargate", null]]), "solo PER 16450 con su Comandante «Norberto Cuartero», y la demo", JSON.stringify(AULAS));
-// se ejecuta leccionDe tal cual, con un `st` y una URL de mentira
-const fn = (SES.match(/function leccionDe\(s\)\{[\s\S]*?\n  \}/) || [""])[0];
-c(!!fn, "sesion.js tiene leccionDe");
-const ve = (st, q, sem) => { const ctx = vm.createContext({ window: { SG_LECCIONES: LEC, SG_LECCION_AULAS: AULAS }, location: { search: q || "" }, st: st }); vm.runInContext(LECJS, ctx); vm.runInContext(fn + ";r=leccionDe({sem:" + (sem || 6) + "})", ctx); return !!ctx.r; };
-c(ve({ per: "per-16450", miNombre: "Norberto Cuartero" }), "   Norberto, proyectando en su grupo: sí");
-c(!ve({ per: "per-16450", miNombre: "Caridad" }), "   Caridad, en el mismo PER: no (sigue con su Genially)");
-c(ve({ per: "per-16450", alumno: true, profeMio: "Norberto Cuartero" }), "   un recluta de Norberto (en directo o en diferido): sí");
-c(!ve({ per: "per-16450", alumno: true, profeMio: "Caridad" }), "   un recluta de Caridad: no");
-c(!ve({ per: "per-99999", miNombre: "Norberto Cuartero" }), "   Norberto en otro grupo: no");
-c(ve({ per: "demo-stargate", miNombre: "" }), "   la demo: sí");
-c(!ve({ per: "per-16450", miNombre: "Norberto Cuartero", tipo: "PUA" }), "   un grupo PUA: no (la lección va por semanas del regular)");
-c(ve({ per: "per-99999", miNombre: "X" }, "?leccion=1"), "   ?leccion=1 la enseña en cualquier grupo");
-c(!ve({ per: "per-16450", miNombre: "Norberto Cuartero" }, "?leccion=0"), "   ?leccion=0 la quita");
+console.log("  Quién la ve (7-dic: el Genially de serie; la lección, si el docente de un aula de LECCION_AULAS la elige)");
+c(JSON.stringify(AULAS) === JSON.stringify([["per-16450", "Norberto Cuartero"], ["demo-stargate", null]]), "pueden elegirla PER 16450 con su Comandante «Norberto Cuartero» y la demo", JSON.stringify(AULAS));
+// se ejecutan leccionPosible, leccionDe, puedeElegirLeccion y quiereLeccion tal cual, con un `st`, una URL, un perfil y un mazo de mentira
+const fnDe = n => { const i = SES.indexOf("\n  function " + n + "("); if (i < 0) return ""; let j = SES.indexOf("{", i), p = 0, k = j;
+  for (; k < SES.length; k++) { const ch = SES[k]; if (ch === "{") p++; else if (ch === "}" && --p === 0) break; } return SES.slice(i, k + 1); };
+const FNS = ["leccionPosible", "leccionDe", "puedeElegirLeccion", "quiereLeccion"].map(fnDe);
+c(FNS.every(Boolean), "sesion.js tiene leccionPosible, leccionDe, puedeElegirLeccion y quiereLeccion");
+const mundoL = (st, { q = "", sem = 6, pref = null, mazo = null, pres = false, pz = {} } = {}) => {
+  const ctx = vm.createContext({ window: { SG_LECCIONES: LEC, SG_LECCION_AULAS: AULAS }, location: { search: q }, st,
+    PRES: pres, PZ: pz, NOTAS: { perfil: pref ? { mazos: { _todas: { presentacion: pref } } } : {} }, oirPerfil() {}, mazoDocente: () => mazo });
+  vm.runInContext(LECJS, ctx);
+  ctx.window.GP.notas = { ajusteDe: (p, k) => (p && p.mazos && p.mazos._todas || {})[k] };
+  vm.runInContext(FNS.join("\n") + ";r=leccionDe({sem:" + sem + "});e=puedeElegirLeccion()", ctx);
+  return ctx;
+};
+const ve = (st, o) => !!mundoL(st, o).r, elige = (st, o) => !!mundoL(st, o).e;
+const NOR = { per: "per-16450", miNombre: "Norberto Cuartero" };
+c(!ve(NOR), "🔴 Norberto, sin elegir nada: su Genially (lo de serie, como todo el profesorado)");
+c(ve(NOR, { pref: "leccion" }), "   Norberto, con «Lecciones STARGATE» elegido: la lección");
+c(!ve({ per: "per-16450", miNombre: "Caridad" }, { pref: "leccion" }), "   Caridad, en el mismo PER, aunque lo tuviera guardado: su Genially (no es su aula)");
+c(ve({ per: "per-16450", alumno: true, profeMio: "Norberto Cuartero" }, { mazo: { lec: 1 } }), "   un recluta de Norberto en directo, si el mazo trae `lec`: la lección");
+c(!ve({ per: "per-16450", alumno: true, profeMio: "Norberto Cuartero" }, { mazo: null }), "   ese recluta en diferido (sin mazo): el Genially");
+c(!ve({ per: "per-16450", alumno: true, profeMio: "Caridad" }, { mazo: { lec: 1 } }), "   un recluta de Caridad: no");
+c(!ve({ per: "per-99999", miNombre: "Norberto Cuartero" }, { pref: "leccion" }), "   Norberto en otro grupo: su Genially");
+c(ve({ per: "demo-stargate", miNombre: "" }, { pref: "leccion" }) && !ve({ per: "demo-stargate", miNombre: "" }), "   la demo: solo si se elige");
+c(!ve({ ...NOR, tipo: "PUA" }, { pref: "leccion" }), "   un grupo PUA: no (la lección va por semanas del regular)");
+c(ve({ per: "per-99999", miNombre: "X" }, { q: "?leccion=1" }), "   ?leccion=1 la enseña en cualquier grupo (para mirarla)");
+c(!ve(NOR, { q: "?leccion=0", pref: "leccion" }), "   ?leccion=0 la quita");
+c(ve(NOR, { pres: true, pz: { lec: 1 } }) && !ve(NOR, { pres: true, pz: {} }), "   la presentación de dos pantallas obedece al mando (`lec` del mazo)");
+c(elige(NOR) && !elige({ per: "per-16450", miNombre: "Caridad" }) && !elige({ ...NOR, alumno: true }) && !elige({ ...NOR, tipo: "PUA" }) && elige({ per: "demo-stargate" }),
+  "   pueden elegir: Norberto en su aula y la demo; Caridad, el alumnado y los PUA, no");
+c(/if\(!st\.alumno&&quiereLeccion\(\)\) m\.lec=1;/.test(fnDe("mazoParaEmitir")) && /PZ\.lec=lec/.test(fnDe("seguirMando")), "   el mazo que viaja lleva `lec` y la presentación lo recoge");
+c(/presentacion:presentacionCfg\(\)/.test(SES) && /guardarAjuste\('presentacion'/.test(fnDe("presentacionCfg")), "   el interruptor está en «Configurar las diapositivas» y se guarda en su perfil (GP.notas.guardarAjuste)");
 const SIN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].filter(n => !LEC[n])[0] || 99;
-c(!ve({ per: "per-16450", miNombre: "Norberto Cuartero" }, "", SIN), "   una semana sin lección (la " + SIN + "): su Genially, como siempre");
+c(!ve(NOR, { sem: SIN, pref: "leccion" }), "   una semana sin lección (la " + SIN + "): su Genially, como siempre");
 
 console.log("  La pieza es del motor (GamificaPro sdk/leccion.js); STARGATE pone el dato, la piel y la llamada");
 const GP_DIR = process.env.GAMIFICAPRO_DIR || path.join(R, "..", "..", "gamificapro");

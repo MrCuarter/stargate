@@ -769,7 +769,8 @@
       boton: { texto: "Ver los enlaces", alPulsar: function () { TAB = "mios"; if (alDia()) pintar(); else releerYPintar(); } } }
   ];
   // las sesiones aparte de cada grupo, en su banner: [página, rótulo, para qué]
-  var INFORMES = { "per-16450": [["informe-mision1.html", "Informe de la Misión 1", "La clase de corrección de la Actividad 1: cifras, tripulación destacada y las cinco averías con su vídeo. Opcional: no entra en la sesión de la semana"]] };
+  // 7-dic · fuera el informe de la Misión 1 (Norberto: «oculta ya»): la página sigue en informe-mision1.html
+  var INFORMES = {};
   function quizaAnuncio(intentos) {
     var A = window.GP && window.GP.anuncio;
     if (!A || GESTION || ENSAYA || !PER || !YO || !YO.correo || document.querySelector(".bc-capa")) return;

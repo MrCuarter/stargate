@@ -4970,6 +4970,17 @@ h3 .ico{margin-right:4px}
    La miniatura es la diapositiva a 1200 px de ancho, encogida (sesion.js → miniaturaDe); la piel de la pieza, con las --gpm-* */
 /* (la ampliada se monta en el body: también lleva la piel) */
 .cfg-capa,.gpm-vp-grande{--gpm-panel:#0b1422;--gpm-tx:var(--ink);--gpm-suave:var(--mut);--gpm-acento:var(--teal,#37e0ec);--gpm-acento2:var(--teal,#37e0ec);--gpm-sobre-acento:#04121a;--gpm-borde:var(--line,rgba(255,255,255,.14));--gpm-letra:inherit}
+/* 7-dic · el bloque central de la clase: Genially (de serie) o Lecciones STARGATE (sesion.js → presentacionCfg) */
+.cfg-caja .m-pres{margin:0 0 14px;padding:12px 14px;border:1px solid rgba(55,224,236,.35);border-radius:14px;background:rgba(55,224,236,.05)}
+.cfg-caja .m-pres h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:1.05rem}
+.m-pres-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:10px 0 4px}
+.m-pres-op{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#060d17;cursor:pointer}
+.m-pres-op:has(input:checked){border-color:var(--teal,#37e0ec);box-shadow:0 0 0 2px rgba(55,224,236,.25)}
+.m-pres-op input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--teal,#37e0ec)}
+.m-pres-op span{min-width:0}
+.m-pres-op b{display:block}
+.m-pres-op em{display:block;font-style:normal;font-size:.85rem;color:var(--mut);line-height:1.35}
+.m-pres-msg{min-height:1.2em;margin:4px 0 0;color:var(--teal,#37e0ec)}
 .m-vista-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
 .m-vista-cab h3{margin:0}
 .m-vista-sem{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;font-weight:700}

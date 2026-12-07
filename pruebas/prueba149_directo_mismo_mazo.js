@@ -41,8 +41,8 @@ function funcion(nombre) {
   return SES.slice(i, k + 1);
 }
 const NOMBRES = ["mazoDocente", "comoDocente", "panelPropio", "panelDelMazo", "apagadas", "ordenGuardado", "elComandante", "enDirecto",
-  "indiceDe", "dondeVa", "firmaMazo", "mazoParaEmitir", "ojoOn", "ocultasOjo"];   // (29-nov · el ojo: sin la pieza, ninguna oculta)
-const codigo = NOMBRES.map(funcion).join("\n") + "\nthis.F={" + NOMBRES.join(",") + "};";
+  "indiceDe", "dondeVa", "firmaMazo", "mazoParaEmitir", "ojoOn", "ocultasOjo", "quiereLeccion"];   // (7-dic · y si viaja `lec`)   // (29-nov · el ojo: sin la pieza, ninguna oculta)
+const codigo = "var PRES=false, PZ={}, NOTAS={perfil:null}; function oirPerfil(){}\n" + NOMBRES.map(funcion).join("\n") + "\nthis.F={" + NOMBRES.join(",") + "};";
 function mundo({ alumno = false, diferido = false, sesion = null, slides = [], d = {} } = {}) {
   const ctx = { window: { SG_PANEL_MAESTRO: "https://maestro", GP: { directo: PIEZA } }, DIFERIDO: diferido, Date, JSON, String, Number, Array, Object,
     SEG: { d: sesion ? { sesion } : {} }, st: Object.assign({ alumno, per: "g1", miNombre: alumno ? "" : "Ana", profeMio: alumno ? "Ana" : "", slides, d }) };

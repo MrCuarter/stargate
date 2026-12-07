@@ -2113,6 +2113,19 @@
     return V;
   }
   function valorSesion(){ return st.act?'a'+st.act:st.pres?'0':String(st.sem); }
+  /** 7-dic · el interruptor «Genially / Lecciones STARGATE» de la rueda (SG.CFGSESION, opción `presentacion`): solo quien puede elegir */
+  function presentacionCfg(){
+    var N=window.GP&&window.GP.notas; if(!puedeElegirLeccion()||!N||!N.guardarAjuste) return null;
+    return { valor:function(){ return quiereLeccion()?'leccion':'genially'; },
+      cambiar:function(v){
+        if(!NOTAS.perfil) return Promise.reject(new Error('entra con tu cuenta de docente'));
+        return N.guardarAjuste('presentacion', v==='leccion'?'leccion':null).then(function(){
+          var mz=Object.assign({}, NOTAS.perfil.mazos||{}), t=Object.assign({}, mz._todas||{});
+          if(v==='leccion') t.presentacion='leccion'; else delete t.presentacion;
+          mz._todas=t; NOTAS.perfil=Object.assign({}, NOTAS.perfil, {mazos:mz}); OJO.secc=null; repintarOjo();
+        });
+      } };
+  }
   var FIJAS_SESION=['portada','embarque_portada','ticket_form','directo','hasta'];
   function enSuOrden(todo){
     var O=window.GP&&window.GP.ordena, o=ordenGuardado();
@@ -2913,10 +2926,36 @@
   // 11-nov · la pieza es del motor (GamificaPro sdk/leccion.js, `GP.leccion`, copiada en el build): aquí solo quién la ve
   // (LECCION_AULAS y los PUA fuera), la piel (clases, fondo, iconos, el cronómetro del relámpago), lo que STARGATE le añade (el
   // tablero de la práctica en vivo y la galería, más abajo) y la llamada.
-  function leccionDe(s){
+  /**
+   * 🔴 7-dic · GENIALLY DE SERIE; LAS LECCIONES STARGATE, SI EL DOCENTE LAS ELIGE. Norberto: «vamos a volver a usar los GENIALLY en
+   * STARGATE, si no, tengo que trabajar dos veces. Para no perder el trabajo hecho… un interruptor de presentaciones para elegir entre
+   * Genially o [las lecciones]… la misma base para todos… y llegado el momento aparece el genially embebido con los planetas». Las aulas
+   * de LECCION_AULAS pueden elegir (en «Configurar las diapositivas»); lo elegido va en su perfil (GP.notas.guardarAjuste, clave
+   * `presentacion`: «leccion» o nada) y vale para todos sus grupos. Viaja en su mazo (`lec`) a la presentación de dos pantallas y a
+   * quien le sigue en directo; en diferido, el Genially. `?leccion=1` sigue enseñándola para mirarla.
+   */
+  function leccionPosible(s){
     var G=window.GP&&window.GP.leccion; if(!G) return null;
     return G.elegir(window.SG_LECCIONES, s&&s.sem, {busqueda:location.search, aulas:window.SG_LECCION_AULAS, per:st.per,
       quien:(!st.alumno&&st.miNombre)||st.profeMio, fuera:st.tipo==='PUA'});
+  }
+  function leccionDe(s){
+    var L=leccionPosible(s); if(!L) return null;
+    if(/[?&]leccion=1\b/.test(location.search)) return L;
+    return quiereLeccion()?L:null;
+  }
+  /** ¿Puede este docente elegir? (su aula está en LECCION_AULAS, sea cual sea la semana) */
+  function puedeElegirLeccion(){
+    if(st.alumno||!st.per||st.tipo==='PUA'||!(window.GP&&window.GP.leccion)) return false;
+    var quien=String(st.miNombre||'').trim();
+    return (window.SG_LECCION_AULAS||[]).some(function(a){ return a&&a[0]===st.per&&(!a[1]||a[1]===quien); });
+  }
+  function quiereLeccion(){
+    if(PRES) return !!(PZ&&PZ.lec);
+    if(st.alumno){ var m=mazoDocente(); return !!(m&&m.lec); }
+    var N=window.GP&&window.GP.notas; if(!N||!N.ajusteDe) return false;
+    oirPerfil();
+    return N.ajusteDe(NOTAS.perfil, 'presentacion')==='leccion';
   }
   var LC_ICONO={cabecera:'libro', consejo:'diana'};
   var LC_CORTO={'Lingüística':'Ling.', 'Lógico-matemática':'Lóg.-mat.', 'Visual-espacial':'Visual', 'Corporal-cinestésica':'Corporal',
@@ -3185,8 +3224,9 @@
   // (escuchar el perfil una vez: las notas de la clase y las de la rueda, al día)
   function oirPerfil(){
     var N=window.GP&&window.GP.notas; if(!N||NOTAS.oye||!st.yo) return;
-    NOTAS.oye=N.escucharPerfil(function(p){ var antes=JSON.stringify(ocultasOjo()); NOTAS.perfil=p;
-      if(NOTAS.oye&&JSON.stringify(ocultasOjo())!==antes) repintarOjo();   // 29-nov · el ojo: lo que ha ocultado, fuera de su clase
+    var huella=function(){ return JSON.stringify(ocultasOjo())+'|'+(N.ajusteDe?N.ajusteDe(NOTAS.perfil,'presentacion'):''); };
+    NOTAS.oye=N.escucharPerfil(function(p){ var antes=huella(); NOTAS.perfil=p;
+      if(NOTAS.oye&&huella()!==antes) repintarOjo();   // 29-nov · el ojo: lo que ha ocultado, fuera de su clase (7-dic: y Genially o lecciones)
       if(NOTAS.oye) publicarNotas(); if(NOTAS.rueda&&NOTAS.rueda.rejilla) NOTAS.rueda.rejilla.alDia(); })||true;
   }
   // 19-oct · las notas de cada diapositiva de esta clase, editables en la rueda «Configurar las diapositivas» (GP.mazo.notasRejilla)
@@ -3304,6 +3344,7 @@
     if(!s||!st.slides.length) return;
     // 29-nov · las que el docente oculta con el ojo, tampoco en la presentación (van en su mazo)
     var oj=s.mazo&&Array.isArray(s.mazo.ojo)?s.mazo.ojo.map(String):[], otroOjo=JSON.stringify(oj)!==JSON.stringify(PZ.ojo||[]); PZ.ojo=oj;
+    var lec=!!(s.mazo&&s.mazo.lec); if(lec!==!!PZ.lec){ PZ.lec=lec; otroOjo=true; }   // 7-dic · Genially o lecciones, como el mando
     if(!!s.pres!==!!st.pres || Number(s.act||0)!==Number(st.act||0) || (Number(s.sem)&&Number(s.sem)!==Number(st.sem))){
       st.pres=!!s.pres; st.act=Number(s.act)||0; if(Number(s.sem)) st.sem=Number(s.sem); st.i=0; pintar(); }
     else if(otroOjo) pintar();
@@ -3871,6 +3912,7 @@
     var m={ quien:String(st.miNombre||''), off:apagadas(), orden:ordenGuardado(),
       panel:ks.indexOf('genially')>=0 ? panelPropio() : '', ks:ks };
     var oj=st.alumno?[]:ocultasOjo(); if(oj.length) m.ojo=oj.slice(0,120);   // 29-nov · las que oculta con el ojo (sin ojo, el mazo de siempre)
+    if(!st.alumno&&quiereLeccion()) m.lec=1;   // 7-dic · las Lecciones STARGATE en lugar del Genially (sin ella, el Genially)
     return m;
   }
   /**
@@ -4122,6 +4164,7 @@
       // 29-nov · con las diapositivas de verdad de la clase que se prepara (y su ojo); sin la pieza, las notas sueltas, como antes
       var vista=vistaRueda();
       window.SG.CFGSESION.abrir({ per:st.per, grupo:st.nombre||st.per, nombre:st.miNombre, off:apagadas(), orden:ordenGuardado(), verSesion:false, diapos:vista, notas:vista?null:notasRueda(),
+        presentacion:presentacionCfg(),
         alCerrar:function(){ OJO.vista=null; if(NOTAS.rueda&&NOTAS.rueda===vista) NOTAS.rueda=null; volverDeConfigurar(); },
         // 10-oct · y al reordenar, igual
         alOrdenar:function(o){ var S=Object.assign({}, st.ordenDelGrupo||(st.d&&st.d.modOrdenSesion)||{});

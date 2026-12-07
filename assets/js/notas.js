@@ -44,6 +44,10 @@
  *   GP.notas.guardarOcultas(ses, claves) → Promise: 29-nov · las diapositivas que el docente oculta con el ojo en esa sesión
  *       (mod_profes/{mod}__{uid}.mazos.<ses>.ocultas, lo mismo que DPG; GP.mazo.ojo / vistaPrevia). `escucharPerfil` trae `mazos`.
  *       Lo puro: GP.notas.clavesOcultas(claves) (sin repetidas ni vacías, hasta 120).
+ *   GP.notas.guardarAjuste(clave, valor) → Promise: 7-dic · una preferencia del docente que vale para TODAS sus sesiones (STARGATE,
+ *       Norberto: «un interruptor de presentaciones para elegir entre Genially o las Lecciones»). Va en `mazos._todas.<clave>` de su
+ *       perfil (el mismo mapa que el ojo: las reglas ya lo acotan, sin campo nuevo). Valor vacío o null: se quita (lo de serie).
+ *       Lo puro: GP.notas.ajusteDe(perfil, clave) → el valor guardado o null. Claves y valores: palabras cortas ([a-z0-9_-], 40).
  *   GP.notas.vista(caja, { per, ventana }) → { nube(), destruir() }: la vista de notas (la ventana y el móvil). `nube()`, ya con la
  *       sesión iniciada, empieza a escuchar `mod_notas/{grupo}`; si las reglas no la dejan, lo dice.
  *
@@ -176,6 +180,12 @@
         if (!PERFIL) return Promise.reject(new Error("Entra con tu cuenta"));
         var l = clavesOcultas(claves), m = {}; m[String(ses)] = { ocultas: l.length ? l : o.deleteField() };
         return o.setDoc(PERFIL, Object.assign(firmaPerfil(), { mazos: m }), { merge: true }).then(function () { return l; });
+      },
+      // 7-dic · una preferencia de todas sus sesiones, en `mazos._todas` (ver guardarAjuste, abajo)
+      guardarAjuste: function (clave, valor) {
+        if (!PERFIL) return Promise.reject(new Error("Entra con tu cuenta"));
+        var t = {}; t[clave] = valor == null || valor === "" ? o.deleteField() : valor;
+        return o.setDoc(PERFIL, Object.assign(firmaPerfil(), { mazos: { _todas: t } }), { merge: true }).then(function () { return valor == null || valor === "" ? null : valor; });
       },
       // (con merge: el `pedido` del móvil se queda hasta que la presentación lo recoge)
       guardar: function (per, p) {
@@ -492,8 +502,19 @@
     return l;
   }
   function guardarOcultas(ses, claves) { return NUBE && NUBE.guardarOcultas ? NUBE.guardarOcultas(ses, claves) : Promise.reject(new Error("Entra con tu cuenta")); }
+  // 7-dic · las preferencias de todas sus sesiones (`mazos._todas`): claves y valores, palabras cortas
+  var PALABRA = /^[a-z0-9_-]{1,40}$/;
+  function ajusteDe(perfil, clave) {
+    var t = perfil && perfil.mazos && perfil.mazos._todas, v = t && typeof t === "object" ? t[clave] : null;
+    return typeof v === "string" && PALABRA.test(v) ? v : null;
+  }
+  function guardarAjuste(clave, valor) {
+    clave = String(clave == null ? "" : clave);
+    if (!PALABRA.test(clave) || (valor != null && valor !== "" && !PALABRA.test(String(valor)))) return Promise.reject(new Error("Ajuste no válido"));
+    return NUBE && NUBE.guardarAjuste ? NUBE.guardarAjuste(clave, valor == null || valor === "" ? null : String(valor)) : Promise.reject(new Error("Entra con tu cuenta"));
+  }
 
   return { COLECCION: COLECCION, MAX: MAX, lineas: lineas, html: html, enlaces: enlaces, huella: huella, efectivo: efectivo,
-    escucharPerfil: escucharPerfil, guardarMia: guardarMia, modo: modo, guardarOcultas: guardarOcultas, clavesOcultas: clavesOcultas, paquete: paquete, firma: firma, enlace: enlace, canal: canal,
+    escucharPerfil: escucharPerfil, guardarMia: guardarMia, modo: modo, guardarOcultas: guardarOcultas, clavesOcultas: clavesOcultas, guardarAjuste: guardarAjuste, ajusteDe: ajusteDe, paquete: paquete, firma: firma, enlace: enlace, canal: canal,
     conectarFirestore: conectarFirestore, emisor: emisor, ventanaQR: ventanaQR, vista: vista, estilo: estilo };
 });
