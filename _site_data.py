@@ -309,15 +309,16 @@ DRIVE_EQUIPO = "https://drive.google.com/drive/folders/1Dp0il1ZQq8Cw8St0Pue_cwla
 GENIALLY_CARPETA = ("https://app.genially.com/teams/6567099bd7d7460014e6ec9c/spaces/"
                     "65e1bbeb0eea250014729589/folder/6a8abdcd38a70c07f841fe70")
 # Por tema: view = enlace público (view.genially.com/...) cuando exista; None = pendiente
+# 7-dic-2026 · versión 2.0 (piel STARGATE), en la carpeta «Stargate 3.0»; la 1.0 está en «Stargate 3.0/V.1.0».
 GENIALLYS = {
- 1: {"nombre": "Fôrge · Contenido multimedia", "view": None},
- 2: {"nombre": "Ecos · El vídeo", "view": None},
- 3: {"nombre": "Sendara · Interactivos", "view": None},
- 4: {"nombre": "Reliae · M-learning", "view": None},
- 5: {"nombre": "Umbral · Evaluación", "view": None},
- 6: {"nombre": "Ludo · ABJ", "view": None},
- 7: {"nombre": "Vínculo · Gamificación", "view": None},
- 8: {"nombre": "Liminar · RA/RV", "view": None},
+ 1: {"nombre": "Fôrge · Contenido multimedia", "view": "https://view.genially.com/6b16dfd6a2e96948ee592c33"},
+ 2: {"nombre": "Ecos · El vídeo", "view": "https://view.genially.com/6b16dfd7a2e96948ee592df2"},
+ 3: {"nombre": "Sendara · Interactivos", "view": "https://view.genially.com/6b16dfd8082d617b9c5428c0"},
+ 4: {"nombre": "Reliae · M-learning", "view": "https://view.genially.com/6b16dfd9b6215bf7bdfd8be9"},
+ 5: {"nombre": "Umbral · Evaluación", "view": "https://view.genially.com/6b16dfda082d617b9c542baf"},
+ 6: {"nombre": "Ludo · ABJ", "view": "https://view.genially.com/6b1662bdc7217e69ec46efd8"},
+ 7: {"nombre": "Vínculo · Gamificación", "view": "https://view.genially.com/6b16d38490fe9e234ebe2977"},
+ 8: {"nombre": "Liminar · RA/RV", "view": "https://view.genially.com/6b16d385b7a4ebe8e8dad30c"},
 }
 
 # ---------- foro dinamizador (parsea el MD del proyecto) ----------
