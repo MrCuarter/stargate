@@ -2123,9 +2123,10 @@ LECCIONES = {
                    "Rúbrica para evaluar un vídeo para redes sobre hábitos saludables: contenido, originalidad y mensaje.",
                    "https://cedec.intef.es/wp-content/uploads/2020/03/cedec-rubrica-elaboracion-de-video-yo-soy-influencer-saludable.pdf",
                    "aparte"),
-                  ("CoRubrics", "Complemento gratuito de Google",
-                   "La rúbrica se escribe en una hoja de cálculo y se convierte en formulario: auto, co y heteroevaluación.",
-                   "https://corubrics-es.tecnocentres.org/videotutorial", "aparte"),
+                  ("CoRubrics", "Web para docentes · beta pública",
+                   "Ya no va en una hoja de cálculo: rúbricas con IA o plantillas LOMLOE, formularios por enlace (el alumnado, "
+                   "sin cuenta) y notas con su informe por correo.",
+                   "https://www.corubrics.co/es-ES", "aparte"),
                   ("El portafolio digital", "Manuel Vial · 5.º de Primaria",
                    "Su alumnado explica con sus palabras qué es su portfolio y cómo recoge en él sus trabajos.",
                    "https://www.youtube.com/embed/zHtzdfd-98A"),
@@ -2146,25 +2147,27 @@ LECCIONES = {
                   "Cita la herramienta, el **prompt** y **qué cambiaste**."]),
    # 🔴 29-nov · Norberto: «realmente no entiendo este reto. ¿Es reto o es tarea de clase? […] esto en concreto debería ser mi
    # explicación en directo de cómo usar CoRubrics». Es las dos cosas: la demostración del docente, que la clase sigue paso a
-   # paso, ES el relámpago «Mide con método» (L5). Pasos de corubrics-es.tecnocentres.org (funcionamiento y plantillas).
+   # paso, ES el relámpago «Mide con método» (L5). 8-dic-2026 · Norberto: «ahora tiene plataforma propia y no hace falta hoja de
+   # cálculo». Pasos rehechos con corubrics.co/es-ES (la web nueva, en beta pública); el complemento de la hoja ya no se explica.
    dict(tipo="manos", reto="L5", rot="CoRubrics en directo", kicker="Manos a la obra · en directo", titulo="Tu rúbrica con CoRubrics, paso a paso",
         minutos=20,
         notas=["Compartes pantalla y lo haces tú, en tu cuenta, paso a paso; la clase te sigue en la suya. Es su reto relámpago «Mide con método».",
                "Pide una tarea a alguien de la clase y aprovecha la rúbrica que salió en «La IA te ayuda» (la diapositiva anterior): "
                "no se escribe desde cero, se corrige.",
-               "CoRubrics necesita que docente y alumnado estén en el mismo dominio de Google (el del centro). Quien no pueda, hace lo "
-               "mismo en Google Forms con una pregunta de cuadrícula: vale igual para el reto.",
+               "CoRubrics ya es una web: sin hoja de cálculo ni complemento, y el alumnado evalúa con un enlace, sin cuenta. Quien no "
+               "pueda entrar hace lo mismo en Google Forms con una pregunta de cuadrícula: vale igual para el reto.",
+               "¿Alguien tenía rúbricas en el complemento antiguo? Se importan desde Drive o subiendo el archivo.",
                "A los 15 minutos, que peguen el enlace o la captura en el tablero."],
-        pasos=[("Instálalo", "en una **hoja de cálculo** de Google: menú **Extensiones** (o Complementos) → busca **CoRubrics**. Es gratis."),
-               ("Crea la plantilla", "en el menú de CoRubrics, **Crear la plantilla**: salen tres hojas, la de la rúbrica, la del "
-                                     "alumnado y la del profesorado."),
-               ("Escribe la rúbrica", "en la primera hoja: **3 o 4 criterios** en filas y **4 niveles** con su puntuación; en cada "
-                                      "casilla, lo que **se ve o se oye**. El peso, en la última columna."),
-               ("Tu alumnado", "en la segunda hoja: el nombre en la primera columna y su **correo** al lado. Para probar, ponte tú."),
-               ("Crea el formulario", "en el menú de CoRubrics, **Crear un formulario con los contenidos de la rúbrica**, con su "
-                                      "nombre. Después, envíalo por correo o copia el enlace."),
-               ("Pruébalo y procesa", "respóndelo como si fueras estudiante y **procesa las respuestas**: sale una hoja con la "
-                                      "**autoevaluación**, la coevaluación y la tuya, por separado."),
+        pasos=[("Entra", "en **corubrics.co** → **Acceder**, con tu cuenta de **Google** o con tu **correo** (te llega un enlace "
+                         "para entrar). Empezar es gratis."),
+               ("Crea la clase", "importa a tu alumnado de un **CSV**, de **Excel** o de **Google Classroom**. Para probar, ponte tú."),
+               ("Escribe la rúbrica", "desde cero, con una **plantilla LOMLOE** o **generada con IA** (y corregida): **3 o 4 criterios**, "
+                                      "**4 niveles** y, en cada casilla, lo que **se ve o se oye**. Cada criterio, con su peso."),
+               ("Crea el formulario", "elige la **clase** y la **rúbrica**, y quién evalúa: tú, **autoevaluación** o **coevaluación**, "
+                                      "cada modo con su peso en la nota."),
+               ("Compártelo", "por **enlace**, por **correo** o en **Google Classroom**. El alumnado lo abre **sin cuenta**."),
+               ("Pruébalo y cierra", "respóndelo como si fueras estudiante; al cerrarlo, la **nota ponderada** sale sola y cada "
+                                     "estudiante recibe su **informe por correo**."),
                ("Comparte", "pega el **enlace del formulario** en el tablero o, si no, una **captura** de la rúbrica y otra del "
                             "formulario. ¿Sin CoRubrics? Google Forms, pregunta de **cuadrícula**.")],
         consejo="Un descriptor está bien escrito si **dos docentes** pondrían el mismo nivel al mismo trabajo."),
