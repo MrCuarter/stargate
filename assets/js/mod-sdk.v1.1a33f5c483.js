@@ -2163,7 +2163,8 @@ var registro = pieza(function (module, exports) {
  *
  *   · SOLO lo de infraestructura: permission-denied, unavailable, resource-exhausted, unauthenticated, deadline-exceeded y
  *     failed-precondition (de Firestore o de una función), y `red` (una llamada a función que no llega: sin desplegar, sin red, caída
- *     sin texto). Un «no» de nuestra función (con su texto), un fallo de la página o cualquier otra cosa: no se apunta.
+ *     sin texto). 7-dic · y invalid-argument (lo que el SDK de Firestore rechaza antes de enviarlo: un fallo de nuestro código).
+ *     Un «no» de nuestra función (con su texto), un fallo de la página o cualquier otra cosa: no se apunta.
  *   · SIN DATOS PERSONALES: sale el código, la pantalla, el grupo (projectId), el navegador resumido (familia y versión mayor) y la
  *     versión del SDK. NUNCA el texto del error (ni se lee), ni correo, ni uid: la cuenta, si la hay, la pone Firebase en la propia
  *     llamada y el servidor solo la usa para el tope por hora, sin guardarla.
@@ -2183,7 +2184,7 @@ var registro = pieza(function (module, exports) {
   else raiz.GPREGISTRO = fabrica();
 })(typeof self !== "undefined" ? self : this, function () {
   /** Los códigos que se apuntan (los mismos que acepta el servidor: ERRORES.codigos en functions/mods/index.js) y los topes de cada pestaña. */
-  var CODIGOS = ["permission-denied", "unavailable", "resource-exhausted", "unauthenticated", "deadline-exceeded", "failed-precondition", "red"];
+  var CODIGOS = ["permission-denied", "unavailable", "resource-exhausted", "unauthenticated", "deadline-exceeded", "failed-precondition", "invalid-argument", "red"];
   var TOPES = { alMinuto: 5, porSesion: 30, esperaMs: 5000, porEnvio: 10 };
   var SIN_CONTESTAR = ["not-found", "unimplemented", "internal", "unknown"];
 

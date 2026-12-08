@@ -4572,7 +4572,8 @@ GB.copiar_pieza(HERE, "tarjetas.js", os.path.join(HERE, "assets", "js", "tarjeta
 # nombre: un paquete nuevo en GamificaPro no cambia esta web hasta que se cambie esta línea y se publique. De él sale también
 # motor/semanas.js, la receta TAL CUAL (la cargan las páginas y las pruebas). Desde un worktree de GamificaPro:
 # GAMIFICAPRO_DIR=<ruta> python3 _build_site.py
-SDK_FIJADO = "mod-sdk.v1.2d27a90ffe.js"
+# 8-dic · 1a33f5c483: el mismo de siempre (2d27a90ffe) con solo sdk/registro.js apuntando invalid-argument (GamificaPro 9c754786)
+SDK_FIJADO = "mod-sdk.v1.1a33f5c483.js"
 def _traer_sdk():
     GB.traer_sdk(HERE, SDK_FIJADO, os.path.join(HERE, "assets", "js"), sacar={"semanas": os.path.join(HERE, "motor", "semanas.js")})
 _traer_sdk()

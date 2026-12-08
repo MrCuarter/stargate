@@ -31,7 +31,7 @@ const SGJS = leer("assets/js/stargate.js");
 // ── 1 · el SDK fijado y el número del motor
 console.log("\n  · 1 · el SDK fijado (con la novedad) y el número, del motor");
 const FIJADO = (BUILD.match(/^SDK_FIJADO = "([^"]+)"/m) || [])[1];
-c(FIJADO === "mod-sdk.v1.2d27a90ffe.js", "SDK_FIJADO = mod-sdk.v1.2d27a90ffe.js (el paquete con `cromosNivelados`)", FIJADO);
+c(FIJADO === "mod-sdk.v1.1a33f5c483.js" /* 8-dic · el 2d27a90ffe con registro.js apuntando invalid-argument */, "SDK_FIJADO = mod-sdk.v1.2d27a90ffe.js (el paquete con `cromosNivelados`)", FIJADO);
 c(fs.existsSync(path.join(raiz, "assets/js", FIJADO)) && RH.indexOf('assets/js/' + FIJADO + '"') >= 0 && SH.indexOf('assets/js/' + FIJADO + '"') >= 0,
   "   copiado en assets/js y cargado en la Nave y en la sesión");
 const ctx = { window: {}, console };
