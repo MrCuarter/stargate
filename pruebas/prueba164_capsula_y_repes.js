@@ -94,6 +94,14 @@ const pinta = (hoy) => { const cx = { window: { SG_NOVEDADES_SESION: NOV }, esc:
 const dentro = pinta(eco ? eco.desde : "2026-12-02"), fuera = pinta("2027-01-15");
 c(dentro.some(d => d.k === "nuevo" && /Novedad en el Bazar/.test(d.html)), "dentro de sus fechas, la sesión la enseña en «Novedades»", dentro.map(d => d.k));
 c(!fuera.some(d => d.k === "nuevo"), "pasada la fecha, ya no sale");
+// 9-dic · la Encuesta Bitácora, misión con recompensa (cápsula legendaria por enlace, palabra de honor, hasta el 14-dic)
+const enc = NOV && NOV.find(n => n.clave === "encuesta-bitacora");
+c(!!enc && enc.hasta === "2026-12-14" && enc.mision && /huevo\.html\?h=9tn4da9pe5&c=\w+&t=r$/.test(enc.mision.url), "la Encuesta Bitácora: misión hasta el 14-dic con su premio por enlace", enc);
+{ const d = pinta("2026-12-10").find(x => /La Encuesta Bitácora/.test(x.html || ""));
+  c(!!d && /class="nn-mision"/.test(d.html) && /Una cápsula legendaria/.test(d.html) && /Ya la he respondido/.test(d.html) && /encuesta-bitacora-qr\.png/.test(d.html), "la diapositiva lleva la misión: recompensa, botón y QR");
+  c(!pinta("2026-12-15").some(x => /La Encuesta Bitácora/.test(x.html || "")), "el 15-dic ya no sale (la encuesta cerró)");
+  c(!pinta(eco ? eco.desde : "2026-12-02").filter(x => /Novedad en el Bazar/.test(x.html || "")).some(x => /nn-mision/.test(x.html)), "una novedad sin misión no pinta recuadro"); }
+c(fs.existsSync(path.join(__dirname, "..", "assets/img/novedades/encuesta-bitacora-qr.png")) && /9tn4da9pe5/.test(leer("motor/premio_encuesta_bitacora.js")), "el QR y el script del premio existen, con el mismo id");
 c(/Vender las cartas repetidas al Bazar/.test(leer("_site_data.py")), "y el capítulo del Mercado lo dice para los grupos que lleguen después");
 
 // ── 7 · «Cambiar 3 repetidos por un sobre», retirado (2-dic, Norberto: «Retirarlo»)

@@ -3065,6 +3065,20 @@ body.simulacro .nav .brand{pointer-events:none}
 .nn-neb{margin:6px 0 0;color:var(--muted);font-size:.95rem}
 .nn-img{width:min(40%,460px);border-radius:18px;border:1px solid rgba(255,209,102,.35);box-shadow:0 18px 44px rgba(0,0,0,.45)}
 .mazo:fullscreen .nn-lista{font-size:clamp(1.1rem,1.9vw,1.7rem)}
+/* 9-dic · la misión de una novedad (sesion.js → misionNovedad): recompensa, botón y QR */
+.nn-mision{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,209,102,.55);background:linear-gradient(135deg,rgba(255,209,102,.14),rgba(255,140,60,.08))}
+.nn-mision .nm-premio{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none}
+.nn-mision .nm-txt{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.nn-mision .nm-etq{color:#ffd166;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.nn-mision .nm-nombre{font-size:1.3rem;line-height:1.2}
+.nn-mision .nm-det{opacity:.85}
+.nn-mision .nm-como{margin:4px 0 6px;font-size:.98rem;line-height:1.35}
+.nn-mision .nm-btn{align-self:flex-start;min-height:44px;max-width:100%;white-space:normal}
+.nn-mision .nm-qr{width:150px;height:150px;flex:none;margin-left:auto;background:#fff;border-radius:10px;padding:6px;image-rendering:pixelated}
+.mazo:fullscreen .nn-mision .nm-nombre{font-size:clamp(1.3rem,2.2vw,2rem)}
+.mazo:fullscreen .nn-mision .nm-qr{width:clamp(150px,16vw,240px);height:clamp(150px,16vw,240px)}
+/* en el móvil ya se está en el móvil: sin QR, el botón basta */
+@media(max-width:560px){.nn-mision .nm-qr{display:none}}
 .dia.simulacro{padding:0;display:flex}
 .dia.simulacro iframe{width:100%;height:100%;min-height:62vh;border:0;border-radius:14px;background:#070b12}
 .mazo:fullscreen .dia.simulacro iframe{min-height:calc(100vh - 92px)}

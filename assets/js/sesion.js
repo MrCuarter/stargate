@@ -1916,6 +1916,20 @@
    * NEBULA arranca sola con el MISMO capítulo que verá el alumnado.
    */
   function diapositivasNuevas(s){
+    // 9-dic · LA MISIÓN DE UNA NOVEDAD (NOVEDADES_SESION → `mision`). Norberto: «añade la misión en la propia diapositiva de
+    // recordatorio y la recompensa». La recompensa con su imagen, el QR para el móvil (estático: se proyecta) y el botón al
+    // premio por enlace (huevo.html), que cobra el servidor una vez por persona y cierra solo. Sin `mision`, nada.
+    function misionNovedad(m){
+      if(!m||!m.url) return '';
+      return '<div class="nn-mision">'
+        +(m.imagen?'<img class="nm-premio" src="'+esc(m.imagen)+'" alt="">':'')
+        +'<div class="nm-txt"><div class="nm-etq"><img class=ico src=assets/img/iconos/p/premios.png alt> Recompensa</div>'
+        +'<b class="nm-nombre">'+esc(m.premio||'')+'</b>'+(m.detalle?'<span class="nm-det">'+esc(m.detalle)+'</span>':'')
+        +(m.como?'<p class="nm-como">'+esc(m.como)+'</p>':'')
+        +'<a class="btn epico nm-btn" href="'+esc(m.url)+'" target="_blank" rel="noopener"><span class="ep-luz"></span><span class="ep-txt">'+esc(m.boton||'Reclamar')+'</span></a></div>'
+        +(m.qr?'<img class="nm-qr" src="'+esc(m.qr)+'" alt="Código QR de la recompensa" width="160" height="160">':'')
+        +'</div>';
+    }
     var out=[], caps=capitulosDe(s.sem);
     caps.forEach(function(c){
       out.push({k:'nuevo', rot:'Novedades', html:   // (26-sep · «Tu Nave, más grande» no se entendía: es lo que se abre esa semana)
@@ -1932,7 +1946,8 @@
       out.push({k:'nuevo', rot:n.rot||'Novedades', html:
         '<div class="dia nuevo-nave"><div class="nn-txt"><div class="kicker"><img class=ico src=assets/img/iconos/p/abierto.png alt> '+esc(n.kicker||'Novedad en STARGATE')+'</div>'
         +'<h2>'+n.icono+' '+esc(n.titulo)+'</h2><p class="sub">'+esc(n.cabecera||'')+'</p>'
-        +'<ul class="nn-lista">'+(n.puedes||[]).map(function(x,i){ return '<li style="--i:'+i+'">'+esc(x)+'</li>'; }).join('')+'</ul></div>'
+        +'<ul class="nn-lista">'+(n.puedes||[]).map(function(x,i){ return '<li style="--i:'+i+'">'+esc(x)+'</li>'; }).join('')+'</ul>'
+        +misionNovedad(n.mision)+'</div>'
         +(n.imagen?'<img class="nn-img" src="'+esc(n.imagen)+'" alt="">':'')+'</div>'});
     });
     out.push(diaSimulacro(s, caps));

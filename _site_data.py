@@ -3072,18 +3072,27 @@ NOVEDADES_SESION = [
                 f"El sobre de cromos pasa a {PRECIO_SOBRE} ◈ (el grande, 40; el de raras, 55; el épico, 95)"],
      "imagen": "assets/img/canje/sobre.jpg"},
     # 5-dic · LA ENCUESTA BITÁCORA DE LA UNIR. Norberto: «no están respondiendo a la encuesta… la he tenido que poner en un
-    # lateral porque ocultaba documentación… de momento solo la diapositiva». Es la encuesta del campus, NO la Bitácora de
-    # STARGATE (el ePortfolio): la diapositiva lo dice para que nadie se confunda. Imagen: su captura del campus, recortada.
-    # La misión con recompensa (personaje legendario + validar con enlace o palabra secreta, sin captura) queda en la memoria.
-    {"desde": "2026-12-05", "hasta": "2026-12-23", "clave": "encuesta-bitacora",
-     "kicker": "Misión para hoy · 3 minutos", "rot": "Encuesta",
+    # lateral porque ocultaba documentación». Es la encuesta del campus, NO la Bitácora de STARGATE (el ePortfolio): la diapositiva
+    # lo dice para que nadie se confunda. Imagen: su captura del campus, recortada.
+    # 9-dic · Y AHORA ES UNA MISIÓN CON RECOMPENSA. Norberto: «añade una recompensa épica, un personaje legendario por ejemplo,
+    # añade la misión en la propia diapositiva de recordatorio y la recompensa». La encuesta cierra el 14-dic, va para todos los
+    # grupos y se cobra por palabra de honor (sin captura ni palabra secreta; nunca nota ni ver respuestas). El premio es un premio
+    # por enlace de la consola (cápsula legendaria, una vez por persona, se cierra solo el 14-dic a las 23:59), creado con
+    # motor/premio_encuesta_bitacora.js en per-16450, per-16457 y la demo; `mision` lo pinta sesion.js (diapositivasNuevas).
+    {"desde": "2026-12-05", "hasta": "2026-12-14", "clave": "encuesta-bitacora",
+     "kicker": "Misión especial · hasta el 14 de diciembre", "rot": "Encuesta",
      "titulo": "La Encuesta Bitácora", "icono": "<img class=ico src=assets/img/iconos/p/tiempo.png alt>",
      "cabecera": "Tu voz cambia la asignatura: respóndela ahora, en clase",
      "puedes": ["Dónde: en el campus, «Programación semanal» → a la derecha, «Otros accesos» → «Encuesta Bitácora»",
                 "No es tu Bitácora de STARGATE (tu ePortfolio): es la encuesta de la UNIR sobre la asignatura",
-                "Son 3 minutos: dinos con sinceridad qué te sirve y qué cambiarías",
-                "Con vuestras respuestas mejoramos la asignatura: cuantas más, mejor"],
-     "imagen": "assets/img/novedades/encuesta-bitacora.jpg"},
+                "Son 3 minutos: dinos con sinceridad qué te sirve y qué cambiarías"],
+     "imagen": "assets/img/novedades/encuesta-bitacora.jpg",
+     "mision": {"premio": "Una cápsula legendaria", "detalle": "Un héroe legendario seguro para tu colección",
+                "imagen": "assets/img/canje/capsula_legendaria.jpg",
+                "como": "¿Ya la has respondido? Escanea el código o pulsa el botón y reclámala con tu cuenta. Va por tu palabra de honor.",
+                "boton": "Ya la he respondido",
+                "url": "https://stargate.mistercuarter.es/huevo.html?h=9tn4da9pe5&c=VraYS842xyJDzGEgVg&t=r",
+                "qr": "assets/img/novedades/encuesta-bitacora-qr.png"}},
 ]
 for _c in CAPITULOS:
     _c["semanas"] = {"REGULAR": _c["semana"], "PUA": _c.get("semana_pua") or semana_capitulo(_c["semana"], "PUA")}
