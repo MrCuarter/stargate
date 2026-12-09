@@ -190,7 +190,7 @@
   /* ── 🔴 10-oct · EL PARTE DE LA TRIPULACIÓN, ESCUADRÓN POR ESCUADRÓN ────────────────────────────────────────────────
    * Norberto (PER 16450): «la raya para la meta del 25 %… la idea es ir incrementando la raya». El servidor (GamificaPro
    * `modTicket`, functions/modTicketParte.js) cuenta el ticket de cada tema por escuadrón y cada uno tiene su meta: empieza en
-   * el 25 % y sube 5 puntos cada vez que la pasa (tope, 50 %). Aquí, lo que necesitan la sala del docente, su Nave, la Nave del
+   * el 15 % y sube 5 puntos cada vez que la pasa (tope, 25 %; hasta el 9-dic-2026, 25 % y 50 %). Aquí, lo que necesitan la sala del docente, su Nave, la Nave del
    * recluta y la sesión: qué tickets están en juego, cómo va cada escuadrón (`parte`), si este recluta ya lo envió (`estado`)
    * y la línea con su barra y su raya. Solo recuentos: nada de lo que se contestó.
    */

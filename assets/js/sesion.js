@@ -1504,7 +1504,7 @@
    * `clave`: el ticket («p», «1»…). Y al pie (Norberto, «cuando empiece la semana del tema dos, se puede recordar hacer el del
    * tema 1»): «¿Os falta el ticket de <ese tema>? Sigue abierto en vuestra Nave» (en el del embarque, «el del embarque»).
    */
-  var PARTE={ fraccion:0.25, minimo:3 };   // la meta de partida del `BONUS` del servidor: si cambia allí, aquí
+  var PARTE={ fraccion:0.15, minimo:3 };   // la meta de partida del `BONUS` del servidor: si cambia allí, aquí
   function diaTicketEscuadron(filtro, clave, tema){
     return {k:'ticket_escuadron', sec:'ticket', rot:'El escuadrón del ticket', html:
       '<div class="dia tk-esc"><div class="tke-caja"><p class="sub">Contando los tickets de cada escuadrón…</p></div></div>',

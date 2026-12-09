@@ -339,7 +339,7 @@
   function bloqueParte(){
     if(!clavesDelParte().length) return '';
     return '<div class="card" id="sala-parte"><h3><img class=ico src=assets/img/iconos/p/ticket.png alt> El ticket de salida, por escuadrón</h3>'
-      +'<p class="small muted">Cuántos de cada escuadrón lo han enviado. La línea amarilla es <b>su raya</b>: el escuadrón que la pasa cobra una tirada de la rueda por recluta, y su raya sube 5 puntos para el siguiente tema (empieza en el 25 %; como mucho, el 50 %).</p>'
+      +'<p class="small muted">Cuántos de cada escuadrón lo han enviado. La línea amarilla es <b>su raya</b>: el escuadrón que la pasa cobra una tirada de la rueda por recluta, y su raya sube 5 puntos para el siguiente tema (empieza en el 15 %; como mucho, el 25 %).</p>'
       +'<div id="sala-parte-l"><p class="small muted">Contando…</p></div></div>';
   }
   function parteDe(clave){
