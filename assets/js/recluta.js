@@ -1603,6 +1603,8 @@
       // 🔴 14-nov · el ticket de salida sin enviar, lo PRIMERO bajo la ficha (antes iba tras los retos y nadie lo veía; Norberto:
       // «nuestros estudiantes no están respondiendo los tickets de salida… una tarjeta que se mantiene hasta que lo rellenan»)
       +ticketDelTema()
+      // 11-dic · la misión especial (la Encuesta Bitácora): tarjeta hasta que la reclama o se acaba el plazo
+      +tarjetaMision()
       // 25-sep · la entrega de la actividad, en sus semanas (4-5 y 7-8), justo debajo de la ficha
       +recordatorioActividad()
       // 11-nov · el aviso del Comandante: revisa el feedback de la Actividad 1 (solo su aula)
@@ -4816,6 +4818,7 @@
         pedirConsentimiento(function(){
         cargarInvestigacion();   // 7-oct · la investigación del ticket: voluntaria, se ofrece en una tarjeta (no bloquea nada)
         cargarTickets();         // 10-oct · los tickets que no ha enviado (servidor), una vez por carga
+        setTimeout(function(){ misionAlEntrar(st.yo&&st.yo.ficha, 0); }, 1500);   // 11-dic · la misión especial (tras el ticket)
         setTimeout(ofrecerCapitulos, 700); setTimeout(zocoAlEntrar, 1200); setTimeout(sorteosAlEntrar, 900); setTimeout(ofertaAlEntrar, 1100);
         setTimeout(comprobarHitos, 1800);   // 15-sep · el día a bordo y los logros que ya se vean en los datos
         setTimeout(origenAlEntrar, 3200);   // 11-nov · la edad a quien dio su ciudad en el directo; a quien nada, desde Navidad (origen-sg.js)
@@ -5344,6 +5347,78 @@
         entendido:['Luego','Luego','Entendido'] })) return;
     }
   }
+  /**
+   * 🔴 11-dic · LA MISIÓN ESPECIAL, AL ENTRAR EN LA NAVE. Norberto: «haz que les aparezca a los estudiantes cuando se metan un aviso de
+   * completa esta misión, completa la bitácora. Solo ahora puedes conseguir…». El dato es el de la diapositiva (`_site_data.py →
+   * NOVEDADES_SESION`, las que llevan `mision`; aquí, SG_MISIONES): solo en sus fechas y en los grupos que tienen el premio.
+   *  · LA VENTANA: `GP.anuncio` con `veces: 3, cada: 12` (la primera vez y dos insistencias, una cada 12 h como mucho: el plazo es
+   *    corto). Espera a que no haya otra ventana abierta (el ticket de salida, el consentimiento…), como insistirTicket.
+   *  · LA TARJETA en Mi nave, bajo el ticket: se queda hasta que pulsa «Ya la he respondido» o se acaba el plazo.
+   *  Al pulsar el botón se abre el premio por enlace (huevo.html: el servidor lo cobra una vez por persona) y en este navegador ya no
+   *  se le insiste. Mismas exclusiones que el ticket: ni demo, ni simulacro, ni Nave incrustada, ni fantasma.
+   */
+  function hoyISO(){ var d=new Date(), z=function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  function misionVisible(){
+    return !DEMO && !SIMULACRO && q.get('embed')!=='1' && window.top===window.self && !!per && !!st.yo && !!st.yo.ficha && !st.yo.fantasma
+      && (st.estado==='curso'||st.estado==='fin');
+  }
+  function misionesVigentes(){
+    if(!misionVisible()) return [];
+    var hoy=hoyISO();
+    return (window.SG_MISIONES||[]).filter(function(n){
+      var m=n.mision||{};
+      return m.url && n.desde<=hoy && hoy<=n.hasta && (!m.grupos || m.grupos.indexOf(per)>=0) && !misionHecha(n);
+    });
+  }
+  function claveMision(n){ return 'sgMision:'+per+':'+n.clave; }
+  function misionHecha(n){ try{ return localStorage.getItem(claveMision(n)+':hecha:'+String(st.yo&&st.yo.ficha||''))==='1'; }catch(e){ return false; } }
+  function reclamarMision(n){
+    try{ localStorage.setItem(claveMision(n)+':hecha:'+String(st.yo&&st.yo.ficha||''), '1'); }catch(e){}
+    if(window.GP&&window.GP.anuncio) window.GP.anuncio.hecho(claveMision(n), st.yo&&st.yo.ficha);
+    window.open(n.mision.url, '_blank', 'noopener');
+    render();
+  }
+  function textoMision(n){
+    var m=n.mision||{};
+    return '<p><b>NEBULA:</b> '+esc(m.aviso||n.cabecera||'')+'</p>'
+      +'<ul class="mis-pasos">'+(n.puedes||[]).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'
+      +'<p class="mis-premio">'+(m.imagen?'<img src="'+esc(m.imagen)+'" alt="">':'')+'<span><b>'+esc(m.premio||'')+'</b>'+(m.detalle?'<small>'+esc(m.detalle)+'</small>':'')+'</span></p>'
+      +'<p class="small">'+esc(m.como||'')+'</p>';
+  }
+  function misionAlEntrar(ficha, intento){
+    var A=window.GP&&window.GP.anuncio;
+    if(!A||!ficha||!st.yo||st.yo.ficha!==ficha) return;
+    var L=misionesVigentes(); if(!L.length) return;
+    if(document.querySelector('#gpm-capa,.gpa-capa,.gpo-capa,.vent.open,.modal-backdrop.open,[role="dialog"][aria-modal="true"]')){
+      if(intento<20) setTimeout(function(){ misionAlEntrar(ficha, intento+1); }, 3000);
+      return;
+    }
+    for(var j=0;j<L.length;j++){
+      var n=L[j], hasta=n.hasta.split('-').reverse().slice(0,2).map(Number).join('/');
+      if(A.mostrar({ clave:claveMision(n), quien:ficha, veces:3, cada:12, clase:'sg-tk-insiste sg-mision',
+        titulo:['Misión especial: '+n.titulo, 'Sigue abierta: '+n.titulo+' (hasta el '+hasta+')', 'Último aviso: '+n.titulo],
+        html:textoMision(n),
+        boton:{ texto:n.mision.boton||'Reclamar', alPulsar:(function(x){ return function(){ reclamarMision(x); }; })(n) },
+        entendido:['Luego','Luego','Entendido'] })) return;
+    }
+  }
+  function tarjetaMision(){
+    var L=misionesVigentes(); if(!L.length) return '';
+    return L.map(function(n){
+      var m=n.mision||{};
+      return '<div class="card tk-abierto mis-abierta" role="region" aria-label="Misión especial">'
+        +'<div class="tk-abierto-cab"><img src="'+esc(m.imagen||'assets/img/iconos/p/premios.png')+'" alt=""><div><h3>Misión especial · '+esc(n.titulo)+'</h3>'
+        +'<p>'+esc(m.aviso||n.cabecera||'')+'</p></div></div>'
+        +'<ul class="mis-pasos">'+(n.puedes||[]).slice(0,1).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'
+        +'<div class="mis-acciones"><button type="button" class="btn primary" data-mision="'+esc(n.clave)+'">'+esc(m.boton||'Reclamar')+'</button>'
+        +'<small>'+esc(m.como||'')+'</small></div></div>';
+    }).join('');
+  }
+  document.addEventListener('click', function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mision]'); if(!b) return;
+    var n=(window.SG_MISIONES||[]).filter(function(x){ return x.clave===b.getAttribute('data-mision'); })[0];
+    if(n) reclamarMision(n);
+  });
   function avisoTicket(){
     // (en Mi nave ya está la tarjeta entera, lo primero bajo la ficha)
     if(st.tab==='nave'||!tkVisible()||!st.tk||st.tk.ficha!==(st.yo&&st.yo.ficha)) return '';

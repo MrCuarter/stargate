@@ -30,7 +30,7 @@ c(!v("recluta.html") && !v("index.html"), "   y no donde no hay rueda (la Nave d
 
 // ── 2 · la rueda, en el orden de la clase
 const SECC = JSON.parse(leer("sesion.html").match(/window\.SG_SECCIONES_SESION=(\[.*?\]);/s)[1]).map(x => x[0]);
-c(SECC[0] === "portada" && SECC[SECC.length - 1] === "directo" && SECC.length === 26, "🔴 las secciones, de la portada a «En directo» (las 26: el 7-dic, «herramientas»)", SECC);
+c(SECC[0] === "portada" && SECC[SECC.length - 1] === "directo" && SECC.length === 27, "🔴 las secciones, de la portada a «En directo» (las 27: el 7-dic, «herramientas»; el 11-dic, «misionespecial»)", SECC);
 const iS = k => SECC.indexOf(k);
 c(iS("llamada") < iS("pregunta") && iS("pregunta") < iS("ticket") && iS("ticket") < iS("mensaje") && iS("mensaje") < iS("videos")
   && iS("asedio") < iS("despegue") && iS("despegue") < iS("misiones") && iS("cierre") < iS("ruta"), "   en el orden en que salen en la clase (sesion.js, construir)");

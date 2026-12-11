@@ -1943,7 +1943,9 @@
     var hoy=new Date(), dd=function(n){ return (n<10?'0':'')+n; };
     hoy=hoy.getFullYear()+'-'+dd(hoy.getMonth()+1)+'-'+dd(hoy.getDate());
     (window.SG_NOVEDADES_SESION||[]).filter(function(n){ return n.desde<=hoy && hoy<=n.hasta; }).forEach(function(n){
-      out.push({k:'nuevo', rot:n.rot||'Novedades', html:
+      // 🔴 11-dic · con `mision`, su propia sección («Misión especial», modo "siempre"): ni la sección ni el ojo la apagan. La Encuesta
+      // Bitácora iba en «Novedades» y en el aula de Norberto esa sección estaba apagada: en su clase no salió.
+      out.push({k:n.mision?'misionespecial':'nuevo', rot:n.rot||'Novedades', html:
         '<div class="dia nuevo-nave"><div class="nn-txt"><div class="kicker"><img class=ico src=assets/img/iconos/p/abierto.png alt> '+esc(n.kicker||'Novedad en STARGATE')+'</div>'
         +'<h2>'+n.icono+' '+esc(n.titulo)+'</h2><p class="sub">'+esc(n.cabecera||'')+'</p>'
         +'<ul class="nn-lista">'+(n.puedes||[]).map(function(x,i){ return '<li style="--i:'+i+'">'+esc(x)+'</li>'; }).join('')+'</ul>'
@@ -1978,7 +1980,7 @@
 
   var SEC_DE_K={portada:'portada', llamada:'llamada', foro:'mensaje', anteriores:'repaso', reflexion:'repaso',
     movido:'clasificacion', semanal:'clasificacion', top:'clasificacion', escuadrones:'clasificacion', coleccion:'coleccion',
-    simulador:'simulador', votacion:'votacion', ticket:'ticket', oferta:'oferta', nuevo:'novedades', simulacro:'naveejemplo',
+    simulador:'simulador', votacion:'votacion', ticket:'ticket', oferta:'oferta', nuevo:'novedades', misionespecial:'misionespecial', simulacro:'naveejemplo',
     genially:'despegue', puente:'despegue', act:'actividad', actretos:'actividad', entrega:'actividad',
     reto:'misiones', hito:'misiones', insignias:'recompensa', ruta:'ruta', directo:'directo', asedio:'asedio'};
   function secDe(x){ return x.sec || SEC_DE_K[x.k] || 'misiones'; }
@@ -2040,7 +2042,7 @@
    * demás docentes, igual. En diferido (el recluta a su aire), todas. La portada no se oculta nunca.
    */
   var OJO={sigue:null, todasSecc:false, secc:null};
-  var OJO_FIJAS={portada:'La portada va siempre', embarque_portada:'La portada va siempre', semanas:'El índice va siempre'};
+  var OJO_FIJAS={portada:'La portada va siempre', misionespecial:'La misión especial va siempre, mientras dure', embarque_portada:'La portada va siempre', semanas:'El índice va siempre'};
   function ojoOn(){ return !!(window.GP&&window.GP.mazo&&window.GP.mazo.claves); }
   function ocultasOjo(){
     if(!ojoOn()) return [];

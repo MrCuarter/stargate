@@ -31,8 +31,8 @@ function sacar(nombre) {
 
 // ── 1 · dónde está
 console.log("\n  · 1 · la tarjeta, arriba; la franja, en las demás pestañas");
-c(/\+'<\/section>'\n\s*\/\/ 🔴 14-nov[^\n]*\n[^\n]*\n\s*\+ticketDelTema\(\)\n[^\n]*\n\s*\+recordatorioActividad\(\)/.test(REC),
-  "🔴 la tarjeta «Tu ticket de salida está abierto», lo primero bajo la ficha (antes de la entrega de la actividad)");
+c(/\+'<\/section>'\n\s*\/\/ 🔴 14-nov[^\n]*\n[^\n]*\n\s*\+ticketDelTema\(\)\n(?:[^\n]*\n\s*\+tarjetaMision\(\)\n)?[^\n]*\n\s*\+recordatorioActividad\(\)/.test(REC),
+  "🔴 la tarjeta «Tu ticket de salida está abierto», lo primero bajo la ficha (antes de la entrega de la actividad; 11-dic: con la misión especial justo detrás)");
 c((REC.match(/\+ticketDelTema\(\)/g) || []).length === 1, "   una sola vez (ya no al final, tras los retos)");
 c(/pestanas\(\)\+avisoAcademia\(\)\+avisoTicket\(\)/.test(REC), "🔴 la franja, bajo las pestañas, en cualquier pestaña");
 c(/\.tk-franja\{/.test(CSS) && /\.tk-abierto\{border:1px solid var\(--amber\)/.test(CSS) && /\.gpa-capa\.sg-tk-insiste\{/.test(CSS),

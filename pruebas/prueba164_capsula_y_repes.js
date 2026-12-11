@@ -100,6 +100,30 @@ c(!!enc && enc.hasta === "2026-12-14" && enc.mision && /huevo\.html\?h=9tn4da9pe
 { const d = pinta("2026-12-10").find(x => /La Encuesta Bitácora/.test(x.html || ""));
   c(!!d && /class="nn-mision"/.test(d.html) && /Una cápsula legendaria/.test(d.html) && /Ya la he respondido/.test(d.html) && /encuesta-bitacora-qr\.png/.test(d.html), "la diapositiva lleva la misión: recompensa, botón y QR");
   c(!pinta("2026-12-15").some(x => /La Encuesta Bitácora/.test(x.html || "")), "el 15-dic ya no sale (la encuesta cerró)");
+  c(d && d.k === "misionespecial", "🔴 11-dic · va en su sección propia («Misión especial»), no en «Novedades»", d && d.k);
+  c(pinta(eco ? eco.desde : "2026-12-02").filter(x => /Novedad en el Bazar/.test(x.html || "")).every(x => x.k === "nuevo"), "   la del Bazar (sin misión) sigue en «Novedades»");
+  // 11-dic · y en la Nave: ventana ×3 y tarjeta en Mi nave, con el mismo dato
+  const RH = leer("recluta.html"), mM = RH.match(/window\.SG_MISIONES=(\[.*?\]);<\/script>/); let MIS = null; try { MIS = mM ? JSON.parse(mM[1]) : null; } catch (e) {}
+  c(MIS && MIS.length === 1 && MIS[0].clave === "encuesta-bitacora" && MIS[0].mision.url === enc.mision.url && MIS[0].mision.grupos.includes("per-16450") && /Solo hasta el 14/.test(MIS[0].mision.aviso), "la Nave recibe la misión (SG_MISIONES), con sus grupos y su aviso", MIS);
+  const RJ = leer("assets/js/recluta.js");
+  c(/veces:3, cada:12/.test(RJ) && /misionAlEntrar\(st\.yo&&st\.yo\.ficha, 0\)/.test(RJ) && /\+tarjetaMision\(\)/.test(RJ), "la Nave la avisa al entrar (GP.anuncio, 3 veces, cada 12 h) y deja la tarjeta en Mi nave");
+  c(/m\.grupos\.indexOf\(per\)>=0/.test(RJ) && /n\.desde<=hoy && hoy<=n\.hasta/.test(RJ) && /!DEMO && !SIMULACRO/.test(RJ), "solo en sus fechas, en los grupos con premio, y ni en la demo ni en el simulacro");
+  // y se EJECUTA: un recluta de per-16450 el 12-dic ve la ventana y la tarjeta; en otro grupo, el 15-dic o tras reclamarla, nada
+  { const ini = RJ.indexOf("  function hoyISO(){"), fin = RJ.indexOf("  document.addEventListener('click', function(ev){\n    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mision]')");
+    const corre = (o) => { const vistos = [], abiertos = [], LS = {};
+      const cx = { DEMO: false, SIMULACRO: false, q: { get: () => null }, per: o.per, st: { yo: { ficha: "f1" }, estado: "curso" }, render: () => {},
+        esc: (x) => String(x), localStorage: { getItem: (k) => LS[k] || null, setItem: (k, v) => { LS[k] = String(v); } },
+        document: { querySelector: () => null }, setTimeout: () => {}, Date: function () { return new Date(o.hoy + "T12:00:00"); },
+        window: { SG_MISIONES: MIS, GP: { anuncio: { mostrar: (x) => { vistos.push(x); return true; }, hecho: () => {} } }, open: (u) => abiertos.push(u) } };
+      cx.window.top = cx.window; cx.window.self = cx.window;
+      vm.createContext(cx); vm.runInContext(RJ.slice(ini, fin) + "; this.tarjeta = tarjetaMision(); misionAlEntrar('f1', 0);" + (o.reclamar ? " reclamarMision(window.SG_MISIONES[0]); this.despues = tarjetaMision();" : ""), cx);
+      return { vistos, abiertos, tarjeta: cx.tarjeta, despues: cx.despues }; };
+    const r = corre({ per: "per-16450", hoy: "2026-12-12", reclamar: true });
+    c(r.vistos.length === 1 && /Misión especial: La Encuesta Bitácora/.test(r.vistos[0].titulo[0]) && r.vistos[0].veces === 3 && /Solo hasta el 14/.test(r.vistos[0].html) && /cápsula legendaria/.test(r.vistos[0].html), "🔴 al entrar en la Nave (per-16450, 12-dic): la ventana de la misión, con el aviso y el premio", r.vistos.map((x) => x.titulo));
+    c(/Misión especial · La Encuesta Bitácora/.test(r.tarjeta) && /data-mision="encuesta-bitacora"/.test(r.tarjeta), "   y la tarjeta en Mi nave, con su botón");
+    c(r.abiertos[0] === enc.mision.url && r.despues === "", "   al pulsar «Ya la he respondido» abre el premio y la tarjeta se va", r);
+    c(corre({ per: "per-99999", hoy: "2026-12-12" }).vistos.length === 0, "   en un grupo sin el premio, nada");
+    c(corre({ per: "per-16457", hoy: "2026-12-15" }).tarjeta === "", "   y el 15-dic, nada (la encuesta cerró)"); }
   c(!pinta(eco ? eco.desde : "2026-12-02").filter(x => /Novedad en el Bazar/.test(x.html || "")).some(x => /nn-mision/.test(x.html)), "una novedad sin misión no pinta recuadro"); }
 c(fs.existsSync(path.join(__dirname, "..", "assets/img/novedades/encuesta-bitacora-qr.png")) && /9tn4da9pe5/.test(leer("motor/premio_encuesta_bitacora.js")), "el QR y el script del premio existen, con el mismo id");
 c(/Vender las cartas repetidas al Bazar/.test(leer("_site_data.py")), "y el capítulo del Mercado lo dice para los grupos que lleguen después");

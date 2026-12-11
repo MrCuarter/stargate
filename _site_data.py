@@ -1462,6 +1462,10 @@ SESION_SECCIONES = [
     ("simulador", "La sala de Joran", "Los récords de la clase en las máquinas de Joran.", "tema"),
     ("votacion", "Votación", "La votación de la semana, si la hay."),
     ("oferta", "Oferta de la semana", "La rebaja de esta semana en el Mercado (si la hay).", "tema"),
+    # 🔴 11-dic · LA MISIÓN ESPECIAL, SIEMPRE ENCENDIDA. La Encuesta Bitácora iba en «Novedades» y en el aula de Norberto esa sección
+    # estaba apagada: en su clase no salió. Norberto: «asegúrate de que esté encendido para todos los docentes para que no vuelva a
+    # pasar». Modo "siempre": nadie la apaga (ni la sección ni el ojo), y solo sale mientras haya una novedad con `mision` en fechas.
+    ("misionespecial", "Misión especial", "La misión con recompensa del momento (como la Encuesta Bitácora), mientras dure. Va siempre: no se puede apagar.", "siempre"),
     ("novedades", "Novedades de la semana", "Lo que se abre en la Nave esta semana."),
     # 5-oct · la Nave de un recluta de mentira, en simulacro, dentro de la clase: aparte de las novedades y apagada de serie
     ("naveejemplo", "La Nave de ejemplo", "La Nave de un recluta de mentira, para enseñarla en clase (lo que compras o registras ahí no cuenta).", "off"),
@@ -3092,8 +3096,14 @@ NOVEDADES_SESION = [
                 "como": "¿Ya la has respondido? Escanea el código o pulsa el botón y reclámala con tu cuenta. Va por tu palabra de honor.",
                 "boton": "Ya la he respondido",
                 "url": "https://stargate.mistercuarter.es/huevo.html?h=9tn4da9pe5&c=VraYS842xyJDzGEgVg&t=r",
-                "qr": "assets/img/novedades/encuesta-bitacora-qr.png"}},
+                "qr": "assets/img/novedades/encuesta-bitacora-qr.png",
+                # 11-dic · los grupos que tienen el premio (motor/premio_encuesta_bitacora.js → GRUPOS): solo allí avisa la Nave
+                "grupos": ["per-16450", "per-16457", "demo-stargate"],
+                # 11-dic · Norberto: «que les aparezca a los estudiantes cuando se metan un aviso… Solo ahora puedes conseguir…»
+                "aviso": "Solo hasta el 14 de diciembre: responde la Encuesta Bitácora del campus y llévate una cápsula legendaria."}},
 ]
+# 11-dic · las que llevan misión, para la Nave del recluta (recluta.js → misionAlEntrar y la tarjeta de Mi nave): el mismo dato
+MISIONES_ESPECIALES = [n for n in NOVEDADES_SESION if n.get("mision")]
 for _c in CAPITULOS:
     _c["semanas"] = {"REGULAR": _c["semana"], "PUA": _c.get("semana_pua") or semana_capitulo(_c["semana"], "PUA")}
     # 16-sep · lo que un PUA no tiene (decidido por Norberto): el Gran Sorteo, el Zoco y el Hangar. En 8 semanas hay
