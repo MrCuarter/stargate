@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=ccb65ca186';
-import { SERVIDOR, enEnsayo } from './servidor.js?v=ccb65ca186';
+import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=780d0f8dfd';
+import { SERVIDOR, enEnsayo } from './servidor.js?v=780d0f8dfd';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ const MISIONES = [
 
 // 🔴 En la web, lo que se CUENTA de cada misión (título, lema, cuándo) llega de _site_data.py → datos.js (lo escribe el
 // build); aquí manda solo la jugabilidad. En el borrador no hay datos.js y se queda lo de arriba.
-try { const D = await import('./datos.js?v=ccb65ca186'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
+try { const D = await import('./datos.js?v=780d0f8dfd'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
 
 // el tramo que solo existe en el repaso: preguntas de los ocho temas, rumbo a la Estática
 const VIAJE = { id: 'viaje', n: '∞', de: 0, a: 9, tema: 'todo', cuando: 'Simulador de vuelo', titulo: 'Todo el viaje',
@@ -535,7 +535,13 @@ async function briefing(m) {
 const VEL = 44;              // velocidad del mundo (u/s)
 const LIM = { x: 15, yMin: -7, yMax: 8 };
 const LIM_NORMAL = { ...LIM }, LIM_JEFE = { x: 21, yMin: -13, yMax: 12 };
-const TOPE_MS = 4 * 60 * 1000; // nunca más de 4 minutos
+// 🔴 12-dic · EL TOPE, EN EL RELOJ DEL JUEGO (M.t: no corre en pausa y, como cada fotograma cuenta 0,05 s como mucho, un
+// ordenador lento no lo gasta antes). Antes era el reloj de la pared y 4 min: con pocos fotogramas (las misiones con
+// escuadrillas y anillos) o leyendo las diez preguntas (hasta 26 s cada una, más 127 s de vuelo) no se llegaba aunque
+// se acertara todo con turbo (buzón, mensaje ffqAeMJOIOZTgbciZWFW: «en el planeta 6… me quedaba la mitad del camino»).
+// Ruta: 8 min (el peor caso leyendo sin turbo son ~7); Vaeon sigue en 4 (su tiempo es parte de la batalla). El servidor
+// cierra la partida a los 15 (RUTA.CADUCA_MS).
+const TOPE_S = { ruta: 8 * 60, final: 4 * 60 };
 let nave = null, motores = null;
 const cosas = [], laseres = [], balas = [], chispas = [];
 const matLaser = new THREE.MeshBasicMaterial({ color: 0x7dffb0 });
@@ -866,7 +872,7 @@ function enhorabuena() {
     <p>Puedes seguir jugando o pasar al siguiente módulo.</p>
     <div class="botones"><button class="sec" id="b-seguir">Seguir jugando</button><button id="b-sig">Pasar al siguiente módulo</button></div>`);
   $('b-seguir').onclick = () => { pausa = false; try { if (actx) actx.resume(); } catch (e) { /* sin audio */ } $('pantalla').classList.add('oculto'); };
-  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=ccb65ca186'; };
+  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=780d0f8dfd'; };
 }
 
 // ───────────────────────────────────────── VAEON
@@ -1134,8 +1140,8 @@ function tickMision(dtReal) {
     if (M.llegando != null) { M.llegando += dtReal; if (M.llegando > 1.6) victoria(); }
   }
   if (M.tipo === 'final') { tickVaeon(dt); M.destino.rotation.y += dt * 0.02; }
-  // tope de tiempo: nadie se queda más de 4 minutos
-  if (!M.fin && performance.now() - M.inicio > TOPE_MS) { M.fin = true; fin(false, M.tipo === 'final' ? 'Vaeon se repliega: se acabó el tiempo.' : 'Se acabó el tiempo de la misión.'); return; }
+  // tope de tiempo (en el reloj del juego): 8 min la ruta, 4 Vaeon
+  if (!M.fin && M.t > TOPE_S[M.tipo === 'final' ? 'final' : 'ruta']) { M.fin = true; fin(false, M.tipo === 'final' ? 'Vaeon se repliega: se acabó el tiempo.' : 'Se acabó el tiempo de la misión.'); return; }
 
   // disparar
   M.cadencia -= dtReal; M.doble -= dt;
@@ -1271,7 +1277,7 @@ async function fin(llego, motivo = '') {
       <p>Aciertos en este vuelo: <b>${X.aciertos} de ${X.preguntas}</b>. ${quedan ? `Te ${quedan === 1 ? 'queda una pregunta' : 'quedan ' + quedan + ' preguntas'} por acertar: vuelve a volar y te esperarán en las puertas.` : 'Has acertado todas las preguntas de este planeta.'}</p>
       <div class="botones"><button id="b-otra">${quedan ? 'Volver a volar' : 'Volar otra vez'}</button>${quedan ? '' : '<button class="sec" id="b-sig">Pasar al siguiente módulo</button>'}</div>`);
       $('b-otra').onclick = () => { $('pantalla').classList.add('oculto'); briefing(m); };
-      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=ccb65ca186'; };
+      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=780d0f8dfd'; };
     }, llego ? 1200 : 1500);
     return;
   }
@@ -1279,7 +1285,7 @@ async function fin(llego, motivo = '') {
   try { window.parent !== window && window.parent.postMessage({ sgRuta: { mision: m.id, medalla: r.medalla, puntos: Math.round(datos.puntos) } }, '*'); } catch (e) { /* sin padre */ }
   const X = M;
   if (r.repaso) { // el Simulador de vuelo: la marca va a la sala de Joran (su ranking y sus hitos)
-    try { const S = await import(SALA + 'comun.js?v=ccb65ca186'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
+    try { const S = await import(SALA + 'comun.js?v=780d0f8dfd'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
     setTimeout(() => {
       $('hud').classList.add('oculto');
       pantalla(`<div class="kicker">Simulador de vuelo · nivel ${esc(NIVELES[r.nivel].n)} (×${String(NIVELES[r.nivel].mult).replace('.', ',')})</div>

@@ -462,6 +462,10 @@
                 if (yo_) { yo_.hitos = f.stargateHitos || {}; yo_.cubiertas = f.stargateCubiertas || {}; yo_.dias = f.stargateDias || {}; }
                 // 16-sep · el Simulador de Joran: si le ganó y sus mejores marcas por tema
                 if (yo_) yo_.simulador = f.stargateSimulador || {};
+                // 🔴 12-dic · y sus medallas de la Ruta de la Estática. Desde el 7-oct el tablero público es una lista blanca
+                // (TABLERO.perfil del mod) y `stargateRuta` no está: la Nave recibía `ruta: {}` y pintaba «Sin medalla» aunque
+                // el servidor tuviera el oro guardado (buzón, mensaje lO41blDAg4z6kqbfZ8xw). Son suyas: salen de SU ficha.
+                if (yo_) yo_.ruta = f.stargateRuta || {};
                 // 15-sep (noche) · lo que tiene SIN ABRIR (un sobre o una cápsula que no se llegó a abrir): la Nave ofrece abrirlo
                 if (yo_) yo_.sinAbrir = Object.keys(f.consumableUses || {}).filter(function (id) {
                   return (f.inventory || []).indexOf(id) >= 0 && Number(f.consumableUses[id]) > 0; })
