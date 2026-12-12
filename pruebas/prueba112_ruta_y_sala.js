@@ -119,6 +119,9 @@ c(/S\.t > 210/.test(L("juegos/joran/ruta-azul.js")) && /DURACION = 180/.test(L("
 // 12-dic · la Ruta: el tope, en el reloj del juego (M.t: sin pausas ni fotogramas perdidos) y de 8 min, no de 4 en el reloj de la
 // pared. Con 4 min, el 74 % de los vuelos de la misión 0 acababan sin medalla por tiempo (buzón ffqAeMJOIOZTgbciZWFW).
 c(/const TOPE_S = \{ ruta: 8 \* 60, final: 4 \* 60 \}/.test(J) && /M\.t > TOPE_S\[/.test(J) && !/performance\.now\(\) - M\.inicio > /.test(J), "🔴 el tope de la Ruta va en el reloj del juego (8 min la ruta, 4 Vaeon), no en el de la pared");
+// 12-dic · Norberto: «en las carreras que deban ser más largas, subir un poco la velocidad… pero que dure lo que tenga que durar»
+c(/const PRISA = \{ objetivo: 240, max: 1\.3 \}/.test(J) && /M\.prisa = prisaDe\(/.test(J), "🔴 las misiones largas vuelan más rápido (como mucho ×1,3), estimando la lectura de SUS preguntas");
+c(/const prisa = M\.pregunta \|\| M\.llegando != null \? 1 : \(M\.prisa \|\| 1\)/.test(J) && /const dt = dtReal \* M\.lenta \* prisa/.test(J) && /VEL \* M\.lenta \* prisa/.test(J), "   la prisa, solo en los tramos de vuelo: leer una pregunta nunca se acelera");
 c(/yo_\.ruta = f\.stargateRuta/.test(L("assets/js/fuente.js")), "🔴 la Nave lee las medallas de la Ruta de SU ficha (el tablero público no las trae desde el 7-oct)");
 c(/SABER/.test(J) && /PERICIA/.test(J), "   la Ruta puntúa por separado saber y pericia");
 const sinComentarios = (t) => t.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).map((l) => l.replace(/\s\/\/ .*$/, "")).join("\n");

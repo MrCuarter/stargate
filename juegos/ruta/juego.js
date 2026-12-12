@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=780d0f8dfd';
-import { SERVIDOR, enEnsayo } from './servidor.js?v=780d0f8dfd';
+import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=11f0769b80';
+import { SERVIDOR, enEnsayo } from './servidor.js?v=11f0769b80';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ const MISIONES = [
 
 // 🔴 En la web, lo que se CUENTA de cada misión (título, lema, cuándo) llega de _site_data.py → datos.js (lo escribe el
 // build); aquí manda solo la jugabilidad. En el borrador no hay datos.js y se queda lo de arriba.
-try { const D = await import('./datos.js?v=780d0f8dfd'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
+try { const D = await import('./datos.js?v=11f0769b80'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
 
 // el tramo que solo existe en el repaso: preguntas de los ocho temas, rumbo a la Estática
 const VIAJE = { id: 'viaje', n: '∞', de: 0, a: 9, tema: 'todo', cuando: 'Simulador de vuelo', titulo: 'Todo el viaje',
@@ -614,7 +614,7 @@ async function empezar(mis) {
     : await SERVIDOR.empezar(mis, { nivel: NIVEL });
   if (!M || M.m !== mis) return;
   M.partida = r.partida; M.preguntasCola = r.preguntas;
-  if (!mis.final) { const n = r.preguntas.length; M.momentos = momentosDe(mis, n).filter((t) => t > M.juego); M.duracion = duracionDe(mis, n); }
+  if (!mis.final) { const n = r.preguntas.length; M.momentos = momentosDe(mis, n).filter((t) => t > M.juego); M.duracion = duracionDe(mis, n); M.prisa = prisaDe(mis, r.preguntas, M.duracion); }
 }
 function limpiarMision() {
   for (const c of cosas.splice(0)) escena.remove(c.obj);
@@ -792,10 +792,29 @@ function ponerPuertas(P) {
   // la cámara lenta se calcula para que las puertas tarden en llegar lo que se tarda en LEER la pregunta y las
   // opciones que quedan (27-sep · Norberto: «en difícil no da tiempo a leer»). Los segundos base, por nivel, están en
   // NIVELES.lectura; aquí se suma lo largo del texto. La segunda tanda ya tiene el enunciado leído: menos tiempo.
-  const letras = P.q.enunciado.length + libres.reduce((n, i) => n + String(P.q.opciones[i]).length, 0) + (P.q.visual ? 80 : 0);
-  const base = jefe ? 14 : NIVEL ? NIVELES[NIVEL].lectura : 15;
-  const seg = THREE.MathUtils.clamp((base + letras * 0.05) * (P.elegidas.length ? 0.6 : 1), 8, 26);
+  const seg = lecturaDe(P.q, libres, P.elegidas.length > 0, jefe);
   M.lentaObj = Math.min(1, -z / (VEL * seg));
+}
+/** Los segundos para leer una tanda de puertas: la base del nivel más lo largo del texto (la segunda tanda, un 60 %). */
+function lecturaDe(q, libres, segunda = false, jefe = false) {
+  const letras = q.enunciado.length + libres.reduce((n, i) => n + String(q.opciones[i]).length, 0) + (q.visual ? 80 : 0);
+  const base = jefe ? 14 : NIVEL ? NIVELES[NIVEL].lectura : 15;
+  return THREE.MathUtils.clamp((base + letras * 0.05) * (segunda ? 0.6 : 1), 8, 26);
+}
+/**
+ * 12-dic · LA PRISA. Norberto: «en las carreras que deban ser más largas, podemos subir un poco la velocidad para intentar
+ * no alargar mucho la partida. Pero que dure lo que tenga que durar». Se estima lo que durará el vuelo (los tramos de vuelo
+ * más lo que se tarda en leer cada pregunta) y, si pasa de PRISA.objetivo, los TRAMOS DE VUELO van más rápido, como mucho
+ * PRISA.max. Leer no se acelera nunca (la pregunta va a su ritmo) y el tope sigue siendo de 8 min.
+ */
+const PRISA = { objetivo: 240, max: 1.3 };
+function prisaDe(m, preguntas, duracion) {
+  if (m.final || !preguntas.length) return 1;
+  const leer = preguntas.reduce((t, q) => { const todas = (q.opciones || []).map((_, i) => i), pasos = Math.max(1, q.pasos || 1);
+    return t + lecturaDe(q, todas) + (pasos - 1) * lecturaDe(q, todas, true); }, 0);
+  if (duracion + leer <= PRISA.objetivo) return 1;
+  const queda = PRISA.objetivo - leer;   // lo que puede durar el vuelo para llegar en el objetivo
+  return queda <= duracion / PRISA.max ? PRISA.max : THREE.MathUtils.clamp(duracion / queda, 1, PRISA.max);
 }
 /**
  * 28-sep · EL TURBO. Norberto: «cuando el estudiante está seguro de la respuesta, un botón de TURBO para que la nave atraviese
@@ -872,7 +891,7 @@ function enhorabuena() {
     <p>Puedes seguir jugando o pasar al siguiente módulo.</p>
     <div class="botones"><button class="sec" id="b-seguir">Seguir jugando</button><button id="b-sig">Pasar al siguiente módulo</button></div>`);
   $('b-seguir').onclick = () => { pausa = false; try { if (actx) actx.resume(); } catch (e) { /* sin audio */ } $('pantalla').classList.add('oculto'); };
-  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=780d0f8dfd'; };
+  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=11f0769b80'; };
 }
 
 // ───────────────────────────────────────── VAEON
@@ -1114,10 +1133,11 @@ function cristalRoto(k) {
 // ───────────────────────────────────────── bucle de la misión
 function tickMision(dtReal) {
   M.lenta += (M.lentaObj - M.lenta) * Math.min(1, dtReal * 4);
-  const dt = dtReal * M.lenta;
+  const prisa = M.pregunta || M.llegando != null ? 1 : (M.prisa || 1);   // 12-dic · la prisa, solo volando
+  const dt = dtReal * M.lenta * prisa;
   M.t += dtReal; if (!M.pregunta && !M.fin) M.juego += dt;
   moverNave(dtReal);
-  const vel = VEL * M.lenta * (M.llegando != null ? 3 : 1) * (M.pregunta && M.pregunta.turbo ? TURBO_X : 1);
+  const vel = VEL * M.lenta * prisa * (M.llegando != null ? 3 : 1) * (M.pregunta && M.pregunta.turbo ? TURBO_X : 1);
   const trans = Math.floor((performance.now() - M.inicio) / 1000);
   $('reloj-m').textContent = `${Math.floor(trans / 60)}:${String(trans % 60).padStart(2, '0')}`;
 
@@ -1277,7 +1297,7 @@ async function fin(llego, motivo = '') {
       <p>Aciertos en este vuelo: <b>${X.aciertos} de ${X.preguntas}</b>. ${quedan ? `Te ${quedan === 1 ? 'queda una pregunta' : 'quedan ' + quedan + ' preguntas'} por acertar: vuelve a volar y te esperarán en las puertas.` : 'Has acertado todas las preguntas de este planeta.'}</p>
       <div class="botones"><button id="b-otra">${quedan ? 'Volver a volar' : 'Volar otra vez'}</button>${quedan ? '' : '<button class="sec" id="b-sig">Pasar al siguiente módulo</button>'}</div>`);
       $('b-otra').onclick = () => { $('pantalla').classList.add('oculto'); briefing(m); };
-      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=780d0f8dfd'; };
+      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=11f0769b80'; };
     }, llego ? 1200 : 1500);
     return;
   }
@@ -1285,7 +1305,7 @@ async function fin(llego, motivo = '') {
   try { window.parent !== window && window.parent.postMessage({ sgRuta: { mision: m.id, medalla: r.medalla, puntos: Math.round(datos.puntos) } }, '*'); } catch (e) { /* sin padre */ }
   const X = M;
   if (r.repaso) { // el Simulador de vuelo: la marca va a la sala de Joran (su ranking y sus hitos)
-    try { const S = await import(SALA + 'comun.js?v=780d0f8dfd'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
+    try { const S = await import(SALA + 'comun.js?v=11f0769b80'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
     setTimeout(() => {
       $('hud').classList.add('oculto');
       pantalla(`<div class="kicker">Simulador de vuelo · nivel ${esc(NIVELES[r.nivel].n)} (×${String(NIVELES[r.nivel].mult).replace('.', ',')})</div>
