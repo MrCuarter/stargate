@@ -225,7 +225,16 @@
       setTimeout(function () { clearInterval(t); if (!hecho) { hecho = true; ok(null); } }, ms || 12000);
     });
   }
-  function respuestasMando(m) { return (m.respuestas || []).filter(function (x) { return x && (x.de === "mando" || x.de === "docente") && x.texto; }); }
+  // 13-dic · E5: «respuesta» es solo lo que llega del Mando. Lo que el propio recluta añade en su hilo se guarda como
+  // `de: "docente"` (el autor del mensaje, como en buzon.js) y salía como «Tu Comandante» y contaba como respuesta nueva.
+  function respuestasMando(m) { return (m.respuestas || []).filter(function (x) { return x && x.de === "mando" && x.texto; }); }
+  function hiloDe(m) { return (m.respuestas || []).filter(function (x) { return x && (x.de === "mando" || x.de === "docente") && x.texto; }); }
+  // quién firma: la persona que guarda el servidor (`persona`), NEBULA si firma así el texto, y si no, su Comandante
+  function quienResponde(r) {
+    if (r.de !== "mando") return "Tú";
+    if (r.persona) return String(r.persona);
+    return /—\s*NEBULA\b/.test(String(r.texto || "")) ? "NEBULA" : "Tu Comandante";
+  }
   function misDudas(per) {
     return motor().then(function (M) {
       if (!M || !M.buzonMios) return null;
@@ -267,6 +276,7 @@
     ".nbc-resp{margin-top:6px;padding:6px 8px;border-left:3px solid var(--nbc-cian);background:#0c2530;white-space:pre-wrap;overflow-wrap:anywhere}",
     ".nbc-resp b{display:block;font-size:12px;color:var(--nbc-cian)}",
     ".nbc-resp a{color:var(--nbc-cian);text-decoration:underline}",
+    ".nbc-resp.tuya{border-left-color:#9fb3c4;background:#121c25}.nbc-resp.tuya b{color:#9fb3c4}",
     ".nbc-log{padding:14px 16px;display:flex;flex-direction:column;gap:10px;max-height:420px;min-height:120px;overflow-y:auto;overflow-x:hidden}",
     ".nbc-b{max-width:88%;padding:9px 12px;border-radius:12px;overflow-wrap:anywhere;word-break:break-word}",
     ".nbc-b.yo{align-self:flex-end;background:#16324a;border:1px solid #21507a;border-bottom-right-radius:4px;white-space:pre-wrap}",
@@ -677,9 +687,9 @@
         if (pens) { var pts = el("span", "nbc-pts"); pts.setAttribute("aria-hidden", "true"); pts.innerHTML = "<i></i><i></i><i></i>"; est.appendChild(pts); est.setAttribute("role", "status"); }
         li.appendChild(est);
         if (m.creado) li.appendChild(document.createTextNode(" " + fechaCorta(m.creado)));
-        rs.forEach(function (r) {
-          var d = el("div", "nbc-resp");
-          d.appendChild(el("b", null, "Tu Comandante" + (r.fecha ? " · " + fechaCorta(r.fecha) : "")));
+        hiloDe(m).forEach(function (r) {
+          var d = el("div", "nbc-resp" + (r.de === "mando" ? "" : " tuya"));
+          d.appendChild(el("b", null, quienResponde(r) + (r.fecha ? " · " + fechaCorta(r.fecha) : "")));
           d.appendChild(conEnlaces(r.texto));
           li.appendChild(d);
         });

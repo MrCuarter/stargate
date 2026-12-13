@@ -5,3 +5,6 @@
 *.log
 /tmp/
 _tok_prueba.txt
+# Python: lo que genera el build al importar _site_data.py (13-dic · E9: obra-noche lo tomaba por cambios de otra sesión)
+__pycache__/
+*.pyc

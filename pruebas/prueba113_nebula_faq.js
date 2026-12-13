@@ -141,5 +141,16 @@ c(!/[\u{1F300}-\u{1FAFF}]/u.test(CH), "   sin emojis");
   c(urls.join(" ") === "https://stargate.mistercuarter.es/v/alumno-registrar-reto.mp4 https://x.es/a?b=1 https://y.es/z", "   y el enlace se corta bien (sin el punto, el paréntesis ni las comillas de detrás)", urls.join(" | "));
 }
 
+// 13-dic · E5: en «Tus dudas al Comandante», quién habla. Lo del recluta (de: "docente") es suyo, no del Comandante, y no
+// cuenta como respuesta; la del Mando lleva su persona (NEBULA) o, si no la guarda, la de su firma.
+{
+  const coge = (n) => { const i = CH.indexOf("function " + n + "("); let d = 0, j = CH.indexOf("{", i); for (; j < CH.length; j++) { if (CH[j] === "{") d++; if (CH[j] === "}" && !--d) break; } return CH.slice(i, j + 1); };
+  const f = new Function(coge("respuestasMando") + coge("hiloDe") + coge("quienResponde") + "; return { respuestasMando, hiloDe, quienResponde };")();
+  const m = { respuestas: [{ de: "mando", texto: "Lo revisamos.\n— NEBULA", acuse: true, persona: "NEBULA" }, { de: "mando", texto: "Hecho.\n— NEBULA" },
+    { de: "docente", texto: "Pero sigue sin salir" }, { de: "mando", texto: "Te lo miro yo. — Tu Comandante" }] };
+  c(f.respuestasMando(m).length === 3 && f.hiloDe(m).length === 4, "🔴 lo que añade el recluta en su hilo se ve, pero no cuenta como respuesta");
+  c(f.hiloDe(m).map(f.quienResponde).join("|") === "NEBULA|NEBULA|Tú|Tu Comandante", "🔴 cada respuesta, con quien la da: NEBULA, «Tú» o su Comandante", f.hiloDe(m).map(f.quienResponde).join("|"));
+}
+
 console.log("\n  " + (ok + fallos.length) + " comprobaciones, " + fallos.length + " fallos");
 process.exit(fallos.length ? 1 : 0);
