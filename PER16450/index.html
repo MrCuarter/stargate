@@ -63,6 +63,12 @@ summary { cursor: pointer; min-height: 40px; display: flex; align-items: center;
 details .enlaces { margin-top: 8px; }
 .pie { color: var(--suave); font-size: 14px; padding-top: 4px; padding-bottom: 32px; }
 [hidden] { display: none !important; }
+/* Pódcast de la clase (14-dic) */
+.podcast { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--acento-suave); border: 1px solid var(--borde); }
+.podcast-tit { margin: 0 0 8px; font-weight: 700; }
+.podcast-tit span:last-child { font-weight: 400; color: var(--suave); font-size: 14px; }
+.podcast audio { display: block; width: 100%; min-height: 44px; }
+.podcast-nota { margin: 6px 0 0; font-size: 14px; color: var(--suave); }
 /* Tema «STARGATE» para la página de resúmenes de CCD (14-dic-2026, Norberto: «haz lo mismo en stargate», tras el tema Fortaleza).
    Va DESPUÉS de estilo.css y solo en las asignaturas con "tema": {"nombre": "stargate"} en datos/<asignatura>.json.
    Fuentes y personaje se cargan de la propia web de STARGATE: la página vive en stargate.mistercuarter.es/PER16450/,
@@ -154,6 +160,10 @@ summary { color: var(--acento); }
   .heraldo .voz { font-size: 15.5px; }
   .heraldo .bocadillo { padding: 12px 13px; }
 }
+
+/* Pódcast de la clase */
+.podcast { background: rgba(55, 224, 236, .06); border-color: rgba(55, 224, 236, .35); }
+.podcast-tit { font-family: var(--f-titulo); color: var(--acento); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -212,7 +222,7 @@ summary { color: var(--acento); }
 
   
 
-  <section class="bloque clase" id="clase-2026-12-09" data-texto="juegos en el aula: de la mesa a gimkit, blooket, flippity y neural quiz tema 6 presentación diapositivas semana 10 · tema 6 · ludo · aprendizaje basado en el juego del juego de mesa al aula: cómo adaptar juegos que ya conocemos (cambiando una regla, una carta o una casilla) para que enseñen un contenido concreto. jugamos en directo a gimkit y a blooket. los códigos de partida caducan, así que aquí solo van las webs: crea tu propia partida cuando la necesites. flippity convierte una hoja de cálculo de google en un juego (jeopardy, tarjetas, ruleta…). tienes el tutorial en vídeo para empezar. neural quiz genera un cuestionario con ia y lo exporta a varias plataformas (blooket, gimkit y otras), o lo convierte en un juego. tiene una capa gratuita de ia limitada y permite usar tu propia clave de api. libros para seguir leyendo: «play like a pirate», de quinn rollins, y «explore like a pirate», de michael matera. reto de stargate de ludo: el reto principal es un juego digital creado por ti, entero; el reto relámpago es encontrar un juego que ya exista. vale el mismo enlace en los dos. ¿sin créditos de ia en genially? busca en el correo de comunidad unir la invitación al equipo mutecd y acéptala; entra con el inicio de sesión sso de la unir; si no aparece, escribe a tu mentora (la gestión puede tardar 3-4 días). los geniallys se pueden mover entre tu espacio y el del equipo sin que cambie su enlace.">
+  <section class="bloque clase" id="clase-2026-12-09" data-texto="juegos en el aula: de la mesa a gimkit, blooket, flippity y neural quiz tema 6 presentación diapositivas semana 10 · tema 6 · ludo · aprendizaje basado en el juego podcast pódcast audio escuchar del juego de mesa al aula: cómo adaptar juegos que ya conocemos (cambiando una regla, una carta o una casilla) para que enseñen un contenido concreto. jugamos en directo a gimkit y a blooket. los códigos de partida caducan, así que aquí solo van las webs: crea tu propia partida cuando la necesites. flippity convierte una hoja de cálculo de google en un juego (jeopardy, tarjetas, ruleta…). tienes el tutorial en vídeo para empezar. neural quiz genera un cuestionario con ia y lo exporta a varias plataformas (blooket, gimkit y otras), o lo convierte en un juego. tiene una capa gratuita de ia limitada y permite usar tu propia clave de api. libros para seguir leyendo: «play like a pirate», de quinn rollins, y «explore like a pirate», de michael matera. reto de stargate de ludo: el reto principal es un juego digital creado por ti, entero; el reto relámpago es encontrar un juego que ya exista. vale el mismo enlace en los dos. ¿sin créditos de ia en genially? busca en el correo de comunidad unir la invitación al equipo mutecd y acéptala; entra con el inicio de sesión sso de la unir; si no aparece, escribe a tu mentora (la gestión puede tardar 3-4 días). los geniallys se pueden mover entre tu espacio y el del equipo sin que cambie su enlace.">
     <p class="fecha">miércoles 9 de diciembre · Tema 6</p>
     <h2>Juegos en el aula: de la mesa a Gimkit, Blooket, Flippity y Neural Quiz</h2>
     <a class="presentacion" href="https://stargate.mistercuarter.es/sesion.html?embed=1&amp;diferido=1&amp;per=per-16450&amp;sem=10" target="_blank" rel="noopener">
@@ -220,6 +230,11 @@ summary { color: var(--acento); }
       <span class="titulo">Semana 10 · Tema 6 · Ludo · Aprendizaje Basado en el Juego</span>
       <span class="dominio">Sin cuenta · stargate.mistercuarter.es ↗</span>
     </a>
+    <div class="podcast">
+      <p class="podcast-tit"><span aria-hidden="true">🎧</span> La clase en seis minutos <span>· resumen en audio · 4 min 22 s</span></p>
+      <audio controls preload="none" src="https://mrcuarter.github.io/clases-unir/podcast/ccd-2026-12-09.mp3"></audio>
+      <p class="podcast-nota">Lo esencial y lo que conviene recordar, para escuchar donde quieras. Voces sintéticas.</p>
+    </div>
     <button class="copiar" type="button" data-ancla="clase-2026-12-09">Copiar enlace a esta clase</button>
     <h3>Lo que vimos</h3>
     <ul class="resumen">
@@ -291,7 +306,7 @@ summary { color: var(--acento); }
     
   </section>
 
-  <section class="bloque clase" id="clase-2026-11-30" data-texto="evaluar con rúbricas: corubrics en google sheets tema 5 presentación diapositivas semana 9 · tema 5 · umbral · evaluación y eportfolio para aprobar hay que entregar las dos actividades: la imagen con ia y el paisaje de aprendizaje, cada una con su reflexión en el eportfolio. el resto de stargate es voluntario. el ticket de salida es 100 % anónimo: contestadlo también si veis la clase en diferido. una buena rúbrica tiene criterios, cuatro niveles (para evitar el punto medio), pesos y descriptores que dicen cómo mejorar, no solo «mal, regular, bien». se adapta a la edad: con caritas o emojis en infantil. corubrics, una extensión gratuita de google sheets (menú extensiones): plantilla, rúbrica generada con ia, alumnado importado de classroom y un formulario que reúne autoevaluación, coevaluación y nota docente, con pesos que puedes cambiar. lo que saca corubrics: dianas de evaluación, un correo a cada estudiante con su resultado y la publicación en classroom. para las imágenes de la actividad: la ia y los avatares de genially, leonardo (unas 20 imágenes al día gratis) o gemini. ojo con los personajes con derechos.">
+  <section class="bloque clase" id="clase-2026-11-30" data-texto="evaluar con rúbricas: corubrics en google sheets tema 5 presentación diapositivas semana 9 · tema 5 · umbral · evaluación y eportfolio podcast pódcast audio escuchar para aprobar hay que entregar las dos actividades: la imagen con ia y el paisaje de aprendizaje, cada una con su reflexión en el eportfolio. el resto de stargate es voluntario. el ticket de salida es 100 % anónimo: contestadlo también si veis la clase en diferido. una buena rúbrica tiene criterios, cuatro niveles (para evitar el punto medio), pesos y descriptores que dicen cómo mejorar, no solo «mal, regular, bien». se adapta a la edad: con caritas o emojis en infantil. corubrics, una extensión gratuita de google sheets (menú extensiones): plantilla, rúbrica generada con ia, alumnado importado de classroom y un formulario que reúne autoevaluación, coevaluación y nota docente, con pesos que puedes cambiar. lo que saca corubrics: dianas de evaluación, un correo a cada estudiante con su resultado y la publicación en classroom. para las imágenes de la actividad: la ia y los avatares de genially, leonardo (unas 20 imágenes al día gratis) o gemini. ojo con los personajes con derechos.">
     <p class="fecha">lunes 30 de noviembre · Tema 5</p>
     <h2>Evaluar con rúbricas: coRubrics en Google Sheets</h2>
     <a class="presentacion" href="https://stargate.mistercuarter.es/sesion.html?embed=1&amp;diferido=1&amp;per=per-16450&amp;sem=9" target="_blank" rel="noopener">
@@ -299,6 +314,11 @@ summary { color: var(--acento); }
       <span class="titulo">Semana 9 · Tema 5 · Umbral · Evaluación y ePortfolio</span>
       <span class="dominio">Sin cuenta · stargate.mistercuarter.es ↗</span>
     </a>
+    <div class="podcast">
+      <p class="podcast-tit"><span aria-hidden="true">🎧</span> La clase en seis minutos <span>· resumen en audio · 4 min 32 s</span></p>
+      <audio controls preload="none" src="https://mrcuarter.github.io/clases-unir/podcast/ccd-2026-11-30.mp3"></audio>
+      <p class="podcast-nota">Lo esencial y lo que conviene recordar, para escuchar donde quieras. Voces sintéticas.</p>
+    </div>
     <button class="copiar" type="button" data-ancla="clase-2026-11-30">Copiar enlace a esta clase</button>
     <h3>Lo que vimos</h3>
     <ul class="resumen">
@@ -350,7 +370,7 @@ summary { color: var(--acento); }
     
   </section>
 
-  <section class="bloque clase" id="clase-2026-11-25" data-texto="paisajes de aprendizaje en genially y google classroom tema 4 (2.ª parte) presentación diapositivas semana 8 · tema 4 (cont.) · reliae · el entorno digital de aula repasamos la actividad 2. la matriz de programación y el paisaje son dos entregables distintos: la matriz es de uso interno (vale en word sin que cambie la nota) y el diseño del paisaje es lo que más pesa. la evaluación y la temporalización del paisaje son libres (rúbrica, resultados de las actividades o lista de cotejo; sesiones en clase o dos semanas en casa): lo importante es que sirva a tu contexto real. índice siempre, salvo en documentos de una o dos páginas, y el pdf en español aunque el paisaje esté en otro idioma. en genially, un paisaje no se navega en línea: ponlo en modo microsite y añade botones para volver. ojo con los enlaces a «última página»: son páginas fijas y se descolocan si añades o quitas páginas. derechos de autor: pasé mi plantilla de pokémon a «domadores de criaturas» para no usar personajes con copyright. usa material propio o con permiso. google classroom: ajustes recomendados, banner animado en gif hecho con canva, tareas con una copia para cada estudiante y rúbricas con ia y gems (muchas opciones solo existen en cuentas educativas). stargate: se abre el zoco (comprar, cambiar cromos, poner cosas a la venta). si no ves tu nave, entra con la cuenta de google con la que la creaste o pregúntale a nebula.">
+  <section class="bloque clase" id="clase-2026-11-25" data-texto="paisajes de aprendizaje en genially y google classroom tema 4 (2.ª parte) presentación diapositivas semana 8 · tema 4 (cont.) · reliae · el entorno digital de aula podcast pódcast audio escuchar repasamos la actividad 2. la matriz de programación y el paisaje son dos entregables distintos: la matriz es de uso interno (vale en word sin que cambie la nota) y el diseño del paisaje es lo que más pesa. la evaluación y la temporalización del paisaje son libres (rúbrica, resultados de las actividades o lista de cotejo; sesiones en clase o dos semanas en casa): lo importante es que sirva a tu contexto real. índice siempre, salvo en documentos de una o dos páginas, y el pdf en español aunque el paisaje esté en otro idioma. en genially, un paisaje no se navega en línea: ponlo en modo microsite y añade botones para volver. ojo con los enlaces a «última página»: son páginas fijas y se descolocan si añades o quitas páginas. derechos de autor: pasé mi plantilla de pokémon a «domadores de criaturas» para no usar personajes con copyright. usa material propio o con permiso. google classroom: ajustes recomendados, banner animado en gif hecho con canva, tareas con una copia para cada estudiante y rúbricas con ia y gems (muchas opciones solo existen en cuentas educativas). stargate: se abre el zoco (comprar, cambiar cromos, poner cosas a la venta). si no ves tu nave, entra con la cuenta de google con la que la creaste o pregúntale a nebula.">
     <p class="fecha">miércoles 25 de noviembre · Tema 4 (2.ª parte)</p>
     <h2>Paisajes de aprendizaje en Genially y Google Classroom</h2>
     <a class="presentacion" href="https://stargate.mistercuarter.es/sesion.html?embed=1&amp;diferido=1&amp;per=per-16450&amp;sem=8" target="_blank" rel="noopener">
@@ -358,6 +378,11 @@ summary { color: var(--acento); }
       <span class="titulo">Semana 8 · Tema 4 (cont.) · Reliae · El entorno digital de aula</span>
       <span class="dominio">Sin cuenta · stargate.mistercuarter.es ↗</span>
     </a>
+    <div class="podcast">
+      <p class="podcast-tit"><span aria-hidden="true">🎧</span> La clase en seis minutos <span>· resumen en audio · 4 min 24 s</span></p>
+      <audio controls preload="none" src="https://mrcuarter.github.io/clases-unir/podcast/ccd-2026-11-25.mp3"></audio>
+      <p class="podcast-nota">Lo esencial y lo que conviene recordar, para escuchar donde quieras. Voces sintéticas.</p>
+    </div>
     <button class="copiar" type="button" data-ancla="clase-2026-11-25">Copiar enlace a esta clase</button>
     <h3>Lo que vimos</h3>
     <ul class="resumen">
