@@ -1269,7 +1269,7 @@
   function diaAsedio(s){
     var A=window.SG_ASEDIO; if(!A || !s || st.tipo==='PUA' || !juegosVisibles()) return null;
     var sem=Number(s.sem), vista=sem===A.semana?'lanza':sem===A.semana+1?'cierre':''; if(!vista) return null;
-    var u=A.juego+'index.html?vista='+vista+'&embed=1'+(st.per?'&per='+encodeURIComponent(st.per):'')+(st.alumno?'':'&docente=1')+'&v='+A.v;
+    var u=A.juego+'index.html?vista='+vista+'&embed=1'+(st.per?'&per='+encodeURIComponent(st.per):'')+(st.alumno?'':'&docente=1')+(lunesDe(A.semana+1)?'&cierra='+window.SGSEMANAS.iso(lunesDe(A.semana+1)):'')+'&v='+A.v;
     return {k:'asedio', sec:'asedio', rot:vista==='lanza'?'El Asedio':'El Asedio: el resultado', html:
       '<div class="dia ruta asedio"><iframe class="ru-juego" src="'+esc(u)+'" title="El Asedio" loading="lazy"></iframe></div>'};
   }
@@ -3853,7 +3853,7 @@
     { k:'', clave:'relampago', pri:1, titulo:'El reto relámpago', cuando:function(){ return !!document.querySelector('.rel-crono [data-rc="go"]'); }, uso:{sel:'.rel-crono [data-rc="go"]'},
       n0:[{sel:'.rel-crono [data-rc="go"]', espera:true, ms:600000, t:'Este reto es <b>relámpago</b>: se hace en clase. Cuando lo lances, pulsa <b>«Empezar»</b> y toda la clase verá la cuenta atrás.'}] },
     { k:'asedio', titulo:'El Asedio', cuando:function(){ var f=document.querySelector(JUEGO); return !!(f&&/vista=lanza/.test(f.src)); }, uso:'visto',
-      n0:[{marco:JUEGO, sel:'#v-lanza .reglas', t:'El <b>Asedio</b> se abre <b>solo</b> el lunes de esta semana y se cierra el lunes siguiente: tú solo lo presentas. Los premios se pagan solos al cerrarse.'},
+      n0:[{marco:JUEGO, sel:'#v-lanza .reglas', t:'El <b>Asedio</b> se abre <b>solo</b> el lunes de esta semana y se cierra al empezar la semana 12 (con vacaciones en medio, al volver): tú solo lo presentas. Los premios se pagan solos al cerrarse.'},
           {marco:JUEGO, sel:'#v-lanza details.mas', t:'Si quieres probarlo antes o moverlo, aquí puedes <b>abrirlo o cerrarlo a mano</b>.'}] },
     // las generales: en cualquier diapositiva, cuando no hay otra
     { k:'', clave:'proyectar', titulo:'Antes de empezar', uso:{sel:'#proyectar'}, cuando:function(){ return !EMBED && !document.fullscreenElement && !!document.querySelector('#proyectar'); },

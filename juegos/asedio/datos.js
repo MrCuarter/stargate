@@ -34,5 +34,5 @@ export const ASEDIO = {
   "Fantasma",
   "Constancia"
  ],
- "v": "11f0769b80"
+ "v": "121e20c482"
 };

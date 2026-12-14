@@ -438,7 +438,7 @@ window.SG_NEBULA_FAQ = [
   // ───────────────────────────── EL ASEDIO ─────────────────────────────
   { id: "asedio", p: ["qué es el asedio", "cuándo es el asedio", "escuadrón contra escuadrón"],
     claves: ["asedio", "ataque", "atacar"],
-    r: "En la <b>semana 11</b>, tu escuadrón contra los demás, de lunes a lunes: cada ataque dura 2 minutos y cuenta tu mejor del día. Te aparece en tu Nave. No hay Asedio en PUA.", ir: "nave" },
+    r: "En la <b>semana 11</b>, tu escuadrón contra los demás, de lunes a lunes (con vacaciones en medio, hasta que vuelven las clases): cada ataque dura 2 minutos y cuenta tu mejor del día. Te aparece en tu Nave. No hay Asedio en PUA.", ir: "nave" },
   { id: "asedio_premios", p: ["qué premios da el asedio", "quién gana el asedio"],
     claves: ["asedio", "premios", "gana", "ganador"],
     r: "A cada recluta que ataque: el escuadrón 1.º se lleva 60 xp y 30 ◈; el 2.º, 15 ◈; el 3.º, 10 ◈; y todo el que ataque, 5 ◈. Cuenta la suma del escuadrón entre todos sus reclutas." },

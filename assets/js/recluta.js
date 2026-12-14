@@ -670,7 +670,7 @@
    */
   function abrirJuego(url){
     cerrarJuego();
-    var c=document.createElement('div'); c.className='capa-juego'; c.id='capa-juego';
+    var c=document.createElement('div'); c.className='capa-juego'+(/juegos\/asedio\//.test(url)?' de-asedio':''); c.id='capa-juego';
     c.innerHTML='<button type="button" class="btn min capa-juego-x" id="capa-juego-x">Volver a la Nave</button>'
       +'<iframe src="'+esc(url)+'" title="Juego" allow="autoplay; fullscreen" allowfullscreen></iframe>';
     document.body.appendChild(c); document.body.classList.add('con-juego');
@@ -2347,10 +2347,13 @@
     var A = window.SG_ASEDIO; if(!A || !motorNuevo() || !st.yo || st.tipo === 'PUA' || !juegosVisibles()) return '';
     var hoy = Math.max(st.actual || 0, 1); if(hoy !== A.semana && hoy !== A.semana + 1) return '';
     var abierto_ = hoy === A.semana;
-    return '<div class="card asedio-caja"><div class="as-txt"><div class="eyebrow amber">' + (abierto_ ? 'Reto entre escuadrones · hasta el lunes' : 'El Asedio · resultado') + '</div>'
+    // el cierre real, con las vacaciones del grupo: el lunes en que empieza la semana siguiente
+    var d = st.d || {}, cierra = window.SGSEMANAS && d.inicio ? window.SGSEMANAS.inicioDeSemana(d.inicio, A.semana + 1, d.pausas) : '';
+    var hasta = 'hasta el lunes' + (cierra ? ' ' + window.SGSEMANAS.fecha(cierra).toLocaleDateString('es-ES', { day:'numeric', month:'long' }) : '');
+    return '<div class="card asedio-caja"><div class="as-txt"><div class="eyebrow amber">' + (abierto_ ? 'Reto entre escuadrones · ' + hasta : 'El Asedio · resultado') + '</div>'
       + '<h3>' + (abierto_ ? 'La Estática asedia la flota' : 'La nodriza ha caído') + '</h3>'
       + '<p class="small">' + (abierto_ ? 'Tu escuadrón necesita tus disparos: ataques de ' + A.minutos + ' minutos y cada día cuenta el mejor.' : 'Mira cómo quedó tu escuadrón y el salón de héroes y heroínas.') + '</p>'
-      + '<p><a class="btn ' + (abierto_ ? 'epico' : 'primary') + '" data-juego href="' + esc(A.juego + 'index.html?per=' + encodeURIComponent(per) + '&v=' + A.v) + '">' + (abierto_ ? '<span class="ep-luz"></span><span class="ep-txt">Atacar</span>' : 'Ver el resultado') + '</a></p></div></div>';
+      + '<p><a class="btn ' + (abierto_ ? 'epico' : 'primary') + '" data-juego href="' + esc(A.juego + 'index.html?per=' + encodeURIComponent(per) + (cierra ? '&cierra=' + cierra : '') + '&v=' + A.v) + '">' + (abierto_ ? '<span class="ep-luz"></span><span class="ep-txt">Atacar</span>' : 'Ver el resultado') + '</a></p></div></div>';
   }
   /** 🔴 27-sep · EN DIRECTO: para quien no tiene la sesión abierta, la entrada con el código de la pantalla del docente. */
   function directoCaja(){
