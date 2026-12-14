@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="stargate" data-variante="ccd">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -63,6 +63,97 @@ summary { cursor: pointer; min-height: 40px; display: flex; align-items: center;
 details .enlaces { margin-top: 8px; }
 .pie { color: var(--suave); font-size: 14px; padding-top: 4px; padding-bottom: 32px; }
 [hidden] { display: none !important; }
+/* Tema «STARGATE» para la página de resúmenes de CCD (14-dic-2026, Norberto: «haz lo mismo en stargate», tras el tema Fortaleza).
+   Va DESPUÉS de estilo.css y solo en las asignaturas con "tema": {"nombre": "stargate"} en datos/<asignatura>.json.
+   Fuentes y personaje se cargan de la propia web de STARGATE: la página vive en stargate.mistercuarter.es/PER16450/,
+   así que «../assets/…» es la carpeta assets de web-stargate. Colores de web-stargate/assets/css/stargate.css. Siempre oscuro. */
+
+@font-face { font-family: "Unbounded"; src: url("../assets/fonts/Unbounded.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "DMSans"; src: url("../assets/fonts/DMSans.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: "DMSans"; src: url("../assets/fonts/DMSans-Italic.woff2") format("woff2"); font-weight: 100 1000; font-style: italic; font-display: swap; }
+
+:root, html[data-tema="stargate"] {
+  color-scheme: dark;
+  --fondo: #080c14; --tarjeta: #101a28; --tarjeta2: #0d1420; --texto: #e9f0f6; --suave: #9fb2c2; --borde: #1c2c40;
+  --acento: #37e0ec; --acento2: #5ad0eb; --ambar: #f5b043; --violeta: #aa66cc;
+  --acento-suave: rgba(55, 224, 236, .07); --nota: #f5b043; --nota-fondo: rgba(245, 176, 67, .12);
+  --f-titulo: "Unbounded", "DMSans", system-ui, sans-serif;
+  --f-texto: "DMSans", "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--f-texto);
+  background-color: var(--fondo);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(233, 240, 246, .55), transparent 60%),
+    radial-gradient(1px 1px at 68% 9%, rgba(233, 240, 246, .45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 84% 32%, rgba(90, 208, 235, .6), transparent 60%),
+    radial-gradient(1px 1px at 32% 44%, rgba(233, 240, 246, .35), transparent 60%),
+    radial-gradient(1px 1px at 52% 72%, rgba(233, 240, 246, .3), transparent 60%),
+    radial-gradient(1.5px 1.5px at 6% 86%, rgba(245, 176, 67, .45), transparent 60%),
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(55, 224, 236, .16), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 30%, rgba(170, 102, 204, .1), transparent 70%);
+  background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+  min-height: 100svh;
+}
+
+/* ── Cabecera: la sigla como «kicker» de STARGATE, título en Unbounded y el Capitán con su tableta */
+.cab { padding-top: 24px; }
+.sigla { background: transparent; color: var(--acento); border: 1px solid rgba(55, 224, 236, .5); border-radius: 4px;
+  font-size: 12px; letter-spacing: .3em; padding: 4px 10px 4px 13px; box-shadow: 0 0 14px rgba(55, 224, 236, .25) inset; }
+h1 { font-family: var(--f-titulo); font-weight: 800; letter-spacing: -.01em; font-size: clamp(24px, 6.2vw, 34px); text-wrap: balance;
+  background: linear-gradient(90deg, #e9f0f6, #5ad0eb 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.asig { font-weight: 700; }
+.bloque h2, .presentacion .titulo { font-family: var(--f-titulo); font-weight: 700; letter-spacing: -.01em; }
+
+.heraldo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 10px; margin: 14px 0 4px; }
+.heraldo .bocadillo { position: relative; margin: 0 0 24px; padding: 14px 16px; border-radius: 12px; min-width: 0;
+  background: linear-gradient(160deg, rgba(16, 26, 40, .96), rgba(8, 14, 24, .96)); color: var(--texto);
+  border: 1px solid rgba(55, 224, 236, .45); box-shadow: 0 0 22px rgba(55, 224, 236, .14), inset 0 0 18px rgba(55, 224, 236, .06); }
+.heraldo .bocadillo::before { content: "◉ BITÁCORA"; display: block; margin: 0 0 6px; font-size: 11px; font-weight: 700;
+  letter-spacing: .28em; color: var(--acento); }
+.heraldo .bocadillo::after { content: ""; position: absolute; right: -9px; bottom: 26px; width: 16px; height: 16px; transform: rotate(45deg);
+  background: #0c1522; border-right: 1px solid rgba(55, 224, 236, .45); border-top: 1px solid rgba(55, 224, 236, .45); }
+.heraldo .voz { margin: 0; font-size: 16.5px; line-height: 1.45; }
+.heraldo .firma { margin: 8px 0 0; font-family: var(--f-titulo); font-size: 12px; letter-spacing: .12em; color: var(--ambar); text-transform: uppercase; }
+.heraldo img { width: clamp(100px, 27vw, 180px); height: auto; display: block; filter: drop-shadow(0 0 18px rgba(55, 224, 236, .22)); }
+.cab .aviso { display: none; } /* el aviso lo dice el Capitán */
+
+/* ── Índice y buscador */
+.indice a { background: var(--tarjeta); border-color: var(--borde); color: var(--acento); font-family: var(--f-titulo); font-size: 14px; }
+.indice a:hover, .indice a:focus-visible { border-color: var(--acento); box-shadow: 0 0 12px rgba(55, 224, 236, .2); }
+.buscar input { background: var(--tarjeta2); border-color: var(--borde); color: var(--texto); }
+.buscar input:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+
+/* ── Bloques: paneles de consola, con filo turquesa */
+.bloque { background: linear-gradient(180deg, rgba(16, 26, 40, .96), rgba(13, 20, 32, .96)); border-color: var(--borde); border-radius: 14px;
+  border-top: 2px solid rgba(55, 224, 236, .55); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.bloque h2 { color: var(--texto); }
+.bloque h3 { color: var(--acento); letter-spacing: .2em; font-size: 13px; }
+.fecha { color: var(--ambar); }
+.resumen li::marker { color: var(--acento); }
+
+.presentacion { background: linear-gradient(135deg, rgba(55, 224, 236, .16), rgba(170, 102, 204, .14)); border: 1px solid rgba(55, 224, 236, .55);
+  color: var(--texto); }
+.presentacion .tipo { color: var(--acento); }
+.presentacion .dominio { color: var(--suave); }
+.presentacion:hover, .presentacion:focus-visible { outline: 2px solid var(--acento); }
+@media (prefers-color-scheme: dark) { .presentacion { color: var(--texto); } .presentacion .tipo { color: var(--acento); } .presentacion .dominio { color: var(--suave); } }
+
+.enlace a { background: rgba(8, 12, 20, .55); border: 1px solid var(--borde); color: var(--texto); }
+.enlace a:hover, .enlace a:focus-visible { border-color: var(--acento); background: rgba(55, 224, 236, .06); }
+.tipo { color: var(--acento); }
+.copiar { border-color: var(--borde); color: var(--suave); }
+.copiar:hover { border-color: var(--acento); color: var(--texto); }
+summary { color: var(--acento); }
+.pie { color: var(--suave); }
+.pie a { color: var(--acento); }
+
+@media (max-width: 380px) {
+  .heraldo .voz { font-size: 15.5px; }
+  .heraldo .bocadillo { padding: 12px 13px; }
+}
 </style>
 </head>
 <body>
@@ -71,6 +162,13 @@ details .enlaces { margin-top: 8px; }
   <h1>Resúmenes y enlaces de clase</h1>
   <p class="asig">Creación de Contenidos, Mobile Learning y Gamificación en el Aula<br><span>Máster en Tecnología Educativa y Competencias Digitales (MUTECD) · curso 2026-27</span></p>
   <p class="aviso">Aquí tienes lo que vemos en cada clase en directo y todos los enlaces que comparto. Guarda esta página: se actualiza después de cada clase.</p>
+  <div class="heraldo">
+    <div class="bocadillo">
+      <p class="voz">Registro cada sesión en esta bitácora: lo que vimos y todos los enlaces que compartimos. Guárdala, Comandante: la pongo al día después de cada directo.</p>
+      <p class="firma">El Capitán</p>
+    </div>
+    <img src="../assets/img/capitan/tablet.png" alt="El Capitán" width="478" height="640" decoding="async">
+  </div>
 </header>
 <main>
   <nav class="indice" aria-label="Clases">
@@ -326,7 +424,7 @@ details .enlaces { margin-top: 8px; }
   </section>
 </main>
 <footer class="pie">
-  <p>3 clases · 21 enlaces · actualizada el 9 de diciembre de 2026.</p>
+  <p>3 clases · 21 enlaces · actualizada el 14 de diciembre de 2026.</p>
   <p>¿Falta algún enlace que viste en clase? Pregúntalo en el foro «Pregúntale a tu profesor».</p>
 </footer>
 <script>
