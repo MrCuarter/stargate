@@ -861,7 +861,7 @@
       return '<div class="c'+(nn?'':' no')+rarCls(c[3])+'"'+(nn?' data-c="'+c[0]+'" role="button" tabindex="0"':'')
         +' title="'+esc(c[1])+' · '+c[3]+(nn?' · x'+nn+' — pulsa para verla en grande':' · aún no ha salido')+'">'
         +'<img loading="lazy" src="assets/img/tarjetas/'+c[0]+'_carta.png'+CARDV+'" alt="'+(nn?esc(c[1]):'')+'">'
-        +(nn>1?'<span class="nx">x'+nn+'</span>':'')+'</div>';}
+        +(nn>1?'<span class="nx">x'+nn+'</span>':'')+'<span class="rz">'+esc(String(c[3]||'').toLowerCase())+'</span></div>';}
     var NOMSELLO={}; SELLOS.forEach(function(x){NOMSELLO[x[1]]=x[2];});
     var series=SERIES.map(function(sr){
       var cs=CROMOS.filter(function(c){return c[2]===sr[0];});
@@ -872,10 +872,9 @@
         +'<p class="small muted">'+esc(sr[2])+'</p>'
         +'<div class="album">'+cs.map(celda).join('')+'</div></div>';}).join('');
     var album=CROMOS.length?('<div class="album-cromos">'
-      +'<p class="small muted">Cada «Sobre de cromos» ('+precioSobre()+' ◈) trae tres cartas al azar. Los ocho tripulantes son <b>comunes</b>; '
-      +'los Ecos, NEBULA y el Capitán, <b>raros</b>; el Recluta y la Estática, <b>épicos</b>; y hay dos '
-      +'<b>LEGENDARIOS</b>: el General Vaeon (2 de cada 100 sobres) y <b>Ander Vaeon</b>, la carta que revela '
-      +'quién era antes de ser Vaeon — <b>1 de cada 100</b>, la más difícil de toda la galaxia.'
+      +'<p class="small muted">Cada «Sobre de cromos» ('+precioSobre()+' ◈) trae tres cartas al azar. Debajo de cada carta pone su <b>rareza</b>: '
+      +['común','rara','épica','LEGENDARIA'].map(function(r){var ns=CROMOS.filter(function(c){return c[3]===r;}).map(function(c){return c[1]+(r==='LEGENDARIA'?' ('+c[4]+' de cada 100 sobres)':'');});
+        return ns.length?'<b>'+(r==='común'?'comunes':r==='rara'?'raras':r==='épica'?'épicas':'LEGENDARIAS')+'</b> ('+ns.length+'): '+esc(ns.join(', ')):'';}).filter(Boolean).join('; ')+'.'
       +'</p>'
       // 2-dic · las repetidas, con salida: vender al Bazar o fundir en una cápsula (GamificaPro `modRepes`). Con el motor nuevo (o el
       // simulacro), la tarjeta nueva; con el sistema viejo, el texto de siempre

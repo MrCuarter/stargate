@@ -688,6 +688,21 @@ CROMOS = [
 ]
 assert sum(c[4] for c in CROMOS) == 100, "los pesos de CROMOS deben sumar 100"
 
+# 19-dic · LA RAREZA DE CADA CARTA, ESCRITA DESDE EL CATÁLOGO (mensaje VgEoqPlJ4eoT9g0muqbC: una recluta no sabía si el Archivista
+# Mayor era rara, épica o legendaria porque los textos solo nombraban las series I-IV). Un dato, un sitio: las frases del sobre, la
+# guía, la biblia y el álbum salen de CROMOS; nada de repetir a mano qué carta es de qué rareza.
+def rarezas_cromos_texto(html=False):
+    """«Comunes: …; raras: …; épicas: …; LEGENDARIAS: …» con el nombre de cada carta, tal como sale en el álbum."""
+    negrita = (lambda t: "<b>%s</b>" % t) if html else (lambda t: t)
+    partes = []
+    for r, plural in (("común", "Comunes"), ("rara", "Raras"), ("épica", "Épicas"), ("LEGENDARIA", "LEGENDARIAS")):
+        cs = [c for c in CROMOS if c[3] == r]
+        if not cs:
+            continue
+        nombres = ", ".join(c[1] + (" (%d de cada 100 sobres)" % c[4] if r == "LEGENDARIA" else "") for c in cs)
+        partes.append("%s (%d): %s" % (negrita(plural), len(cs), nombres))
+    return "; ".join(partes) + "."
+
 # ---------- vestuario: skins del personaje + héroes coleccionables (v3.16) ----------
 # DOS COSAS DISTINTAS, y conviene no mezclarlas:
 #   · SKINS. Tu personaje tiene 5 versiones de arte (RANGOS) que se desbloquean POR NIVEL. Antes se
@@ -3377,7 +3392,7 @@ IMG_RECOMPENSA = {
 
 RECOMPENSAS = [
  ("Sobre de cromos", PRECIO_SOBRE, 99,
-  "TRES cartas al azar de las 26 del álbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capitán, raros; el Recluta y la Estática, épicos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la caída de Vaeon, de niño a general.", 2, "cromo"),
+  "TRES cartas al azar de las %d del álbum (%d series). La rareza de cada una está escrita debajo de su carta en el álbum. %s La serie V cuenta la caída de Vaeon, de niño a general." % (len(CROMOS), len(set(c[2] for c in CROMOS)), rarezas_cromos_texto()), 2, "cromo"),
  # 2-dic · RETIRADA (TIENDA_RETIRADA, abajo): las repetidas se venden o se funden desde el álbum. 🔴 La fila se queda: el id de cada
  # recompensa es su posición (rec1, rec2…; motor/paquete.js) y quitarla correría las de debajo en todos los grupos.
  ("Cambiar 3 repetidos por un sobre", 0, 99,

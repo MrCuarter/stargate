@@ -944,7 +944,7 @@
       "nombre": "Sobre de cromos",
       "coste": 25,
       "maximo": 99,
-      "descripcion": "TRES cartas al azar de las 26 del álbum (5 series). Los tripulantes son comunes; los Ecos, NEBULA y el Capitán, raros; el Recluta y la Estática, épicos; y dos LEGENDARIOS: el General Vaeon y Ander Vaeon, la identidad del villano. La serie V cuenta la caída de Vaeon, de niño a general.",
+      "descripcion": "TRES cartas al azar de las 26 del álbum (5 series). La rareza de cada una está escrita debajo de su carta en el álbum. Comunes (10): Bran Okafor, Tomás Reyer, Sylla Bren, Amara Sol, Vera Khal, Joran Pike, Mara Voss, Noa Lieth, Ander, el niño que preguntaba, Ander, el aprendiz; Raras (10): Lena Reyer, Kel Bren, Los Copistas de Fôrge, Ilan Kesh, Los Niños de la Ruta Azul, Oren Vash, NEBULA, El Capitán, Ander, Archivista Mayor, La noche de la Estática; Épicas (3): El Recluta, La Estática, La relectura; LEGENDARIAS (3): General Vaeon (2 de cada 100 sobres), Ander Vaeon (1 de cada 100 sobres), El primer sello (1 de cada 100 sobres). La serie V cuenta la caída de Vaeon, de niño a general.",
       "desdeSemana": 2,
       "tipo": "cromo"
     },

@@ -599,6 +599,8 @@ img.av.marco-oro{border:2px solid var(--amber) !important;box-shadow:0 0 14px rg
 .serie-tit{margin:1.4em 0 .6em;font-family:'Unbounded';font-size:1rem;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .serie-tit em{font-family:'DMSans';font-style:normal;font-weight:400;color:var(--muted);font-size:.85rem}
 .serie-tit .tag{font-family:'DMSans';font-size:.75rem;letter-spacing:.08em;color:var(--teal);text-transform:uppercase}
+.album .rz{position:absolute;left:4px;top:4px;background:rgba(10,14,24,.82);color:#e8eefc;font-size:.68rem;font-weight:700;border-radius:6px;padding:1px 6px;text-transform:uppercase;letter-spacing:.03em}
+.album .c.rar .rz{color:#60d0ec}.album .c.epi .rz{color:#c9b4ff}.album .c.leg .rz{color:var(--amber)}
 .album .nx{position:absolute;right:4px;bottom:4px;background:var(--amber);color:#161006;font-size:.75rem;font-weight:800;border-radius:7px;padding:0 5px}
 
 /* v3.15 · álbum: sello de serie completa, contador de repetidos y racha de semanas */

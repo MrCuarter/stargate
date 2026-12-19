@@ -8,7 +8,7 @@ from _site_data import (FEEDBACK_M1_AULAS, NOVEDADES_SESION, MISIONES_ESPECIALES
                         V, yt, CRONO, GENIALLYS, GENIALLY_CARPETA, foro_por_semana,
                         PROCESO, PROCESO_CIFRAS, CASTING, DIRECTOR, BRAZOS,
                         PLAYLIST, HERO_MP4, HERO_POSTER, TABLERO_API, PLANTILLA_EPORTFOLIO,
-                        CROMOS, CROMO_SERIES, SERIES_ALBUM, MONEDA, RANGOS, NIVELES, XP_VIAJE, CREDITOS,
+                        CROMOS, rarezas_cromos_texto, CROMO_SERIES, SERIES_ALBUM, MONEDA, RANGOS, NIVELES, XP_VIAJE, CREDITOS,
                         RECOMPENSAS, IMG_RECOMPENSA, SEMANAS_PER, SEMANAS_CANJE_EXTRA, SEMANA_ARSENAL, DIAS_APERTURA_ANTES,
                         HEROES, HEROES_OCULTOS, AYUDA_RETOS, GANCHO_RETOS, EJEMPLOS_RETOS, ESCAPE_UNI, EVIDENCIA_RETOS, REFLEXION_RETOS, TOPE_RETOS_SEMANA, AVISO_RETOS_DIA, SESION_SECCIONES, ACTIVIDADES, EVALUACION, EVALUACION_EXAMEN, NOTA_FINAL, NOTA_FINAL_PUA, NOTA_EJEMPLO, EVALUACION_EXAMEN_PUA, RETOS_TIPO, CITAS_EPICAS, SESION_EMBARQUE, ASIGNATURA, BLOQUES_ASIGNATURA, TEMARIO, SESION_ACTIVIDAD, LECCIONES, LECCION_AULAS, HERRAMIENTAS_SESION, PRACTICA_EN_VIVO, MATRIZ_EN_VIVO, MATRIZ_PLANTILLA, INTELIGENCIAS, BLOOM, ORTOGRAFIA, CAPTURAS, IMG_RECOMPENSA, BONUS_PLANETA, BONUS_RACHA, BONUS_TUTORIAL, _AYUDA_DOC,
                         NOTA_MIN_PLANETAS, BONUS_SERIE, BONUS_ALBUM, BONUS_TRIPULACION, BONUS_PASE,
@@ -1055,9 +1055,7 @@ mundo olvida lo que sabía hacer.</p></div>
 <p class="lead">Cada carta trae retrato, historia breve, clase, atributos y cita. Regla de oro, y conviene
 decirla en clase: <b>la insignia se gana, el cromo se compra</b>. El relámpago da la <b>insignia</b> del
 tripulante; las <b>{len(CROMOS)} cartas del álbum salen únicamente de los sobres</b> ({[r[1] for r in RECOMPENSAS if r[5] == 'cromo' and r[1] > 0][0]} ◈, desde la semana 2), al azar
-y con rarezas: comunes los ocho tripulantes, raros los Ecos, NEBULA y
-el Capitán, épicos el Recluta y la Estática, y <b>LEGENDARIOS el General Vaeon</b> (2 % del sobre) y sobre todo
-<b>Ander Vaeon</b>, la carta de la identidad del villano: <b>1 de cada 100</b>, la más difícil del juego.
+y con rarezas. {rarezas_cromos_texto(True)} En el álbum, la rareza va escrita debajo de cada carta.
 Pulsa cualquiera para ampliar.</p>
 {cards_series_html}
 </div></section>
