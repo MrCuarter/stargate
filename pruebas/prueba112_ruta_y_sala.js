@@ -140,7 +140,7 @@ c(/let listo = !EN_SESION \|\| !TICKET \|\| ticketYaEnviado\(\);/.test(AL) && /f
   "🔴 se entra al marcar «Ya he hecho mi ticket» (al momento si ya ha empezado); sin ticket en la clase, directamente");
 c(/embedded=true/.test(AL) && /localStorage\.setItem\(TK, '1'\)/.test(AL), "   el ticket va dentro de la sala de espera (el formulario incrustado) y se recuerda enviado");
 c(/t: 'retoma'/.test(L("juegos/directo/proyector.js")) && /Reconectando/.test(L("juegos/directo/alumno.html")), "   se puede entrar tarde y reconectar sin perder lo que llevabas");
-c(/function diaAsedio\(s\)/.test(SES) && /st\.tipo==='PUA'\) return null/.test(SES) && AS.semana === 11 && AS.semana_pua === null, "🔴 el Asedio: semana 11 (y su resultado en la 12); en PUA no hay");
+c(/function diaAsedio\(s\)/.test(SES) && /st\.tipo==='PUA' \|\| !juegosVisibles\(\)\) return null/.test(SES) && AS.semana === 11 && AS.semana_pua === null, "🔴 el Asedio: semana 11 (y su resultado en la 12); en PUA no hay");
 c(JSON.stringify((AS.premios || [])[0]) === '["1.º",60,30]' && (AS.salon || []).length === 6, "   el escuadrón ganador, +60 xp y +30 ◈ a quien atacó; y seis categorías en el salón de héroes y heroínas");
 c(/function asedioCaja\(\)/.test(NAVE) && /function directoCaja\(\)/.test(NAVE) && /asedioCaja\(\)\+directoCaja\(\)/.test(NAVE), "   la Nave: el aviso del Asedio y la entrada al directo con código");
 const JG = global(SH, "SG_JUEGOS") || {};

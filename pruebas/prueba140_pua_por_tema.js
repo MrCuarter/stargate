@@ -53,10 +53,10 @@ console.log("\n  · Lo que publica el build es la regla de siempre, sobre el cal
 console.log("\n  · Cada reto, en la semana de su tema; REGULAR, como antes");
 {
   const malos = Object.keys(SEM_RETO.PUA).filter((id) => SEM_RETO.PUA[id] !== (PUA.find((s) => s.tema_n === temaDe[id]) || {}).sem);
-  c(Object.keys(SEM_RETO.PUA).length >= 19 && !malos.length, "🔴 PUA: cada reto se abre la semana en que empieza su tema («cada semana, todos los retos del tema»)", malos);
+  c(Object.keys(SEM_RETO.PUA).length === 8 && !malos.length, "🔴 PUA: cada reto se abre la semana en que empieza su tema (21-dic: uno por semana, el de la programación)", malos);
   c(Object.values(SEM_RETO.PUA).every((n) => n >= 1 && n <= 8), "   ninguno después de la 8 (antes, B5…B8 en la 9…14: no se abrían nunca)", SEM_RETO.PUA);
-  c(igual(SEM_RETO.PUA, { A0: 1, L0: 1, L1: 1, B1: 1, B2: 2, L2: 2, L3: 3, B3: 3, L4: 4, B4: 4, L5: 5, B5: 5, L6: 6, B6: 6, L7: 7, B7: 7, L8: 8, B8: 8, XS: 8 }),
-    "   los números: A0, L0, L1 y B1 la 1; …; L8, B8 y la batalla final (XS) la 8", SEM_RETO.PUA);
+  c(igual(SEM_RETO.PUA, { L1: 1, B1: 1, B2: 2, B3: 3, B4: 4, B5: 5, B6: 6, B7: 7 }),
+    "   los números (21-dic, PUA súper ligero): L1 y B1 la 1; B2…B7, cada uno en la suya; la 8, sin reto", SEM_RETO.PUA);
   c(!("X1" in SEM_RETO.PUA) && !("X2" in SEM_RETO.PUA) && !("S7" in SEM_RETO.PUA), "   las actividades (X1, X2) y el secreto (S7), sin candado, como en REGULAR");
   c(igual(SEM_RETO.REGULAR, { A0: 1, L0: 1, L1: 2, B1: 2, B2: 3, L2: 4, L3: 5, B3: 6, L4: 7, B4: 8, L5: 9, B5: 9, L6: 10, B6: 10, L7: 11, B7: 12, L8: 13, B8: 14, XS: 15 }),
     "🔴 REGULAR, exactamente igual que antes (los grupos vivos)", SEM_RETO.REGULAR);
@@ -70,7 +70,7 @@ console.log("\n  · La Nave cierra con esos números; la consola dice lo mismo")
     "; this.retoPorLanzar = retoPorLanzar;", ctx);
   const cerrado = (tipo, sem, id, ya) => { ctx.st.d.tipo = tipo; ctx.st.actual = sem; return ctx.retoPorLanzar(id, !!ya); };
   c(cerrado("PUA", 4, "B5") === 5 && cerrado("PUA", 5, "B5") === 0, "🔴 PUA: B5, cerrado en la semana 4 («la próxima semana») y abierto en la 5");
-  c(cerrado("PUA", 7, "B8") === 8 && cerrado("PUA", 8, "B8") === 0 && cerrado("PUA", 8, "XS") === 0, "   B8, abierto en la 8 (antes, nunca)");
+  c(cerrado("PUA", 6, "B7") === 7 && cerrado("PUA", 7, "B7") === 0, "   B7, abierto en la 7 (la 8 no tiene reto)");
   c(cerrado("PUA", 1, "L1") === 0 && cerrado("PUA", 1, "B2") === 2, "   L1, con su tema, la 1; B2, la 2");
   c(cerrado("PUA", 0, "B8") === 0 && cerrado("PUA", 2, "B8", true) === 0 && cerrado("PUA", 3, "X2") === 0, "   antes de empezar, nada cerrado; lo registrado, tampoco; X2, sin candado");
   c(cerrado("REGULAR", 8, "B5") === 9 && cerrado("REGULAR", 1, "L1") === 2 && cerrado("REGULAR", 2, "L1") === 0, "   REGULAR, como siempre: B5 en la 9, L1 en la 2");

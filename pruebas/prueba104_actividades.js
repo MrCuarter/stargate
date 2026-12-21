@@ -39,7 +39,7 @@ c(/^ACTIVIDADES = \[/m.test(DATOS), "   y viven en _site_data.py, en un solo sit
 // ── se monta el trozo de sesion.js que pinta las diapositivas, con sus ayudantes
 const entre = (a, b) => S.slice(S.indexOf(a), S.indexOf(b));
 const api = new Function(`
-  var RET = ${JSON.stringify(RETOS)}, ACTS = ${JSON.stringify(ACTS)}, SEMS = ${JSON.stringify(SEMS)};
+  var RET = ${JSON.stringify(RETOS)}, ACTS = ${JSON.stringify(ACTS)}, SEMS = ${JSON.stringify(SEMS)}, st = { tipo: "REGULAR" };   // 21-dic · idDeReto mira el tipo del grupo
   function semanas(){ return SEMS; }
   ${entre("function esc(s)", "function cargando(")}
   ${entre("function nucleo(txt){", "function badge(k)")}
@@ -73,7 +73,7 @@ c(ACTS[0].entrega === 5 && ACTS[1].entrega === 9 && JSON.stringify(ACTS[0].recue
   c(/var ac=actividadEnCurso\(\);/.test(NAVE) && /¡Esta es la semana! La <b>Actividad/.test(NAVE), "   y NEBULA lo recuerda (y en la semana de entrega: «¡esta es la semana!»)");
   c(/function diaEntrega\(s\)/.test(S) && /var en=diaEntrega\(s\); if\(en\) d\.push\(en\);/.test(S) && /entrega:'actividad'/.test(S),
     "   en la sesión: la diapositiva «La entrega» (sección «La misión mayor»)");
-  c(/window\.SG_ACTIVIDADES \|\| \[\]\)\.forEach\(function \(a\) \{/.test(CONS) && /se entrega " \+ \(e \? "el " \+ e\.texto/.test(CONS),
+  c(/window\.SG\.actividadesDe\(tipo\) : \(window\.SG_ACTIVIDADES \|\| \[\]\)\)\.forEach\(function \(a\) \{/.test(CONS) && /se entrega " \+ \(e \? "el " \+ e\.texto/.test(CONS),
     "   y en el Puente del docente, en el calendario de «Hoy toca»");
 }
 // 🔴 25-sep · LA PLANTILLA DE LA BITÁCORA. Norberto: «embébelo en una diapositiva en la semana 1, justo después de la Bitácora

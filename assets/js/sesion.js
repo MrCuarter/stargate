@@ -105,15 +105,13 @@
     var a=t.match(/actividad\s+(\d)/i);
     return a?('actividad '+a[1]):'';
   }
-  var _idx=null;
+  var _idx=null, _idxTipo=null;
   function idDeReto(txt){
-    if(!_idx){
-      _idx={};
-      (RET.REGULAR||[]).forEach(function(r){
-        var k=nucleo(r[1]); if(k&&!_idx[k]) _idx[k]=r[0];
-      });
-      // 29-sep · y los nombres propios del PUA (su XS es «La batalla final», que en PUA lanza la última sesión)
-      (RET.PUA||[]).forEach(function(r){
+    // 🔴 21-dic · primero el catálogo del tipo del grupo: en el PUA súper ligero, «Mide con método» es B5 (en REGULAR, L5)
+    var t=st.tipo==='PUA'?'PUA':'REGULAR';
+    if(!_idx||_idxTipo!==t){
+      _idx={}; _idxTipo=t;
+      (RET[t]||[]).concat(RET[t==='PUA'?'REGULAR':'PUA']||[]).forEach(function(r){
         var k=nucleo(r[1]); if(k&&!_idx[k]) _idx[k]=r[0];
       });
     }
@@ -430,9 +428,12 @@
    * fragmento está prohibido hasta que se gana con ese relámpago.
    */
   function diaTripulante(s){
-    var ls=(s.lanza||[]).map(function(txt){ return {txt:txt, id:idDeReto(txt)}; }).filter(function(r){ return /^L[1-8]$/.test(r.id); });
+    // 🔴 21-dic · en un PUA lo recupera el reto principal de su semana (`reto_pua` de su fragmento), no un relámpago
+    var FRP=st.tipo==='PUA'?(window.SG_FRAGMENTOS||[]).filter(function(f){ return f.reto_pua; }):[];
+    var nDe=function(id){ if(/^L[1-8]$/.test(id)) return id.slice(1); var f=FRP.filter(function(x){ return x.reto_pua===id; })[0]; return f?String(f.n):''; };
+    var ls=(s.lanza||[]).map(function(txt){ return {txt:txt, id:idDeReto(txt)}; }).filter(function(r){ return !!nDe(r.id); });
     if(!ls.length) return null;
-    var r=ls[0], n=r.id.slice(1), T=window.SG_TRIPULANTES||{}, k=Object.keys(T).filter(function(x){ return x.indexOf('P'+n+'_')===0; })[0], t=k&&T[k];
+    var r=ls[0], n=nDe(r.id), T=window.SG_TRIPULANTES||{}, k=Object.keys(T).filter(function(x){ return x.indexOf('P'+n+'_')===0; })[0], t=k&&T[k];
     if(!t) return null;
     /**
      * 2-oct · Y LLEGA BOCA ABAJO: «¿Quién es?». Sale una sola vez en todo el viaje (la semana de su relámpago), así que
@@ -451,7 +452,7 @@
       +'<p class="tp-lec"><b>Su lección:</b> '+esc(t.leccion)+'</p>'
       +(t.cita?'<blockquote class="tp-cita">«'+esc(t.cita)+'»</blockquote>':'')
       +'<div class="tp-frag"><img class=ico src=assets/img/iconos/p/candado.png alt><div><b>Su fragmento está prohibido</b> hasta que alguien lo recupere. '
-      +'Haz el relámpago <b>«'+esc(tituloReto(r.txt))+'»</b> y su vídeo se abrirá en tu Nave, en El Archivo. Solo lo ve quien lo gana.</div></div>'
+      +'Haz el '+(/^L/.test(r.id)?'relámpago':'reto')+' <b>«'+esc(tituloReto(r.txt))+'»</b> y su vídeo se abrirá en tu Nave, en El Archivo. Solo lo ve quien lo gana.</div></div>'
       +'</div></div></div></div>'};
   }
   function diaPortada(s, n){
@@ -1786,7 +1787,7 @@
    * grupo en grande (SG.entregaDe; sin grupo, «el último día de la semana N»), lo que vale y lo que se lleva al registrarla.
    */
   function diaEntrega(s){
-    var sem=Number(s.sem)||0; if(st.tipo==='PUA') return null;
+    var sem=Number(s.sem)||0;   // 21-dic · también en PUA (ACTS ya trae sus semanas: SG.actividadDe)
     var a=ACTS.filter(function(x){ return (x.recuerda||[]).indexOf(sem)>=0; })[0]; if(!a) return null;
     var S=window.SGSEMANAS, hoy=null;
     if(sem!==st.semHoy && S && st.inicio) hoy=S.fecha(S.inicioDeSemana(st.inicio, sem, st.pausas||[]));   // (otra semana: desde su lunes)
@@ -2091,9 +2092,8 @@
     semanas().forEach(function(x){
       var pl=Number(x.tema_n)?planeta(x.tema_n):null;
       o.push({v:String(x.sem), t:'Semana '+x.sem+(Number(x.tema_n)?' · Tema '+x.tema_n:'')+(pl?' · '+pl[1]:'')+(Number(x.sem)===hoy?' (esta semana)':'')});
-      if(window.SG_SES_ACT&&st.tipo!=='PUA') ACTS.forEach(function(a){ if(Number(a.sem)===Number(x.sem)) o.push({v:'a'+a.n, t:'La sesión de la Actividad '+a.n}); });
+      if(window.SG_SES_ACT) ACTS.forEach(function(a){ if(Number(a.sem)===Number(x.sem)) o.push({v:'a'+a.n, t:'La sesión de la Actividad '+a.n}); });
     });
-    if(window.SG_SES_ACT&&st.tipo==='PUA') ACTS.forEach(function(a){ o.push({v:'a'+a.n, t:'La sesión de la Actividad '+a.n}); });
     return o;
   }
   /** Lo que la rueda «Configurar diapositivas» necesita para enseñar ESTA clase de verdad (SG.CFGSESION, opción `diapos`). */
@@ -2296,7 +2296,7 @@
   var DIAS_L=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   function lunesDe(sem){ var S=window.SGSEMANAS; if(!S||!st.inicio) return null; try{ return S.fecha(S.inicioDeSemana(st.inicio, sem, st.pausas||[])); }catch(e){ return null; } }
   function fechaEntrega(a){
-    if(st.tipo==='PUA'||!(window.SG&&window.SG.entregaDe)||!st.inicio) return '';
+    if(!(window.SG&&window.SG.entregaDe)||!st.inicio) return '';
     var e=window.SG.entregaDe(a, st.inicio, st.pausas, lunesDe(1)); return e?e.texto:'';
   }
   function semanasEnLetra(){
@@ -3589,7 +3589,7 @@
             +(k===hoy?'<em>Esta semana</em>':k===viendo?'<em>La que estabas viendo</em>':'')
             +(abierta?'':'<img class="ico dif-candado" src="assets/img/iconos/p/candado.png" alt="">');
           // 26-sep · y detrás de su semana, la sesión de la actividad que se lanza en ella (en orden, como en la tira)
-          var acts=window.SG_SES_ACT&&st.tipo!=='PUA'?ACTS.filter(function(a){ return Number(a.sem)===k; }).map(function(a){ var ab=Number(a.sem)<=hoy;
+          var acts=window.SG_SES_ACT?ACTS.filter(function(a){ return Number(a.sem)===k; }).map(function(a){ var ab=Number(a.sem)<=hoy;
             var dn='<img class="ico dif-pl-i" src="assets/img/iconos/p/notas.png" alt=""><b>Actividad '+a.n+'</b><span>'+esc(a.titulo)+'</span>'
               +(st.act===Number(a.n)?'<em>La que estabas viendo</em>':'')+(ab?'':'<img class="ico dif-candado" src="assets/img/iconos/p/candado.png" alt="">');
             return ab?'<button type="button" class="dif-s dif-pres dif-act'+(st.act===Number(a.n)?' viendo':'')+'" data-dif-act="'+a.n+'">'+dn+'</button>'
@@ -3621,7 +3621,7 @@
       var t=Number(x.tema_n)||0;
       if(!g||g.t!==t){ g={t:t, x:x, items:[]}; grupos.push(g); }
       g.items.push({sem:Number(x.sem)});
-      if(window.SG_SES_ACT&&st.tipo!=='PUA') ACTS.forEach(function(a){ if(Number(a.sem)===Number(x.sem)) g.items.push({act:Number(a.n)}); });
+      if(window.SG_SES_ACT) ACTS.forEach(function(a){ if(Number(a.sem)===Number(x.sem)) g.items.push({act:Number(a.n)}); });
     });
     var on=function(it){ return it.act?st.act===it.act:(!st.pres&&!st.act&&it.sem===st.sem); };
     var chip=function(it){ return it.act
@@ -3631,8 +3631,6 @@
     return '<div class="sem-tira">'+(hayPresentacion()?'<button type="button" class="s pres'+(st.pres&&!st.act?' on':'')+'" data-pres="1" title="La presentación de la asignatura (sesión 1)">P</button>':'')
       +grupos.map(function(g){ return '<div class="sem-g'+(g.items.some(on)?' on':'')+'"><span class="sem-g-t">'+esc(nombre(g))+'</span>'
         +'<div class="sem-g-b">'+g.items.map(chip).join('')+'</div></div>'; }).join('')
-      // (en PUA las actividades van al final: sus semanas son las del calendario ordinario)
-      +(window.SG_SES_ACT&&st.tipo==='PUA'?ACTS.map(function(a){ return chip({act:Number(a.n)}); }).join(''):'')
       +'</div>';
   }
 
@@ -4329,6 +4327,9 @@
   function arrancar(d){
     if(d&&!d.error){
       st.tipo=(d.tipo||'REGULAR'); st.nombre=d.nombre||''; st.inicio=d.inicio||''; st.pausas=d.pausas||[];
+      // 21-dic · en un PUA, las actividades con las semanas de su programación y los textos de sus retos (RETOS_TIPO)
+      if(window.SG&&SG.actividadesDe) ACTS=SG.actividadesDe(st.tipo);
+      if(window.SG&&SG.textosPorTipo) SG.textosPorTipo(st.tipo);
       // 🔴 El tablero entero, no solo el tipo y la fecha. Norberto: «toda esta info es ORO y anima a
       // vencer». Y es verdad: el ranking, quién ha completado algo y qué habéis dicho en el ticket
       // son de este grupo y de nadie más — proyectarlos es lo que convierte una tabla en una clase.

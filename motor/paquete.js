@@ -331,6 +331,10 @@
                m.stargateBadges.some(function (b) { return d.requiere.indexOf(b) >= 0; });
       }).map(function (m) { return m.id; });
       if (!necesita.length) return;
+      // 🔴 21-dic · y si pide CINCO y el grupo no tiene cinco que la den, no existe: en el PUA súper ligero hay un solo
+      // relámpago (L1) y «Mano rápida» se habría ganado con él. Sin mínimo, basta con las que hay (Tripulación Cero, con los
+      // siete tripulantes que recupera un PUA; La liberación, con las dos actividades).
+      if (d.min && necesita.length < d.min) return;
       var camp = {
         id: "derivada" + (i + 1),
         order: 100 + i,

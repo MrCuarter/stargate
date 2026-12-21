@@ -23,7 +23,7 @@ c(/var fc=fragCerrado\(v\[0\]\); return fc\?'<div class="yt cerrado">'\+tapaFrag
 c(/var fc=fragCerrado\(x\[0\]\);/.test(REC) && /cine-mini-tapa/.test(REC), "   ni la tira de miniaturas del cine enseña su carátula");
 c(/\(fr&&llegada\?tapaFragmento\(fr\)/.test(REC), "   y en El Archivo, un fragmento de una semana futura no dice de quién es");
 c(/querySelectorAll\('\.yt\[data-id\]'\)/.test(REC), "   el candado no se cablea como un vídeo (no tiene id que reproducir)");
-c(/function nombreDeReto\(id\)/.test(REC) && /esc\(nombreDeReto\(f\.reto\)\)/.test(REC), "   y el candado nombra el reto por su nombre, no «A1»");
+c(/function nombreDeReto\(id\)/.test(REC) && /esc\(nombreDeReto\(r\)\)/.test(REC), "   y el candado nombra el reto por su nombre, no «A1»");
 
 // ── 2 · el ticket: presentación, 8 temas y final (la batería 99 lo prueba entero)
 c(/"p": "Presentación de la asignatura"/.test(L("_site_data.py")) && !/"a1":/.test((L("_site_data.py").match(/TICKET_TEMAS = \{[\s\S]*?\n\}/) || [""])[0]), "🔴 ticket: sin actividades, con la presentación");

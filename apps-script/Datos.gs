@@ -76,45 +76,25 @@ var RETOS_REGULAR = [
   // programación oficial de la asignatura. Aquí solo se le pone premio.
   ["XS","Reto «El simulacro del examen» (90 minutos de reloj)",["H7_listo-para-la-batalla"],300,8,15]
 ];
-// PUA: los mismos retos que REGULAR y con el mismo valor (desde el 23-sep): el tripulante lo recupera el relámpago también
-// aquí, así que el reto principal ya no carga con él (antes valía 300 xp y 55 ◈ por eso).
+// 🔴 21-dic-2026 · PUA «SÚPER LIGERO» (PER 19054 en adelante). Norberto, con la programación oficial corregida delante: «ahí debe
+// salir exactamente lo que vamos a hacer». Un reto por semana, y es la «experiencia en mi portfolio» de esa semana (nada que
+// no pida ya la programación): S1 la Bitácora con los recursos creados con IA (+ el relámpago de Bran, en clase), S2 el
+// videotutorial con Edpuzzle, S3 Genially, S4 Classroom o Sites, S5 Forms, S6 el juego digital, S7 la gamificación. La
+// semana 8, sin reto (RA/RV y la resolución de la Actividad 2); sin batalla final (las clases son de 60 minutos). Cada reto
+// principal recupera al tripulante de su planeta (su insignia P*, y con ella su fragmento: SG_FRAGMENTOS.reto_pua); Noa (8)
+// se abre para todos en la última semana. Hasta el 21-dic el PUA llevaba los mismos 22 retos que REGULAR: no había ningún
+// grupo PUA en marcha, así que no cambia nada a nadie. Los textos que cambian, en RETOS_TIPO de _site_data.py.
 var RETOS_PUA = [
-  // v3.39 · el clásico que faltaba (30-ago): presentarse a la tripulación. Da la insignia de NEBULA.
-  ["A0","Reto «Preséntate a tu tripulación» (vídeo de 60 s)",["E1_nebula"],100,1],
-  // 🔴 23-sep · DE 27 RETOS A 20, TODOS PRÁCTICOS (Norberto: «docentes en activo, con familia y otras cuatro asignaturas
-  // a la vez… antes esta asignatura tenía ocho retos y ahora tiene 27. Nos hemos pasado»). Por tema, DOS:
-  //   · el RELÁMPAGO (L*), en clase, nace de la pregunta de su clase y RECUPERA AL TRIPULANTE (su insignia y su
-  //     fragmento). Se hace en directo, con el cronómetro del aula, y quien no pudo venir lo hace esa semana;
-  //   · el RETO PRINCIPAL (B*), en casa: la «experiencia del portfolio» que marca el calendario oficial.
-  // Fôrge lleva un relámpago más (L0, la clase 2). Los Reto A (A1-A8) desaparecen: su tripulante pasa al relámpago.
-  // La columna 6 es la semana del relámpago: la de su clase en el calendario oficial.
-  ["L0","Reto relámpago «La hoja de ruta» (tu programación didáctica)",[],60,1,1],
   ["L1","Reto relámpago «Del boceto a la forja» (recupera a Bran)",["P1_bran","R1_la-chispa"],100,1,2],
   ["B1","Reto principal «La Bitácora en marcha» (tu ePortfolio)",["R0_bitacora-en-marcha"],250,1],
   ["X1","Actividad 1 entregada (imagen con IA)",["H2_primera-forja","E2_capitan"],500,1],
-  ["L2","Reto relámpago «El vídeo que pregunta» (recupera a Tomás)",["P2_tomas"],100,2,4],
-  ["B2","Reto principal «El eco que enseña» (tu videotutorial)",["R2_el-eco-que-ensena"],250,2],
-  ["L3","Reto relámpago «Dos senderos» (recupera a Sylla)",["P3_sylla"],100,3,5],
-  ["B3","Reto principal «El itinerario» (refuerzo y ampliación en Genially)",["R3_la-matriz"],250,3],
+  ["B2","Reto principal «El eco que enseña» (tu videotutorial con Edpuzzle)",["R2_el-eco-que-ensena","P2_tomas"],250,2],
+  ["B3","Reto principal «El itinerario» (refuerzo y ampliación en Genially)",["R3_la-matriz","P3_sylla"],250,3],
   ["X2","Actividad 2 entregada (paisaje de aprendizaje)",["H3_cartografo"],500,3],
-  ["L4","Reto relámpago «Abre el canal» (recupera a Amara)",["P4_amara"],100,4,7],
-  ["B4","Reto principal «El entorno de aula» (Classroom o Sites)",["R4_entorno-de-aula"],250,4],
-  ["L5","Reto relámpago «Mide con método» (recupera a Vera)",["P5_vera"],100,5,9],
-  ["B5","Reto principal «Tu centro de recursos» (web abierta + rúbrica)",["R5_bitacora-medida"],250,5],
-  ["L6","Reto relámpago «Encuentra el juego» (recupera a Joran)",["P6_joran"],100,6,10],
-  ["B6","Reto principal «El juego» (juego digital)",["R6_el-juego"],250,6],
-  ["L7","Reto relámpago «Un porqué» (recupera a Mara)",["P7_mara"],100,7,11],
-  ["B7","Reto principal «La microgamificación»",["R7_microgamificacion"],250,7],
-  // v3.41 · el huevo de Pascua: un enlace oculto en la presentación de Vínculo lleva a un
-  // enigma; la palabra secreta del final es la evidencia (el formulario la valida solo).
-  ["S7","Reto secreto «El Escape UNI»",["E3_vaeon"],150,7],
-  ["L8","Reto relámpago «El QR» (recupera a Noa)",["P8_noa"],100,8,13],
-  ["B8","Reto principal «El último umbral» (tu Bitácora publicada)",["R8_ultimo-umbral"],250,8],
-  // 16-sep · el simulacro. La clase 20 de la semana 15 ya se llama «Simulacro del examen» en la
-  // programación oficial de la asignatura. Aquí solo se le pone premio.
-  // 🔴 28-sep · EN PUA NO HAY EXAMEN, pero se lucha contra la Estática (Norberto: «En vez de simulacro de examen ponle otro
-  // nombre»). El mismo reto (XS, la misma insignia y el mismo valor), con su nombre: la batalla final.
-  ["XS","Reto «La batalla final» (90 minutos contra la Estática)",["H7_listo-para-la-batalla"],300,8,15]
+  ["B4","Reto principal «El entorno de aula» (Classroom o Sites)",["R4_entorno-de-aula","P4_amara"],250,4],
+  ["B5","Reto principal «Mide con método» (Google Forms)",["R5_bitacora-medida","P5_vera"],250,5],
+  ["B6","Reto principal «El juego» (juego digital)",["R6_el-juego","P6_joran"],250,6],
+  ["B7","Reto principal «La microgamificación»",["R7_microgamificacion","P7_mara"],250,7]
 ];
 // BONUS-INICIO · Los genera _build_site.py desde _site_data.py: NO editar a mano.
 var BONUS_PLANETA = {"xp": 150, "creditos": 40};
@@ -357,7 +337,7 @@ var NIVELES = [   // [nivel, xp REGULAR, rango de arte 1-5, titulo]
   [9,3850,4,"Comandante de flota"],
   [10,4650,5,"Leyenda de la Cero"]
 ];
-var XP_VIAJE = {"REGULAR": 5260, "PUA": 5260};
+var XP_VIAJE = {"REGULAR": 5260, "PUA": 3550};
 var CREDITOS = {"reclutamiento": 20, "retoA": 20, "retoB": 50, "retoB_pua": 50, "actividad": 100, "final": 100, "derivada": 60, "relampago": 20, "simulacro": 60};
 // Calendario del PER: los formularios abren el primer dia de la semana 1, el registro
 // de misiones cierra al acabar la ultima semana y el canje aguanta una semana mas.

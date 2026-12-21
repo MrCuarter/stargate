@@ -367,7 +367,7 @@ HITO=[("H1_reclutamiento","Reclutamiento","Aceptas la misión (Sem. 1)"),
 ("H4_tripulacion-cero","Tripulación Cero","Recuperas a los 8 personajes"),
 ("H5_la-liberacion","La Liberación","Completas y publicas la Bitácora"),
 ("H6_mano-rapida","Mano rápida","Cinco relámpagos de los ocho planetas"),
-("H7_listo-para-la-batalla","Listo para la batalla","Superas el simulacro del examen (en PUA, la batalla final)")]
+("H7_listo-para-la-batalla","Listo para la batalla","Superas el simulacro del examen (no existe en PUA)")]
 # 24-sep · cuántas insignias y cuántos vídeos hay: se CUENTAN (decían «24» y «17» en varias páginas; hoy son más)
 N_INSIGNIAS = len(PERS) + len(ESP) + len(RETO) + len(HITO)
 CARDS=[c[0] for c in CROMOS]                       # el álbum manda: 26 cartas en 5 series
@@ -1922,12 +1922,12 @@ canjeable</b> no son lo mismo y no deben compartir marcador.</p>
 <div class="card"><h3><img class=ico src=assets/img/iconos/p/estrella.png alt> Los xp — el viaje</h3><p class="small"><b>Solo suben. No se gastan nunca.</b>
 Miden lo que el recluta ha recorrido: marcan su <b>nivel</b> (del 1 al 10), su puesto en el ranking y hacen
 <b>evolucionar a su personaje</b>. Comprar cromos no le baja de nivel: lo que ha aprendido no se devuelve.</p>
-<p class="small">Reclutamiento {_ECO["xp"]["alta"]} · {XP_LINEA}. Viaje completo = <b>{_mil(XP_VIAJE["REGULAR"])} xp</b> (PUA: los mismos retos,
+<p class="small">Reclutamiento {_ECO["xp"]["alta"]} · {XP_LINEA}. Viaje completo = <b>{_mil(XP_VIAJE["REGULAR"])} xp</b> (PUA: un reto por semana, los de su programación,
 {_mil(XP_VIAJE["PUA"])} xp). Los xp <b>no son nota</b>.</p></div>
 <div class="card"><h3>◈ Los créditos — el bolsillo</h3><p class="small"><b>Es lo único que se descuenta.</b>
 Se ganan con el mismo trabajo que da xp, pero en otra escala, y se gastan en el canje. Cuando un recluta
 compra un sobre de cromos pierde créditos, no progreso.</p>
-<p class="small">Reclutamiento {_ECO["cr"]["alta"]} ◈ · {CR_LINEA} (en PUA, el simulacro es la batalla final).
+<p class="small">Reclutamiento {_ECO["cr"]["alta"]} ◈ · {CR_LINEA} (en PUA no hay simulacro ni batalla final).
 Un viaje completo da <b>{CRED_VIAJE["REGULAR"]} ◈</b> (PUA: {CRED_VIAJE["PUA"]} ◈). Todo lo cosmético del catálogo
 cuesta {COSMETICO} ◈: <b>hay que elegir</b>, y esa elección es la mitad de la gracia.</p></div>
 </div>
@@ -1986,7 +1986,7 @@ BADGE_INFO = {
  # La «tarea» de R0 la pone el bucle de abajo (el enunciado de B1).
  "R0_bitacora-en-marcha":{"nombre":"La Bitácora en marcha","tipo":"Insignia de reto","como":"Completando el reto principal del Tema 1.","cuando":"Tema 1 · Fôrge","tarea":""},
  "H6_mano-rapida":{"nombre":"Mano rápida","tipo":"Insignia de hito","como":"Se otorga sola al completar cinco de los ocho relámpagos de los planetas (del Tema 1 al 8).","cuando":"A lo largo del viaje","tarea":"Los relámpagos se hacen en clase, en quince minutos. Cinco de los ocho bastan: quien no pudo venir a una clase hace el suyo esa misma semana."},
- "H7_listo-para-la-batalla":{"nombre":"Listo para la batalla","tipo":"Insignia de hito","como":"Completando el reto «El simulacro del examen» (en PUA, «La batalla final»).","cuando":"Clase de repaso (la última semana)","tarea":"Noventa minutos de reloj para resolver un caso como el del examen: una plataforma con su portada, su logo, dos módulos y tres productos digitales, y la lista de comprobación repasada delante de todos."},
+ "H7_listo-para-la-batalla":{"nombre":"Listo para la batalla","tipo":"Insignia de hito","como":"Completando el reto «El simulacro del examen» (en PUA no existe).","cuando":"Clase de repaso (la última semana)","tarea":"Noventa minutos de reloj para resolver un caso como el del examen: una plataforma con su portada, su logo, dos módulos y tres productos digitales, y la lista de comprobación repasada delante de todos."},
 }
 # 🔴 15-sep · «QUÉ HAY QUE HACER» DE LAS INSIGNIAS DE RETO = EL ENUNCIADO DEL RETO. Estaba escrito a mano aquí, una
 # segunda copia de cada reto, y ya discrepaba (la de Vera pedía «un indicador observable» cuando el reto pedía otra cosa).
@@ -2894,6 +2894,35 @@ window.SG.pers = function(cb){
 })();
 
 /**
+ * 🔴 21-dic · UNA ACTIVIDAD, EN SU TIPO DE GRUPO. En un PUA, la Actividad 1 se presenta en la semana 2 y se entrega el domingo de
+ * la 5; la 2, en la 5 y el domingo de la 7 (la programación oficial del PER 19054): son las de `pua` en ACTIVIDADES
+ * (_site_data.py), que se ponen encima. La Nave, la consola y la sesión piden la actividad con esto, nunca SG_ACTIVIDADES a pelo.
+ */
+window.SG.actividadDe = function (a, tipo) {
+  return (a && tipo === "PUA" && a.pua) ? Object.assign({}, a, a.pua) : a;
+};
+window.SG.actividadesDe = function (tipo) {
+  return (window.SG_ACTIVIDADES || []).map(function (a) { return window.SG.actividadDe(a, tipo); });
+};
+/**
+ * 🔴 21-dic · LOS TEXTOS DE UN RETO, EN SU TIPO DE GRUPO (RETOS_TIPO de _site_data.py, encima de SG_AYUDA_RETOS y
+ * SG_GANCHO_RETOS). La Nave y la consola la llamaban desde el 28-sep, pero no existía: un PUA veía los textos de REGULAR. Guarda
+ * los de REGULAR la primera vez, así que se puede llamar con un tipo y luego con otro.
+ */
+window.SG.textosPorTipo = function (tipo) {
+  var A = window.SG_AYUDA_RETOS, G = window.SG_GANCHO_RETOS, T = (window.SG_RETOS_TIPO || {})[tipo] || {};
+  var base = window.SG._textosRegular || (window.SG._textosRegular = { a: Object.assign({}, A || {}), g: Object.assign({}, G || {}) });
+  [[A, base.a], [G, base.g]].forEach(function (p) {
+    if (!p[0]) return;
+    Object.keys(p[0]).forEach(function (k) { delete p[0][k]; });
+    Object.assign(p[0], p[1]);
+  });
+  Object.keys(T).forEach(function (id) {
+    if (A && T[id].ayuda) A[id] = T[id].ayuda;
+    if (G && T[id].gancho) G[id] = T[id].gancho;
+  });
+};
+/**
  * 🔴 25-sep · CUÁNDO SE ENTREGA UNA ACTIVIDAD. Norberto: «la actividad 1 se entrega siempre el último día de la semana 5 y la
  * actividad 2 el último día de la semana 9» (con el grupo del 5-oct: viernes 6-nov y viernes 4-dic, como la programación
  * oficial). El último día lectivo (el quinto) de esa semana DEL GRUPO, con sus pausas, a las 23:59. Un sitio para la Nave,
@@ -2901,7 +2930,8 @@ window.SG.pers = function(cb){
  */
 window.SG.entregaDe = function (a, inicio, pausas, hoy) {
   var S = window.SGSEMANAS; if (!a || !a.entrega || !inicio || !S) return null;
-  var d = S.fecha(S.inicioDeSemana(inicio, a.entrega, pausas || [])); d.setDate(d.getDate() + 4); d.setHours(23, 59, 0, 0);
+  // 21-dic · `dia`: días desde el lunes (en un PUA, el domingo: 6, como la programación oficial); sin él, el viernes
+  var d = S.fecha(S.inicioDeSemana(inicio, a.entrega, pausas || [])); d.setDate(d.getDate() + (a.dia != null ? Number(a.dia) : 4)); d.setHours(23, 59, 0, 0);
   var DS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
       MS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var h = hoy ? new Date(hoy) : new Date(); h.setHours(0, 0, 0, 0);
@@ -4067,7 +4097,9 @@ def _aporta(txt):
     m = _re.search(r"\*\*(.+?)\*\*", txt or "")
     return (m.group(1) if m else (txt or "")).strip().rstrip(".")
 _ACT_NAVE = [dict({k: a[k] for k in ("clave", "n", "orden", "reto", "tema", "sem", "entrega", "recuerda", "resuelve", "puntos", "planeta", "lema", "titulo")},
-                  retos=[[r[0], _aporta(r[1])] for r in a.get("retos", [])])
+                  retos=[[r[0], _aporta(r[1])] for r in a.get("retos", [])],
+                  # 21-dic · y su versión PUA (SG.actividadDe la pone encima en un grupo PUA)
+                  **({"pua": dict(a["pua"], retos=[[r[0], _aporta(r[1])] for r in a["pua"].get("retos", [])])} if a.get("pua") else {}))
              for a in ACTIVIDADES]
 _EJ_NAVE = {k: {"titulo": v.get("titulo", "")} for k, v in EJEMPLOS_RETOS.items() if k != "S7" and (v.get("texto") or v.get("enlace"))}
 # 🔴 23-sep · La explicación de cada reto se CALCULA desde el documento maestro (y no se lee del bloque AYUDA_RETOS de
@@ -4096,8 +4128,8 @@ RETOS_REGULAR=[(r["id"], r["titulo"]) for r in json.load(open(os.path.join(HERE,
 # 26-sep · y lo que da cada reto (sus insignias y sus xp), del mismo catálogo: la sesión lo necesita para la entrega y las
 # actividades (SG_RETOS de la sesión solo lleva id y nombre, y la insignia de la actividad no salía)
 RETO_PREMIO={r["id"]: [r.get("insignias") or [], r.get("xp") or 0, r.get("tema") or 0] for r in json.load(open(os.path.join(HERE, "motor", "catalogo.json"), encoding="utf-8"))["retos"]["REGULAR"]}
-# 23-sep · PUA lleva los mismos retos que REGULAR, con el mismo valor. 28-sep · y con su nombre: sale de SU lista del catálogo
-# (en PUA, el reto de los 90 minutos es «La batalla final»: no hay examen del que hacer simulacro)
+# PUA: sale de SU lista del catálogo (21-dic: el PUA «súper ligero», un reto por semana, los de la programación oficial; sin
+# batalla final. Hasta entonces llevaba los mismos retos que REGULAR)
 RETOS_PUA=[(r["id"], r["titulo"]) for r in json.load(open(os.path.join(HERE, "motor", "catalogo.json"), encoding="utf-8"))["retos"]["PUA"] if r["id"] != "H1"]
 """
 🔴 20-sep · LOS FRAGMENTOS SE GANAN. Norberto: «cuando completen la misión que corresponde a un personaje, además de
@@ -4114,6 +4146,9 @@ Si algún día se renombra un personaje en un sitio y no en el otro, el build lo
 def _tema_n(tema):
     m = __import__("re").search(r"Tema (\d)", str(tema or ""))
     return int(m.group(1)) if m else 0
+
+# 21-dic · las insignias de cada reto de un PUA (para saber qué reto recupera a cada tripulante)
+_INS_PUA = {r["id"]: (r.get("insignias") or []) for r in json.load(open(os.path.join(HERE, "motor", "catalogo.json"), encoding="utf-8"))["retos"]["PUA"]}
 
 def _fragmentos():
     import re as _re
@@ -4141,8 +4176,14 @@ def _fragmentos():
             # 🔴 24-sep · el epílogo (sin reto, en la semana sin tema) es el DESENLACE: se abre tras la batalla, cuando acaba
             # el viaje (la semana siguiente a la última). La Nave lo abre al llegar al final (estado «fin»), también en PUA.
             if not reto and not tema: publica = s["sem"] + 1
+            # 🔴 21-dic · EN UN PUA, EL RETO QUE RECUPERA AL TRIPULANTE es el que da su insignia (P*): el reto principal de su
+            # semana (RETOS_PUA de Datos.gs). Sin él (Noa, el 8: la última semana no tiene reto), se abre para todos en la
+            # última semana del PUA (`publica_pua`). La Nave mira `reto_pua` en un PUA (recluta.js → fragAbierto).
+            ins = [b for b in (RETO_PREMIO.get(reto, [[]])[0] or []) if b.startswith("P")] if reto else []
+            reto_pua = next((rid for rid, b in _INS_PUA.items() if ins and ins[0] in b), "")
             out.append({"n": n, "id": v["id"], "titulo": v["titulo"], "personaje": quien,
                         "reto": reto, "sem": s["sem"], "tema": tema, "publica": publica,
+                        "reto_pua": reto_pua if reto else "", "publica_pua": SEMANAS_PER["PUA"] if (reto and not reto_pua) else 0,
                         "nota": cuando})
     return sorted(out, key=lambda x: x["n"])
 
@@ -4173,7 +4214,9 @@ SEMANAS_JSON = json.dumps([{
   # 23-sep · la pregunta de cada clase (calendario oficial): abre la sesión con el comandante del docente
   "preguntas": [list(q) for q in s.get("preguntas", [])],
   # 29-sep · lo que cambia en un PUA (la semana del repaso, que en PUA va en la última sesión: calendario.js → semanasPua)
-  **({"pua": dict(s["pua"], videos=[[{"id": yt(c)["id"], "titulo": yt(c)["titulo"]}, cuando] for c, cuando in s["pua"]["videos"]])} if s.get("pua") else {})}
+  **({"pua": dict(s["pua"], videos=[[{"id": yt(c)["id"], "titulo": yt(c)["titulo"]}, cuando] for c, cuando in s["pua"]["videos"]])} if s.get("pua") else {}),
+  # 21-dic · la programación oficial del PUA, semana a semana (_site_data.py → _PUA_SEMANAS; calendario.js → semanasPua)
+  **({"pua_sem": s["pua_sem"]} if s.get("pua_sem") else {})}
   for s in CRONO], ensure_ascii=False)
 
 """
@@ -4222,7 +4265,10 @@ def _semanas_pua():
             if not ultimo: continue
             t, s = ultimo, dict(s, **(s.get("pua") or {}))
         por_tema.setdefault(t, []).append(s)
-    return [{"sem": i + 1, "tema_n": t, "lanza": [x for s in por_tema[t] for x in (s.get("lanza") or [])]}
+    # 21-dic · y encima, la programación del PUA (`pua_sem`, como calendario.js)
+    def _ps(t): return next((s["pua_sem"] for s in por_tema[t] if s.get("pua_sem")), {})
+    return [{"sem": i + 1, "tema_n": t,
+             "lanza": _ps(t).get("lanza", [x for s in por_tema[t] for x in (s.get("lanza") or [])])}
             for i, t in enumerate(sorted(por_tema))]
 
 SEM_RETO_JSON = json.dumps({"REGULAR": _sem_de_reto(RETOS_REGULAR), "PUA": _sem_de_reto(RETOS_PUA, _semanas_pua())}, ensure_ascii=False)

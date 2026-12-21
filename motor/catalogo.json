@@ -226,24 +226,6 @@
     ],
     "PUA": [
       {
-        "id": "A0",
-        "titulo": "Reto «Preséntate a tu tripulación» (vídeo de 60 s)",
-        "insignias": [
-          "E1_nebula"
-        ],
-        "xp": 100,
-        "tema": 1,
-        "semana": 0
-      },
-      {
-        "id": "L0",
-        "titulo": "Reto relámpago «La hoja de ruta» (tu programación didáctica)",
-        "insignias": [],
-        "xp": 60,
-        "tema": 1,
-        "semana": 1
-      },
-      {
         "id": "L1",
         "titulo": "Reto relámpago «Del boceto a la forja» (recupera a Bran)",
         "insignias": [
@@ -276,40 +258,22 @@
         "semana": 0
       },
       {
-        "id": "L2",
-        "titulo": "Reto relámpago «El vídeo que pregunta» (recupera a Tomás)",
-        "insignias": [
-          "P2_tomas"
-        ],
-        "xp": 100,
-        "tema": 2,
-        "semana": 4
-      },
-      {
         "id": "B2",
-        "titulo": "Reto principal «El eco que enseña» (tu videotutorial)",
+        "titulo": "Reto principal «El eco que enseña» (tu videotutorial con Edpuzzle)",
         "insignias": [
-          "R2_el-eco-que-ensena"
+          "R2_el-eco-que-ensena",
+          "P2_tomas"
         ],
         "xp": 250,
         "tema": 2,
         "semana": 0
       },
       {
-        "id": "L3",
-        "titulo": "Reto relámpago «Dos senderos» (recupera a Sylla)",
-        "insignias": [
-          "P3_sylla"
-        ],
-        "xp": 100,
-        "tema": 3,
-        "semana": 5
-      },
-      {
         "id": "B3",
         "titulo": "Reto principal «El itinerario» (refuerzo y ampliación en Genially)",
         "insignias": [
-          "R3_la-matriz"
+          "R3_la-matriz",
+          "P3_sylla"
         ],
         "xp": 250,
         "tema": 3,
@@ -326,124 +290,48 @@
         "semana": 0
       },
       {
-        "id": "L4",
-        "titulo": "Reto relámpago «Abre el canal» (recupera a Amara)",
-        "insignias": [
-          "P4_amara"
-        ],
-        "xp": 100,
-        "tema": 4,
-        "semana": 7
-      },
-      {
         "id": "B4",
         "titulo": "Reto principal «El entorno de aula» (Classroom o Sites)",
         "insignias": [
-          "R4_entorno-de-aula"
+          "R4_entorno-de-aula",
+          "P4_amara"
         ],
         "xp": 250,
         "tema": 4,
         "semana": 0
       },
       {
-        "id": "L5",
-        "titulo": "Reto relámpago «Mide con método» (recupera a Vera)",
-        "insignias": [
-          "P5_vera"
-        ],
-        "xp": 100,
-        "tema": 5,
-        "semana": 9
-      },
-      {
         "id": "B5",
-        "titulo": "Reto principal «Tu centro de recursos» (web abierta + rúbrica)",
+        "titulo": "Reto principal «Mide con método» (Google Forms)",
         "insignias": [
-          "R5_bitacora-medida"
+          "R5_bitacora-medida",
+          "P5_vera"
         ],
         "xp": 250,
         "tema": 5,
         "semana": 0
-      },
-      {
-        "id": "L6",
-        "titulo": "Reto relámpago «Encuentra el juego» (recupera a Joran)",
-        "insignias": [
-          "P6_joran"
-        ],
-        "xp": 100,
-        "tema": 6,
-        "semana": 10
       },
       {
         "id": "B6",
         "titulo": "Reto principal «El juego» (juego digital)",
         "insignias": [
-          "R6_el-juego"
+          "R6_el-juego",
+          "P6_joran"
         ],
         "xp": 250,
         "tema": 6,
         "semana": 0
       },
       {
-        "id": "L7",
-        "titulo": "Reto relámpago «Un porqué» (recupera a Mara)",
-        "insignias": [
-          "P7_mara"
-        ],
-        "xp": 100,
-        "tema": 7,
-        "semana": 11
-      },
-      {
         "id": "B7",
         "titulo": "Reto principal «La microgamificación»",
         "insignias": [
-          "R7_microgamificacion"
+          "R7_microgamificacion",
+          "P7_mara"
         ],
         "xp": 250,
         "tema": 7,
         "semana": 0
-      },
-      {
-        "id": "S7",
-        "titulo": "Reto secreto «El Escape UNI»",
-        "insignias": [
-          "E3_vaeon"
-        ],
-        "xp": 150,
-        "tema": 7,
-        "semana": 0
-      },
-      {
-        "id": "L8",
-        "titulo": "Reto relámpago «El QR» (recupera a Noa)",
-        "insignias": [
-          "P8_noa"
-        ],
-        "xp": 100,
-        "tema": 8,
-        "semana": 13
-      },
-      {
-        "id": "B8",
-        "titulo": "Reto principal «El último umbral» (tu Bitácora publicada)",
-        "insignias": [
-          "R8_ultimo-umbral"
-        ],
-        "xp": 250,
-        "tema": 8,
-        "semana": 0
-      },
-      {
-        "id": "XS",
-        "titulo": "Reto «La batalla final» (90 minutos contra la Estática)",
-        "insignias": [
-          "H7_listo-para-la-batalla"
-        ],
-        "xp": 300,
-        "tema": 8,
-        "semana": 15
       }
     ]
   },
@@ -726,7 +614,7 @@
     "H7_listo-para-la-batalla": {
       "nombre": "Listo para la batalla",
       "tipo": "Insignia de hito",
-      "como": "Completando el reto «El simulacro del examen» (en PUA, «La batalla final»).",
+      "como": "Completando el reto «El simulacro del examen» (en PUA no existe).",
       "cuando": "Clase de repaso (la última semana)",
       "tarea": "Noventa minutos de reloj para resolver un caso como el del examen: una plataforma con su portada, su logo, dos módulos y tres productos digitales, y la lista de comprobación repasada delante de todos."
     }
@@ -864,7 +752,7 @@
   "xpReclutamiento": 100,
   "xpViaje": {
     "REGULAR": 5260,
-    "PUA": 5260
+    "PUA": 3550
   },
   "semanas": {
     "REGULAR": 15,

@@ -50,7 +50,9 @@ c(viejo.reclutas.length === 3, "el motor viejo ve a los tres reclutas");
 // Se construyen los documentos a partir del MISMO tablero viejo: los xp, los créditos y las fechas
 // no se recalculan aquí, se copian. Así la comparación mide el traductor, no una segunda
 // implementación de la aritmética que podría equivocarse igual en los dos sitios.
-const p = paquete({ id: PER, nombre: o.nombre, tipo: o.tipo, inicio: o.inicio,
+// 21-dic · sin pausas, como el motor viejo: el nuevo congela la Navidad de serie (festivosUNIR) y el viejo no sabe de pausas, así
+// que en Navidad la semana en curso y los cierres salían distintos. Aquí se mide el traductor, no el calendario.
+const p = paquete({ id: PER, nombre: o.nombre, tipo: o.tipo, inicio: o.inicio, pausas: [],
                     referente: "norberto@unir.net",
                     docentes: E.DOCENTES_DEMO.map(d => ({ nombre: d.nombre, correo: d.correo, rol: d.rol })) }, cat);
 const perfiles = [], privados = {};
@@ -221,8 +223,10 @@ igual(pua.proyecto.stargate.semanas, cat.semanas.PUA, "un PUA dura las semanas d
 const arsPua = pua.recompensas.filter(r => r.stargateTipo === "nota")[0];
 c(arsPua.stargateSemana <= cat.semanas.PUA,
   "🔴 el Arsenal se abre DENTRO del curso corto (semana " + arsPua.stargateSemana + " de " + cat.semanas.PUA + ")");
-c(pua.proyecto.levelSystem[9].xpRequired === p.proyecto.levelSystem[9].xpRequired,
-  "y llegar a Leyenda cuesta lo mismo en PUA: mismos retos, mismo valor (desde el 23-sep)");
+// 21-dic · el PUA «súper ligero» tiene menos retos (los de la programación): Leyenda cuesta lo mismo EN PROPORCIÓN al viaje
+const _rL = pua.proyecto.levelSystem[9].xpRequired / p.proyecto.levelSystem[9].xpRequired;
+c(Math.abs(_rL - cat.xpViaje.PUA / cat.xpViaje.REGULAR) < 0.02,
+  "y llegar a Leyenda cuesta en PUA lo mismo en proporción a su viaje (" + pua.proyecto.levelSystem[9].xpRequired + " de " + cat.xpViaje.PUA + ")");
 
 // ------------------------------------------------------------------ i) los dos identificadores
 // 🔴 Esto casi se cuela en producción. Las colecciones de GamificaPro son comunes a todos los

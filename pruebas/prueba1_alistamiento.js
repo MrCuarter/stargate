@@ -83,8 +83,9 @@ const tp = G2.tablero_("pua-banco", true).reclutas[0];
 // 16-sep · el tema 1 de PUA trae también sus relámpagos (23-sep: L0 «La hoja de ruta», 60 xp, y L1, 100 xp, que recupera a Bran;
 // 20 ◈ cada uno). El planeta se cierra sin ellos
 // —es voluntario—, pero aquí se marcan TODOS los del tema, así que suma.
-igual(tp.xp, 100 + 100 + 250 + 60 + 100 + 500 + G2.BONUS_PLANETA.xp, "PUA: reclutamiento + A0 + B1 + L0 + L1 + X1 + planeta completo");
-igual(tp.creditos_ganados, 20 + 20 + 50 + 20 + 20 + 100 + G2.BONUS_PLANETA.creditos, "PUA: el reto principal vale 50 créditos (como en REGULAR), cada relámpago 20 (L0 y L1), más A0 y el bonus");
+// 21-dic · PUA «súper ligero» (la programación oficial): en el tema 1, L1, B1 y X1 (sin A0 ni L0)
+igual(tp.xp, 100 + 250 + 100 + 500 + G2.BONUS_PLANETA.xp, "PUA: reclutamiento + B1 + L1 + X1 + planeta completo");
+igual(tp.creditos_ganados, 20 + 50 + 20 + 100 + G2.BONUS_PLANETA.creditos, "PUA: el reto principal vale 50 créditos (como en REGULAR), el relámpago 20, la actividad 100 y el bonus");
 igual(G2.nivelDe_(900, "PUA"), G.nivelDe_(900 * G.XP_VIAJE.REGULAR / G.XP_VIAJE.PUA, "REGULAR"), "los umbrales de PUA están escalados por el total del viaje");
 igual(G2.desdeEfectiva_(15, "PUA"), 8, "una recompensa de la semana 15 en REGULAR abre en la 8 en PUA");
 

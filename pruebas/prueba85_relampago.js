@@ -50,7 +50,8 @@ c(JSON.stringify(L.map(r => r[5])) === JSON.stringify([1, 2, 4, 5, 7, 9, 10, 11,
 c(L.every(r => r[4] === (r[0] === "L0" ? 1 : Number(r[0].slice(1)))), "   y cada uno es de su tema");
 c(REG.filter(r => /^A[1-8]$/.test(r[0])).length === 0, "🔴 no queda ningún reto A (A1–A8): dos retos por tema, no tres");
 c(L.every(r => !/,/.test(r[1])), "   y ningún título lleva coma: el lector del formato viejo parte por comas");
-c(L.every(r => PUA.some(p => p[0] === r[0])), "   en PUA están los ocho también");
+// 21-dic · el PUA «súper ligero» lleva un solo relámpago: el de Bran (la experiencia del portfolio de la semana 1)
+c(JSON.stringify(PUA.filter(r => /^L\d$/.test(r[0])).map(r => r[0])) === '["L1"]', "   en PUA, solo L1 (un reto por semana)");
 
 // 3 · son voluntarios: ni cierran el planeta ni son obligatorios
 const hechos = {}; REG.filter(r => r[4] === 1 && r[0].charAt(0) !== "L" && r[0] !== "XS").forEach(r => (hechos[r[0]] = 1));
@@ -94,7 +95,11 @@ c(/redes/.test(D.AYUDA_RETOS.L4 || "") && !/padlet de la clase o en el foro/.tes
 const XPV = JSON.parse(execFileSync("python3", ["-c", "import json,_site_data as D;print(json.dumps(D.XP_VIAJE))"], { cwd: RAIZ, encoding: "utf8" }));
 const suma = a => a.reduce((x, r) => x + r[3], 0) + D.XP_RECLUTAMIENTO + D.DERIVADAS.reduce((x, d) => x + d[1], 0);
 c(XPV.REGULAR === suma(REG), "🔴 el xp del viaje entero cuadra con el catálogo", XPV.REGULAR + " vs " + suma(REG));
-c(XPV.PUA === suma(PUA), "   y el de PUA también", XPV.PUA + " vs " + suma(PUA));
+// 21-dic · en PUA, solo las derivadas que se pueden ganar con sus retos (motor/paquete.js: «Mano rápida» pide cinco relámpagos y
+// un PUA tiene uno; Tripulación Cero y La liberación, con lo que hay)
+const daPua = d => { const n = PUA.filter(r => d[2].indexOf("#" + r[0]) >= 0 || r[2].some(b => d[2].indexOf(b) >= 0)).length; return n && (!d[3] || n >= d[3]); };
+const sumaPua = PUA.reduce((x, r) => x + r[3], 0) + D.XP_RECLUTAMIENTO + D.DERIVADAS.filter(daPua).reduce((x, d) => x + d[1], 0);
+c(XPV.PUA === sumaPua, "   y el de PUA también", XPV.PUA + " vs " + sumaPua);
 
 // 9 · los sitios que contaban retos solo con A, B, X y S (16-sep, repaso antes del feedback de Norberto)
 const GP = "/Users/nor/Claude/vibewebs/gamificapro";

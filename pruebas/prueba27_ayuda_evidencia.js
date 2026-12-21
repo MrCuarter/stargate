@@ -84,7 +84,7 @@ contiene(G.ayudaEvidenciaReto_(RETOS.filter(r => r[0] === "B1")[0], ""), "Bitác
 // formulario de Google — sin la palabra de Vaeon, el campo no acepta la respuesta.
 const s7 = G.RETOS_REGULAR.filter(r => r[0] === "S7")[0];
 c(!!s7, "el reto secreto S7 está en el catálogo REGULAR");
-c(G.RETOS_PUA.some(r => r[0] === "S7"), "y en el PUA");
+c(!G.RETOS_PUA.some(r => r[0] === "S7"), "y en el PUA no (21-dic: un reto por semana, los de la programación)");
 igual(s7[2], ["E3_vaeon"], "🔴 da la insignia de Vaeon, que ya no depende del examen");
 const evS7 = item(G.tituloEvidenciaReto_(s7));
 c(!!evS7 && !!evS7.validacion, "🔴 su campo de evidencia lleva validación de Google Forms");

@@ -428,10 +428,14 @@
   var TRAS=(window.SG_TRAS_BATALLA||[]);
   function fragDe(id){ for(var i=0;i<FRAGS.length;i++) if(FRAGS[i].id===id) return FRAGS[i];
     for(var j=0;j<TRAS.length;j++) if(TRAS[j].id===id) return TRAS[j]; return null; }
+  // 🔴 21-dic · en un PUA, el reto que recupera al tripulante es el principal de su semana (`reto_pua`); sin él (Noa), el
+  // fragmento se abre para todos en la última semana (`publica_pua`)
+  function fragReto(f){ return (st.d&&st.d.tipo==='PUA'&&f&&('reto_pua' in f)) ? f.reto_pua : (f&&f.reto); }
   function fragAbierto(f){
     if(!f) return true;
-    var mios=(st.yo&&st.yo.retos)||[];
-    if(f.reto) return mios.indexOf(f.reto)>=0;
+    var mios=(st.yo&&st.yo.retos)||[], r=fragReto(f);
+    if(r) return mios.indexOf(r)>=0;
+    if(f.reto && f.publica_pua) return st.estado==='fin' || Number(st.actual||0) >= Number(f.publica_pua);
     // (sin reto: el del final del viaje) 🔴 24-sep · se abre tras la batalla (el examen): cuando el viaje ACABA. La Nave
     // nunca pasa de la última semana (en PUA, la 8), así que se mira el estado, no solo el número
     return st.estado==='fin' || Number(st.actual||0) >= Number(f.publica||99);
@@ -443,8 +447,10 @@
     return id;
   }
   function fragMotivo(f){
-    return f.reto ? 'Solo lo ve quien registra el reto <b>'+esc(nombreDeReto(f.reto))+'</b>'
-                  : 'Se abre <b>después de la batalla</b>, cuando acabe el viaje';
+    var r=fragReto(f);
+    return r ? 'Solo lo ve quien registra el reto <b>'+esc(nombreDeReto(r))+'</b>'
+             : (f.reto && f.publica_pua) ? 'Se abre para toda la tripulación <b>en la semana '+f.publica_pua+'</b>'
+             : 'Se abre <b>después de la batalla</b>, cuando acabe el viaje';
   }
   /**
    * 🔴 23-sep · UN VÍDEO, CON SU CANDADO SI LO LLEVA. Norberto: «en El Archivo los estudiantes pueden ver los fragmentos
@@ -560,7 +566,7 @@
   function sesionesArchivo(){
     var L=st.semanas||[], hasta=st.estado==='antes'?0:Math.min(Math.max(st.actual||0,0),L.length), out=[];
     out.push({u:urlPresentacion(), t:'La presentación de la asignatura', s:'Notas, fechas, qué se entrega en UNIR y cómo funciona STARGATE'});
-    var acts=(st.d||{}).tipo!=='PUA'?(window.SG_ACTIVIDADES||[]).filter(actividadAbierta):[];
+    var acts=(window.SG_ACTIVIDADES||[]).filter(actividadAbierta);   // 21-dic · también en PUA (con sus semanas)
     L.forEach(function(s){
       if(s.sem>hasta) return;
       out.push({u:urlSesion(s.sem), t:'Semana '+s.sem, s:s.tema||''});
@@ -1646,7 +1652,7 @@
       +'revisa tu Comandante. Pulsa <b>«Añadir mi Bitácora»</b>, arriba, junto a tus créditos.';
     var lista=st.semanas||[], sm=lista[Math.min(Math.max(st.actual||1,1),lista.length)-1]||{};
     // 1 · el tripulante de este tema, recuperado: su fragmento le espera
-    var fr=FRAGS.filter(function(f){ return f.reto && Number(f.tema)===Number(sm.tema_n) && mios[f.reto]; })[0];
+    var fr=FRAGS.filter(function(f){ var r=fragReto(f); return r && Number(f.tema)===Number(sm.tema_n) && mios[r]; })[0];
     if(fr) return '¡'+esc(fr.personaje||'Tu tripulante')+' está a salvo gracias a ti! Su fragmento te espera en <b>El Archivo</b>.';
     // 2 · lo que queda por hacer de esta semana
     var ab=(retosDeEstaSemana()||{}).suyos||[], quedan=ab.filter(function(t){ return !mios[t[0]]; });
@@ -1929,10 +1935,10 @@
    * último día de la semana 9… Añade en la semana 4 y 5 recordatorio de cuándo se entrega la act1, y la 7 y 8 de la act2.
    * Incluye alguna imagen visual, la insignia que se gana». `actividadEnCurso()`: la actividad que toca recordar esta
    * semana (sus `recuerda`, o su semana de `entrega` solo para NEBULA), con la fecha de SU grupo (SG.entregaDe). Si ya la
-   * ha registrado (su reto X1/X2), nada. En PUA no: su calendario es otro.
+   * ha registrado (su reto X1/X2), nada. 21-dic · También en PUA, con las semanas de su programación (SG.actividadDe).
    */
   function actividadEnCurso(){
-    var d=st.d||{}; if(st.estado!=='curso'||d.tipo==='PUA'||!window.SG||!window.SG.entregaDe||!d.inicio) return null;
+    var d=st.d||{}; if(st.estado!=='curso'||!window.SG||!window.SG.entregaDe||!d.inicio) return null;
     var mios={}; (((st.yo||{}).retos)||[]).forEach(function(k){ mios[k]=true; });
     var sem=Number(st.actual)||0, hoy=null;
     // (con la semana forzada —la Nave de ejemplo—, se cuenta desde el lunes de esa semana)
@@ -4442,7 +4448,7 @@
       var antes=(ant.retos)||[], ahora=(r.retos)||[];
       ahora.forEach(function(id){
         if(antes.indexOf(id)>=0) return;
-        var f=FRAGS.filter(function(x){ return x.reto===id; })[0]; if(!f) return;
+        var f=FRAGS.filter(function(x){ return fragReto(x)===id; })[0]; if(!f) return;
         L.push({peso:PESO.serie, eyebrow:'FRAGMENTO DESBLOQUEADO', titulo:f.titulo,
           sub:'Ya puedes verlo en El Archivo, cuando quieras.', clase:'figura',
           html:'<div class="logro-video"><iframe src="https://www.youtube-nocookie.com/embed/'+f.id+'?rel=0&modestbranding=1" '
@@ -5556,7 +5562,7 @@
       cartas.push({img:'assets/img/tarjetas/'+k+'_carta.png'+CARDV, nombre:c?c[1]:k}); } });
     nuevas(a.heroes, b.heroes).forEach(function(k){ cartas.push({img:'assets/img/heroes/'+k+'.jpg', nombre:HN[k]||k}); });
     var skin=nuevas(a.skins, b.skins).length>0;
-    var fr=FRAGS.filter(function(f){ return f.reto && nuevos.indexOf(f.reto)>=0; })[0]||null;
+    var fr=FRAGS.filter(function(f){ var r=fragReto(f); return r && nuevos.indexOf(r)>=0; })[0]||null;
     var nA=NI?NI(a.xp||0,tipo):{}, nB=NI?NI(b.xp||0,tipo):{}, sube=(nB.nivel||0)>(nA.nivel||0);
     var dcr=(b.creditos||0)-(a.creditos||0);
     var botones=[];
@@ -6277,6 +6283,8 @@
   SG.FUENTE.tablero(per, fresco).then(function(d){
     if(d.error){root.innerHTML='<p class="lead">PER no encontrado. Pregunta a tu Comandante por el enlace bueno.</p>';return;}
     st.d=d; st.dFresco=fresco?d:null; st.semanas=window.SGCAL.vista(d.tipo,SEM);
+    // 21-dic · en un PUA, las actividades con las semanas de su programación (se presentan en la 2 y la 5)
+    if(window.SG&&SG.actividadesDe) window.SG_ACTIVIDADES=SG.actividadesDe(d.tipo);
     if(window.SG&&SG.textosPorTipo) SG.textosPorTipo(d.tipo);   // 28-sep · en PUA, «La batalla final» (no hay examen)
     // 🔴 El rango se calcula distinto en PUA (diez semanas, no quince). La fiesta dibuja el avatar
     // del nivel nuevo y necesita saberlo, o a un recluta de PUA le enseñaría el arte equivocado

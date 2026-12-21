@@ -34,12 +34,15 @@ for (let t = 1; t <= 8; t++) {
   c(delTema.join(",") === "L" + t + ",B" + t, "   tema " + t + ": su relámpago y su reto principal", delTema.join(","));
 }
 const valor = r => [r[0], r[2], r[3], r[4]];
-c(JSON.stringify(PUA.map(valor)) === JSON.stringify(REG.map(valor)),
-  "🔴 PUA lleva los mismos retos, con el mismo valor (antes el principal valía más en PUA)");
-// 28-sep · Norberto: «En PUA, no hay examen, pero aun así lucharemos contra la Estática. En vez de simulacro de examen ponle otro nombre»
-c(PUA.filter(r => r[0] !== "XS").every((r, i) => r[1] === REG.filter(x => x[0] !== "XS")[i][1]) &&
-  /La batalla final/.test((PUA.find(r => r[0] === "XS") || [])[1]) && /simulacro del examen/.test((REG.find(r => r[0] === "XS") || [])[1]),
-  "🔴 en PUA el reto de los 90 minutos es «La batalla final» (no hay examen); el resto, con el mismo nombre");
+// 🔴 21-dic · PUA «súper ligero» (PER 19054): Norberto, con la programación oficial delante, «ahí debe salir exactamente lo que
+// vamos a hacer». Un reto por semana (la experiencia del portfolio de esa semana) y las dos actividades; sin batalla final.
+c(JSON.stringify(PUA.map(r => r[0])) === JSON.stringify(["L1", "B1", "X1", "B2", "B3", "X2", "B4", "B5", "B6", "B7"]),
+  "🔴 el PUA lleva los retos de la programación: L1 y B1, B2…B7 (uno por semana) y X1, X2", PUA.map(r => r[0]).join(","));
+c(!PUA.some(r => r[0] === "XS"), "🔴 en PUA no hay batalla final de 90 minutos (las clases son de 60)");
+c(PUA.filter(r => /^B[2-7]$/.test(r[0])).every(r => r[2].some(b => /^P[2-7]_/.test(b))),
+  "   cada reto principal del PUA recupera a su tripulante (su insignia P*)");
+c(PUA.filter(r => r[0] !== "B5").every(r => { const g = REG.find(x => x[0] === r[0]); return g && g[3] === r[3] && g[4] === r[4]; }),
+  "   y valen lo mismo que en REGULAR");
 c(REG.every(r => !/,/.test(r[1])), "   ningún título lleva coma (el lector del formato viejo parte por comas)");
 c(REG.filter(r => /^B\d$/.test(r[0])).every(r => /^Reto principal «/.test(r[1])) && REG.filter(r => /^L\d$/.test(r[0])).every(r => /^Reto relámpago «/.test(r[1])),
   "   y cada uno dice lo que es: «Reto relámpago» (en clase) o «Reto principal» (en casa)");

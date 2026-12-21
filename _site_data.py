@@ -184,26 +184,85 @@ CRONO = [
       lanza=["Reto «El simulacro del examen» (90 minutos de reloj, en la clase de repaso)"], insignias=["H5_la-liberacion"],
       hito="Repaso + simulacro del examen · Bitácoras publicadas", clases="Clases 19–20",
       consejo="Celebra las Bitácoras publicadas: son el producto real del curso. Despídete con «Vuelve después de la batalla para ver el desenlace»: cuando acaba el viaje se abren en su Nave «La batalla de la Ciudadela Gris» y, detrás, el Fragmento Prohibido.",
-      # 🔴 29-sep · EN PUA, ESTA SEMANA VA EN LA ÚLTIMA SESIÓN. Un PUA no tiene examen (la evaluación continua es el 100 %) y su
-      # vista de 8 semanas agrupa por tema: esta semana, que no tiene tema, se caía entera (el reto de 90 minutos, su hito y su
-      # mensaje). Norberto: «PUA, la última sesión». calendario.js → semanasPua la suma a la sesión 8 con ESTO en su lugar: sin
-      # «El Plan de Ataque» (explica el examen), con «La batalla final» y un mensaje del foro sin simulacro.
-      pua=dict(sub="La batalla final",
-               videos=[("desenlace","Tras la batalla final: cómo se ganó, en la Nave de cada cual cuando acaba el viaje"),
+      # 🔴 29-sep · EN PUA, ESTA SEMANA VA EN LA ÚLTIMA SESIÓN (calendario.js → semanasPua la suma a la sesión 8 con ESTO en su
+      # lugar). 🔴 21-dic · y sin reto: el PUA «súper ligero» no tiene batalla final de 90 minutos (las clases son de 60 y la
+      # última es RA/RV y la resolución de la Actividad 2). La batalla de la historia se gana con las Bitácoras publicadas.
+      pua=dict(sub="El cierre del viaje",
+               videos=[("desenlace","Tras la batalla: cómo se ganó, en la Nave de cada cual cuando acaba el viaje"),
                        ("f9","Y detrás, el último secreto de la Cero: se abre con el desenlace")],
-               lanza=["Reto «La batalla final» (90 minutos contra la Estática, en la última clase)"],
-               hito="La batalla final contra la Estática · Bitácoras publicadas",
-               consejo="En un PUA no hay examen: la evaluación continua es el 100 %, y la última clase es la batalla final, noventa minutos contra la Estática. Celebra las Bitácoras publicadas: son el producto real del curso. Despídete con «Vuelve después de la batalla para ver el desenlace»: cuando acaba el viaje se abren en su Nave «La batalla de la Ciudadela Gris» y, detrás, el Fragmento Prohibido.",
-               foro=("Último capítulo: La liberación.\n\nReclutas:\n\nYa sabes la verdad de la Cero, y la flota de la Estática está aquí. "
-                     "Esta es la última clase a bordo, y es la batalla.\n\nVaeon apaga mundos apagando a quien registra, y contra eso solo hay "
-                     "una defensa: que lo registrado esté en demasiadas manos. Una Bitácora abierta, copiada mil veces y contada por mil voces no "
-                     "se puede apagar. Ocho planetas, ocho tripulantes y una Bitácora que empezó vacía en Fôrge: eso es lo que llevamos a la "
-                     "Ciudadela Gris.\n\nEn clase libramos la batalla final: noventa minutos contra la Estática, con todo lo que has aprendido "
-                     "en el viaje. Aquí no hay examen: cuenta lo que has construido, página a página.\n\nÓRDENES DE LA SEMANA\n"
-                     "· Reto «La batalla final»: 90 minutos contra la Estática, en la última clase.\n"
-                     "· Tu Bitácora completa, cerrada y pública. Es literal: es el camino a casa.\n\nY ya sabes por qué esta nave se llama "
-                     "La Constancia. Vuelve después de la batalla: el desenlace te espera en tu Nave.\n\n— Tu Comandante"))),
+               lanza=[],
+               hito="Bitácoras publicadas",
+               consejo="En un PUA no hay examen ni batalla final: la evaluación continua es el 100 %. Celebra las Bitácoras publicadas: "
+                       "son el producto real del curso y la defensa contra la Estática. Despídete con «Vuelve cuando acabe el viaje para "
+                       "ver el desenlace»: entonces se abren en su Nave «La batalla de la Ciudadela Gris» y, detrás, el Fragmento Prohibido.")),
 ]
+
+# ────────────── 🔴 21-dic-2026 · EL PUA, SEMANA A SEMANA, COMO LA PROGRAMACIÓN OFICIAL (PER 19054 en adelante) ──────────────
+# Norberto, con la programación corregida de la coordinación (Programacion_semanal_PUA_PER19054_corregida.docx): «ahí debe
+# salir exactamente lo que vamos a hacer». Dos clases de 60 minutos por semana; la Actividad 1 se presenta en la clase 3 y la
+# 2 en la clase 10; un reto por semana, que es la «experiencia en mi portfolio» de esa semana; la 8, sin reto.
+# La vista PUA junta las semanas de REGULAR por tema (calendario.js → semanasPua; _semanas_pua de _build_site.py) y luego pone
+# ENCIMA esto (`pua_sem` de la primera semana de cada tema): los retos (`lanza`, de donde salen también SG_SEM_RETO.PUA y el
+# candado del servidor), el hito, las clases, las insignias y el mensaje del foro. Lo demás (vídeos, preguntas, consejo), lo
+# de REGULAR.
+_ACT1, _ACT2 = CRONO[1]["lanza"][0], CRONO[5]["lanza"][0]
+assert _ACT1.startswith("Actividad 1") and _ACT2.startswith("Actividad 2")
+_PUA_SEMANAS = [
+  # (semana de REGULAR donde empieza el tema, clases, hito, retos, insignias, lo que cuenta el foro)
+  (1, "Clases 1–2", "Presentación de la asignatura · Test del Tema 1 · Bitácora: recursos multimedia creados con IA",
+   ["Reto relámpago «Del boceto a la forja» (recupera a Bran) — en clase, 15 min", "Reto principal «La Bitácora en marcha» (tu ePortfolio)"],
+   ["H1_reclutamiento", "P1_bran", "R1_la-chispa", "R0_bitacora-en-marcha"],
+   "Bienvenida a bordo de La Constancia. La Estática apaga mundos apagando a quien registra, y nuestra defensa es una Bitácora "
+   "abierta. Esta semana la abres: crea tu ePortfolio y publica en él lo primero que forjes con IA. En clase, un boceto a medias "
+   "se convierte en imagen, y con él recuperamos a Bran."),
+  (3, "Clases 3–4", "Presentación de la Act. 1 · Test del Tema 2 · Bitácora: tu videotutorial con Edpuzzle",
+   [_ACT1, "Reto principal «El eco que enseña» (tu videotutorial con Edpuzzle)"],
+   ["E2_capitan", "H2_primera-forja", "R2_el-eco-que-ensena", "P2_tomas"],
+   "Llegamos a Ecos. Tomás grababa todo dos veces: una para la misión y otra para quien no pudo estar. Esta semana grabas tu "
+   "videotutorial y le metes preguntas con Edpuzzle, para que el vídeo se detenga y compruebe que se ha entendido. Y en clase "
+   "presentamos la Actividad 1."),
+  (5, "Clases 5–6", "Test del Tema 3 · Bitácora: itinerario o paisaje de aprendizaje en Genially",
+   ["Reto principal «El itinerario» (refuerzo y ampliación en Genially)"],
+   ["R3_la-matriz", "P3_sylla"],
+   "Sendara no tiene un camino: tiene muchos. Esta semana diseñas en Genially un itinerario con dos caminos, refuerzo y "
+   "ampliación, para que cada estudiante elija el suyo. Es el esqueleto del paisaje de la Actividad 2, y con él vuelve Sylla."),
+  (7, "Clases 7–8", "Test del Tema 4 · Bitácora: tu entorno digital de aula (Sites o Classroom)",
+   ["Reto principal «El entorno de aula» (Classroom o Sites)"],
+   ["R4_entorno-de-aula", "P4_amara"],
+   "En Reliae, lo que no está ordenado no llega. Esta semana montas tu aula en Google Classroom o en Google Sites: una tarea y "
+   "tres materiales organizados para tu alumnado. Abre el canal y recupera a Amara."),
+  (9, "Clases 9–10", "Presentación de la Act. 2 · Test del Tema 5 · Bitácora: Google Forms para registrar el progreso",
+   [_ACT2, "Reto principal «Mide con método» (Google Forms)"],
+   ["R5_bitacora-medida", "P5_vera"],
+   "Umbral: aquí se mide, pero con método. Esta semana creas una rúbrica de autoevaluación y un formulario de Google Forms para "
+   "seguir el progreso de tu alumnado; así recuperamos a Vera. Y en clase presentamos la Actividad 2: tu paisaje de aprendizaje."),
+  (10, "Clases 11–12", "Resolución de la Act. 1 · Test del Tema 6 · Bitácora: un juego digital",
+   ["Reto principal «El juego» (juego digital)"],
+   ["R6_el-juego", "P6_joran"],
+   "En Ludo se juega de verdad. Esta semana creas un juego digital con niveles o varias formas de jugarlo y lo metes en tu "
+   "paisaje. Con él vuelve Joran. Y en clase resolvemos la Actividad 1."),
+  (11, "Clases 13–14", "Seguimiento de la Act. 2 · Test del Tema 7 · Bitácora: recursos de gamificación",
+   ["Reto principal «La microgamificación»"],
+   ["R7_microgamificacion", "P7_mara", "H4_tripulacion-cero"],
+   "Vínculo: aquí no se juega, se gamifica. Esta semana envuelves una tarea real con una narrativa, tres retos y una recompensa "
+   "con su porqué. Con Mara a bordo, la Tripulación Cero vuelve a estar completa. Y en clase repasamos la Actividad 2."),
+  (13, "Clases 15–16", "Resolución de la Act. 2 · Test del Tema 8 · Bitácoras publicadas",
+   [],
+   ["H3_cartografo", "H5_la-liberacion"],
+   "Último planeta: Liminar, la realidad aumentada y la virtual. Esta semana no hay reto: es la de cerrar tu Bitácora, completa "
+   "y pública, porque una Bitácora abierta no se puede apagar. Noa nos espera en el Archivo. En clase resolvemos la Actividad 2."),
+]
+
+def _foro_pua(n, retos, cuenta, clases):
+    ordenes = [r.replace(" — en clase, 15 min", " (en clase, 15 minutos)") for r in retos] + ["Test del Tema %d." % n]
+    return ("Reclutas:\n\n" + cuenta + "\n\nÓRDENES DE LA SEMANA\n" + "\n".join("· " + o for o in ordenes)
+            + "\n\nCuando lo tengas, regístralo en tu Nave y llévalo a tu Bitácora.\n\n— Tu Comandante · (" + clases + ")")
+
+for _n, (_sem, _clases, _hito, _retos, _ins, _cuenta) in enumerate(_PUA_SEMANAS, 1):
+    _s = next(c for c in CRONO if c["sem"] == _sem)
+    assert ("Tema %d " % _n) in _s["tema"] + " ", (_n, _s["tema"])
+    _s["pua_sem"] = dict(clases=_clases, hito=_hito, lanza=list(_retos), insignias=list(_ins),
+                         foro=_foro_pua(_n, _retos, _cuenta, _clases))
 
 # ---------- Plantilla Genially del ePortfolio (la Bitácora) ----------
 # Enlace público de la plantilla de Genially que el alumnado puede reutilizar.
@@ -839,7 +898,9 @@ NIVELES = [
 # de 20 retos (× 5.260 / 5.680, redondeada a 50): el mismo esfuerzo relativo para cada nivel.
 # 🔴 23-sep · de 27 retos a 20: fuera A1-A8 y los relámpago de escribir; los relámpago (100 xp) recuperan al tripulante.
 # = xp de los retos del catálogo (Datos.gs) + reclutamiento (100) + hitos derivados (750). La batería 85 lo comprueba.
-XP_VIAJE = {"REGULAR": 5260, "PUA": 5260}   # PUA lleva los mismos retos y con el mismo valor
+# 🔴 21-dic · PUA «súper ligero» (PER 19054): diez retos (los de la programación oficial), Tripulación Cero con siete tripulantes y
+# La liberación con las dos actividades; Mano rápida no existe (un solo relámpago). 2.850 + 100 + 300 + 300.
+XP_VIAJE = {"REGULAR": 5260, "PUA": 3550}
 # ◈ que da cada tipo de logro (el xp lo sigue fijando la tabla de retos del Apps Script)
 # 26-ago · SUBE LO QUE SE GANA. Con el vestuario de héroes hay mucho más donde gastar, y con la
 # economía vieja (590 ◈ el viaje entero) elegir una recompensa de nota significaba renunciar a
@@ -1095,7 +1156,16 @@ ACTIVIDADES = [
                "de la tabla técnica de la Actividad 1**. Quien hizo el relámpago ya tiene media entrega."),
         ("B1", "Tu Bitácora, creada y publicada: es **donde vive la página de la Actividad 1**, y esa página es el "
                "20 % de su nota."),
-      ]),
+      ],
+      # 🔴 21-dic · EN UN PUA, LAS SEMANAS DE LA PROGRAMACIÓN OFICIAL (PER 19054, Norberto: «ahí debe salir exactamente lo que
+      # vamos a hacer»): se presenta en la clase 3 (semana 2), se entrega el domingo de la semana 5 (14-feb-2027) y se resuelve
+      # en la 6. `dia`: días desde el lunes de la semana de entrega (6 = domingo; sin él, 4 = viernes, como en REGULAR).
+      # SG.actividadDe(a, tipo) lo pone encima en la Nave, la consola y la sesión.
+      pua=dict(sem=2, entrega=5, dia=6, recuerda=[4, 5], resuelve=6,
+               retos=[("L1", "Tu imagen, hecha en clase a partir de un boceto, con instrucción, iteración y criterio docente: es **el "
+                             "núcleo de la tabla técnica de la Actividad 1**."),
+                      ("B1", "Tu Bitácora, con los recursos que has creado con IA: es **donde vive la página de la Actividad 1**, y "
+                             "esa página es el 20 % de su nota.")])),
  dict(clave="a2", n=2, entrega=9, recuerda=[7, 8], orden="II", reto="X2", video="act2", tema=3, sem=6, resuelve=13, puntos="4,3",
       planeta="Sendara", lema="Cuarenta y ocho senderos",
       titulo="Planifica y crea un paisaje de aprendizaje",
@@ -1124,7 +1194,12 @@ ACTIVIDADES = [
         ("L3", "Tus dos senderos para un mismo objetivo: **el paisaje en pequeño**, sin el susto de las 48 casillas."),
         ("B3", "Tu itinerario en Genially, con refuerzo y ampliación: **el esqueleto del paisaje interactivo**. La matriz "
                "8×6 se hace ya dentro de la actividad."),
-      ]),
+      ],
+      # 🔴 21-dic · PUA: se presenta en la clase 10 (semana 5), se entrega el domingo de la semana 7 (28-feb-2027) y se resuelve
+      # en la 8 (programación oficial del PER 19054).
+      pua=dict(sem=5, entrega=7, dia=6, recuerda=[6, 7], resuelve=8,
+               retos=[("B3", "Tu itinerario en Genially, con refuerzo y ampliación: **el esqueleto del paisaje interactivo**. La "
+                             "matriz 8×6 se hace ya dentro de la actividad.")])),
 ]
 
 # ────────────────────────── 23-sep · CÓMO SE EVALÚA (un dato: la página y la sesión de la semana 1) ──────────────────────────
@@ -1348,18 +1423,43 @@ CITAS_EPICAS = [
     ("Ad astra per aspera: a las estrellas, por el camino difícil.", "Lema latino"),
     ("No dejes que nadie te robe la imaginación.", "Mae Jemison, astronauta"),
 ]
-# 🔴 28-sep · y el reto de los 90 minutos (XS) no es un simulacro: es LA BATALLA FINAL contra la Estática (Norberto: «En
-# PUA, no hay examen, pero aun así lucharemos contra la Estática. En vez de simulacro de examen ponle otro nombre»). Lo que
-# cambia por tipo de grupo va aquí; la web lo pone encima de AYUDA_RETOS y GANCHO_RETOS (SG.textosPorTipo).
-RETOS_TIPO = {"PUA": {"XS": {
-    "ayuda": "La batalla final contra la Estática, con el reloj de verdad: 90 minutos. Se libra en la última clase del viaje. "
-             "Se te dará un planteamiento y tendrás que montar, EN ESE RATO, una plataforma digital (web o Genially) con su "
-             "portada, su logo con la palabra clave, dos módulos y tres productos digitales —algunos puedes reutilizarlos de "
-             "los que ya has hecho en el viaje: para eso está tu Arsenal—. Al terminar, pega aquí el enlace público y sube tus "
-             "capturas. No lleva nota: lleva una lista de comprobación que repasas tú mismo delante de todos (¿el logo lleva la "
-             "palabra?, ¿se abre en incógnito?, ¿hay dos módulos?, ¿tres productos?, ¿la justificación cabe en diez líneas?). "
-             "Nadie sabe lo que son noventa minutos hasta que los vive.",
-    "gancho": "La batalla final: 90 minutos de reloj contra la Estática, en la última clase."}}}
+# LO QUE CAMBIA POR TIPO DE GRUPO en los textos de un reto: la web lo pone encima de AYUDA_RETOS y GANCHO_RETOS
+# (SG.textosPorTipo). (28-sep: aquí estaba «La batalla final» del PUA, el reto de 90 minutos; salió el 21-dic.)
+# 🔴 21-dic · PUA «SÚPER LIGERO» (PER 19054 en adelante). Norberto, con la programación oficial corregida: «ahí debe salir
+# exactamente lo que vamos a hacer». Un reto por semana, la «experiencia en mi portfolio» de esa semana; la 8, sin reto; sin
+# batalla final (las clases son de 60 minutos). Los retos de un PUA están en RETOS_PUA de Datos.gs; aquí, los textos que
+# cambian: B2 lleva dentro el Edpuzzle (en REGULAR es el relámpago L2), B3 ya no parte de un relámpago, B5 es la
+# experiencia de Forms (en REGULAR, el relámpago L5) y B7 pide la recompensa con su porqué (en REGULAR, el relámpago L7).
+RETOS_TIPO = {"PUA": {
+  "B2": {
+    "ayuda": "Graba un **videotutorial** corto —de dos a cuatro minutos— sobre un procedimiento de tu área, como si se lo "
+             "contaras a alguien que hoy no ha podido venir: un guion breve, la grabación (de pantalla o con el móvil) y una "
+             "edición sencilla (Canva, CapCut o Clipchamp). Puedes apoyarte en una IA para el guion, la voz o los subtítulos. "
+             "Después, **mételo en Edpuzzle** y añádele dos o tres preguntas justo después de cada paso difícil: pídeselas a una IA "
+             "y quédate con las que de verdad comprueban que se ha entendido. Pega el **enlace** de Edpuzzle y llévalo a tu "
+             "Bitácora: es la experiencia de Edpuzzle del portfolio.",
+    "gancho": "Tu videotutorial, con preguntas dentro en Edpuzzle: que se entienda sin ti delante, y que lo compruebe."},
+  "B3": {
+    "ayuda": "Diseña en **Genially** un itinerario de aprendizaje: un punto de partida, **dos caminos** para llegar al mismo "
+             "objetivo, **una actividad de refuerzo** para quien lo necesite y **una de ampliación** para quien va por delante. "
+             "Cada estudiante tiene que poder elegir su camino. Pega el **enlace** (público) y llévalo a tu Bitácora. Es la "
+             "experiencia de Genially del portfolio y el esqueleto del paisaje de la Actividad 2 (la matriz 8×6 se hace dentro "
+             "de la Actividad).",
+    "gancho": "Tu itinerario en Genially: dos caminos, con refuerzo y ampliación."},
+  "B5": {
+    "ayuda": "Crea una **rúbrica de autoevaluación** para tu alumnado —tres o cuatro criterios, con niveles descritos de forma "
+             "observable— y **un formulario de Google Forms** para registrar lo que respondan y seguir su progreso. En clase "
+             "verás CoRubrics como una opción posible (convierte la rúbrica en un formulario), pero vale cualquier formulario. "
+             "Pega el **enlace** o las **capturas** de las dos piezas y llévalo a tu Bitácora: es la experiencia de Forms del "
+             "portfolio.",
+    "gancho": "Una rúbrica de autoevaluación y un formulario para seguir el progreso de tu alumnado."},
+  "B7": {
+    "ayuda": "Gamifica **una tarea real** de tu aula: una **narrativa** corta que la envuelva, una **secuencia de tres retos** y "
+             "**una recompensa** —una carta, una insignia…— con su porqué: qué reconoce y por qué merece la pena ganarla. Puedes "
+             "diseñarla con IA. Pega el **enlace** y llévalo a tu Bitácora: es la experiencia de recursos de gamificación del "
+             "portfolio.",
+    "gancho": "Gamifica una tarea real: una historia, tres retos y una recompensa con su porqué."},
+}}
 EVALUACION_EXAMEN_PUA = "En los grupos PUA no hay examen final: la evaluación continua es el 100 % de la nota."
 
 # ────────────────────────── 🔴 23-sep · LA SESIÓN DE LA SEMANA 1: EL EMBARQUE ──────────────────────────

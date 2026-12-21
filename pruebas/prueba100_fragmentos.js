@@ -31,7 +31,8 @@ c(FR.every(f => Number(f.publica) >= Number(f.sem)), "   y ninguno se abre antes
 
 // ── 2 · en la Nave: bloqueado de verdad, sin play
 // 🔴 23-sep · Norberto: «solo quien lo recupera». Ya no se abre para todos a las dos semanas.
-c(/function fragAbierto\(f\)/.test(REC) && /if\(f\.reto\) return mios\.indexOf\(f\.reto\)>=0;/.test(REC),
+// 21-dic · el reto es el de su tipo de grupo (`fragReto`: en un PUA, el principal de su semana, `reto_pua`)
+c(/function fragAbierto\(f\)/.test(REC) && /r=fragReto\(f\);\s*if\(r\) return mios\.indexOf\(r\)>=0;/.test(REC),
   "🔴 un fragmento con reto SOLO lo ve quien registra ese reto (nada de «para todos a las dos semanas»)");
 // 24-sep · el del final del viaje se abre tras la batalla: cuando el viaje ACABA (estado «fin», también en PUA)
 c(/return st\.estado==='fin' \|\| Number\(st\.actual\|\|0\) >= Number\(f\.publica\|\|99\);/.test(REC) && FR.filter(f => !f.reto).length === 1
