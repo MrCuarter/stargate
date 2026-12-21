@@ -4,7 +4,7 @@
  *
  * Norberto, con la programación corregida del PUA del PER 19054 (11-ene → 5-mar-2027) delante: «ahí debe salir exactamente lo
  * que vamos a hacer». STARGATE «súper ligero»: un reto por semana, que es la «experiencia en mi portfolio» de esa semana; la
- * Actividad 1 se presenta en la semana 2 y se entrega el domingo 14-feb; la 2, en la 5 y el domingo 28-feb; la semana 8, sin
+ * Actividad 1 se presenta en la semana 2 y se entrega el lunes 1-feb; la 2, en la 5 y el lunes 15-feb (calendario oficial); la semana 8, sin
  * reto; sin batalla final. Se EJECUTA lo que usa la web (stargate.js, calendario.js, motor/semanas.js y el paquete del motor).
  */
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -39,8 +39,8 @@ console.log("\n  · Las actividades, en las semanas y fechas de la programación
   c(A[0].sem === 2 && A[1].sem === 5, "🔴 en PUA, la Actividad 1 se presenta en la semana 2 y la 2 en la 5", A.map(a => a.sem));
   c(A[0].resuelve === 6 && A[1].resuelve === 8, "   y se resuelven en la 6 y en la 8", A.map(a => a.resuelve));
   const e1 = SG.entregaDe(A[0], "2027-01-11", []), e2 = SG.entregaDe(A[1], "2027-01-11", []);
-  c(e1 && e1.texto === "domingo 14 de febrero", "🔴 con el PER 19054 (semana 1 el 11-ene), la Actividad 1 se entrega el domingo 14 de febrero", e1 && e1.texto);
-  c(e2 && e2.texto === "domingo 28 de febrero", "🔴 y la Actividad 2, el domingo 28 de febrero", e2 && e2.texto);
+  c(e1 && e1.texto === "lunes 1 de febrero", "🔴 con el PER 19054 (semana 1 el 11-ene), la Actividad 1 se entrega el lunes 1 de febrero (calendario oficial)", e1 && e1.texto);
+  c(e2 && e2.texto === "lunes 15 de febrero", "🔴 y la Actividad 2, el lunes 15 de febrero", e2 && e2.texto);
   c(G[0].sem === 2 && G[0].entrega === 5 && G[1].sem === 6 && G[1].entrega === 9 && !("dia" in G[0]), "   REGULAR, intacto (los grupos vivos)", G.map(a => [a.sem, a.entrega]));
   c(JSON.stringify(A[0].retos.map(r => r[0])) === '["L1","B1"]' && JSON.stringify(A[1].retos.map(r => r[0])) === '["B3"]',
     "   los retos que la adelantan, solo los que existen en un PUA", A.map(a => a.retos.map(r => r[0])));

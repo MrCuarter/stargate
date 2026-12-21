@@ -226,7 +226,7 @@ _PUA_SEMANAS = [
    ["R3_la-matriz", "P3_sylla"],
    "Sendara no tiene un camino: tiene muchos. Esta semana diseñas en Genially un itinerario con dos caminos, refuerzo y "
    "ampliación, para que cada estudiante elija el suyo. Es el esqueleto del paisaje de la Actividad 2, y con él vuelve Sylla."),
-  (7, "Clases 7–8", "Test del Tema 4 · Bitácora: tu entorno digital de aula (Sites o Classroom)",
+  (7, "Clases 7–8", "Entrega de la Act. 1 (el lunes) · Test del Tema 4 · Bitácora: tu entorno digital de aula (Sites o Classroom)",
    ["Reto principal «El entorno de aula» (Classroom o Sites)"],
    ["R4_entorno-de-aula", "P4_amara"],
    "En Reliae, lo que no está ordenado no llega. Esta semana montas tu aula en Google Classroom o en Google Sites: una tarea y "
@@ -236,7 +236,7 @@ _PUA_SEMANAS = [
    ["R5_bitacora-medida", "P5_vera"],
    "Umbral: aquí se mide, pero con método. Esta semana creas una rúbrica de autoevaluación y un formulario de Google Forms para "
    "seguir el progreso de tu alumnado; así recuperamos a Vera. Y en clase presentamos la Actividad 2: tu paisaje de aprendizaje."),
-  (10, "Clases 11–12", "Resolución de la Act. 1 · Test del Tema 6 · Bitácora: un juego digital",
+  (10, "Clases 11–12", "Entrega de la Act. 2 (el lunes) · Resolución de la Act. 1 · Test del Tema 6 · Bitácora: un juego digital",
    ["Reto principal «El juego» (juego digital)"],
    ["R6_el-juego", "P6_joran"],
    "En Ludo se juega de verdad. Esta semana creas un juego digital con niveles o varias formas de jugarlo y lo metes en tu "
@@ -1158,10 +1158,11 @@ ACTIVIDADES = [
                "20 % de su nota."),
       ],
       # 🔴 21-dic · EN UN PUA, LAS SEMANAS DE LA PROGRAMACIÓN OFICIAL (PER 19054, Norberto: «ahí debe salir exactamente lo que
-      # vamos a hacer»): se presenta en la clase 3 (semana 2), se entrega el domingo de la semana 5 (14-feb-2027) y se resuelve
-      # en la 6. `dia`: días desde el lunes de la semana de entrega (6 = domingo; sin él, 4 = viernes, como en REGULAR).
+      # vamos a hacer»): se presenta en la clase 3 (semana 2), se entrega el LUNES de la semana 4 a las 23:59 (1-feb-2027,
+      # calendario oficial del PUA, 21-dic) y se resuelve en la 6. `dia`: días desde el lunes de la semana de entrega (0 = lunes;
+      # sin él, 4 = viernes, como en REGULAR).
       # SG.actividadDe(a, tipo) lo pone encima en la Nave, la consola y la sesión.
-      pua=dict(sem=2, entrega=5, dia=6, recuerda=[4, 5], resuelve=6,
+      pua=dict(sem=2, entrega=4, dia=0, recuerda=[3, 4], resuelve=6,
                retos=[("L1", "Tu imagen, hecha en clase a partir de un boceto, con instrucción, iteración y criterio docente: es **el "
                              "núcleo de la tabla técnica de la Actividad 1**."),
                       ("B1", "Tu Bitácora, con los recursos que has creado con IA: es **donde vive la página de la Actividad 1**, y "
@@ -1195,9 +1196,9 @@ ACTIVIDADES = [
         ("B3", "Tu itinerario en Genially, con refuerzo y ampliación: **el esqueleto del paisaje interactivo**. La matriz "
                "8×6 se hace ya dentro de la actividad."),
       ],
-      # 🔴 21-dic · PUA: se presenta en la clase 10 (semana 5), se entrega el domingo de la semana 7 (28-feb-2027) y se resuelve
-      # en la 8 (programación oficial del PER 19054).
-      pua=dict(sem=5, entrega=7, dia=6, recuerda=[6, 7], resuelve=8,
+      # 🔴 21-dic · PUA: se presenta en la clase 10 (semana 5), se entrega el LUNES de la semana 6 a las 23:59 (15-feb-2027) y se
+      # resuelve en la 8 (calendario oficial del PER 19054, 21-dic).
+      pua=dict(sem=5, entrega=6, dia=0, recuerda=[5, 6], resuelve=8,
                retos=[("B3", "Tu itinerario en Genially, con refuerzo y ampliación: **el esqueleto del paisaje interactivo**. La "
                              "matriz 8×6 se hace ya dentro de la actividad.")])),
 ]
