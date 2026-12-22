@@ -42,7 +42,7 @@ console.log("\n  · Las actividades, en las semanas y fechas de la programación
   c(e1 && e1.texto === "lunes 1 de febrero", "🔴 con el PER 19054 (semana 1 el 11-ene), la Actividad 1 se entrega el lunes 1 de febrero (calendario oficial)", e1 && e1.texto);
   c(e2 && e2.texto === "lunes 15 de febrero", "🔴 y la Actividad 2, el lunes 15 de febrero", e2 && e2.texto);
   c(G[0].sem === 2 && G[0].entrega === 5 && G[1].sem === 6 && G[1].entrega === 9 && !("dia" in G[0]), "   REGULAR, intacto (los grupos vivos)", G.map(a => [a.sem, a.entrega]));
-  c(JSON.stringify(A[0].retos.map(r => r[0])) === '["L1","B1"]' && JSON.stringify(A[1].retos.map(r => r[0])) === '["B3"]',
+  c(JSON.stringify(A[0].retos.map(r => r[0])) === '["L1","B1"]' && JSON.stringify(A[1].retos.map(r => r[0])) === '["B2","B3","B5"]',
     "   los retos que la adelantan, solo los que existen en un PUA", A.map(a => a.retos.map(r => r[0])));
 }
 

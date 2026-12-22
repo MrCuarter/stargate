@@ -8971,3 +8971,19 @@ body .mazo .dia.leccion h2{font-size:clamp(1.3rem,2.7vw,2.15rem)}
 .mis-premio img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
 .mis-premio span{display:flex;flex-direction:column;min-width:0}
 .gpa-capa.sg-mision .gpa-ventana{background-image:url(../img/iconos/p/premios.png)}
+
+/* ═══ 22-dic · LA RAMPA DE ENTRADA y EL TROZO DE LA ENTREGA (recluta.js → rampaCaja y trozoDeEntrega) ═══ */
+#nave-app section.rampa{padding:clamp(14px,2.4vw,22px)}
+.rampa h3{margin:2px 0 10px}
+.rampa-pasos{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rampa-pasos li{display:flex;gap:10px;align-items:center;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;color:#a8bcd8}
+.rampa-pasos li b{display:block;font-size:.9rem;line-height:1.25}
+.rampa-pasos li small{font-size:.8rem}
+.rampa-pasos .rampa-n{flex:0 0 26px;height:26px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-weight:700;font-size:.85rem}
+.rampa-pasos .hecho .rampa-n{border:0}
+.rampa-pasos .hecho .rampa-n .ico{width:24px;height:24px;margin:0}
+.rampa-pasos .ahora{border-color:var(--amber);color:#fff}
+.rampa .rampa-una{grid-template-columns:minmax(0,1fr)}
+.rampa-todo{margin:14px 0 0}
+.rs-trozo{margin:0 0 8px;padding-left:10px;border-left:3px solid var(--amber);font-size:.88rem;line-height:1.4;color:#dbe6f5}
+@media (max-width:560px){.rampa-pasos{grid-template-columns:minmax(0,1fr)}}

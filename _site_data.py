@@ -565,7 +565,9 @@ ACADEMIA = {
        {"h": "Los retos de cada tema", "pj": "nebula", "video": "alumno-registrar-reto",
         "p": "Cada tema trae <b>dos retos prácticos</b>: uno <b>en clase</b> (relámpago) y otro <b>en casa</b> (reto principal), que deja una entrada en su portfolio.",
         "pasos": ["Lo registra el estudiante en su web: <b>Retos</b> → el reto → el enlace de lo que ha hecho → <b>«Lo he hecho»</b>.",
-                  "Casi todos piden un enlace: sin él no se registran.", "<b>Los retos no puntúan</b>: la nota es la de siempre."]},
+                  "Casi todos piden un enlace: sin él no se registran.", "<b>Los retos no puntúan</b>: la nota es la de siempre.",
+                  "¿Tu grupo es <b>PUA</b>? Hay un reto por semana, cada uno adelanta un trozo de una actividad, y al empezar su web los enseña <b>de uno en uno</b>."],
+        "botones": [["Qué ven en un PUA", "en-claro.html#pua-empieza"]]},
        {"h": "El portfolio, a un clic", "pj": "capitan:tablet", "video": "alumno-bitacora",
         "p": "El portfolio (en STARGATE, la <b>Bitácora</b>) es el <b>{{PESO_EP}} % de cada actividad</b>. Tus estudiantes lo enlazan en su web y tú lo ves en su ficha.",
         "pasos": ["En su web: <b>«Añadir mi Bitácora»</b> y pegan la dirección pública.", "Si aún no lo tienen, al lado está la plantilla.",
@@ -1169,7 +1171,12 @@ ACTIVIDADES = [
                retos=[("L1", "Tu imagen, hecha en clase a partir de un boceto, con instrucción, iteración y criterio docente: es **el "
                              "núcleo de la tabla técnica de la Actividad 1**."),
                       ("B1", "Tu Bitácora, con los recursos que has creado con IA: es **donde vive la página de la Actividad 1**, y "
-                             "esa página es el 20 % de su nota.")])),
+                             "esa página es el 20 % de su nota.")],
+               # 🔴 22-dic · CADA RETO, UN TROZO DE LA ENTREGA (propuesta 2 del informe; solo PUA, los REGULAR en marcha no cambian).
+               # `retos`: los que la adelantan; `despues`: los que reutilizan lo ya entregado. Lo lee GP.trozos (del motor) y lo dice
+               # la ficha de cada reto en la Nave (recluta.js → trozoDeEntrega). Todos los retos de un PUA tocan una: batería 174.
+               despues=[("B4", "Tu aula en Classroom o Sites: **la tarea que publicas puede ser la actividad con imagen que acabas "
+                               "de entregar**.")])),
  dict(clave="a2", n=2, entrega=9, recuerda=[7, 8], orden="II", reto="X2", video="act2", tema=3, sem=6, resuelve=13, puntos="4,3",
       planeta="Sendara", lema="Cuarenta y ocho senderos",
       titulo="Planifica y crea un paisaje de aprendizaje",
@@ -1202,8 +1209,12 @@ ACTIVIDADES = [
       # 🔴 21-dic · PUA: se presenta en la clase 10 (semana 5), se entrega el LUNES de la semana 6 a las 23:59 (15-feb-2027) y se
       # resuelve en la 8 (calendario oficial del PER 19054, 21-dic).
       pua=dict(sem=5, entrega=6, dia=0, recuerda=[5, 6], resuelve=8,
-               retos=[("B3", "Tu itinerario en Genially, con refuerzo y ampliación: **el esqueleto del paisaje interactivo**. La "
-                             "matriz 8×6 se hace ya dentro de la actividad.")])),
+               retos=[("B2", "Tu videotutorial con preguntas dentro: **un recurso listo para una de las actividades de tu paisaje**."),
+                      ("B3", "Tu itinerario en Genially, con refuerzo y ampliación: **el esqueleto del paisaje interactivo**. La "
+                             "matriz 8×6 se hace ya dentro de la actividad."),
+                      ("B5", "Tu rúbrica y tu formulario: **el instrumento de evaluación que te pide cada actividad del paisaje**.")],
+               despues=[("B6", "Tu juego digital: **va dentro del paisaje que acabas de entregar**."),
+                        ("B7", "Tu tarea gamificada: **puede ser una de las actividades de tu paisaje**.")])),
 ]
 
 # ────────────────────────── 23-sep · CÓMO SE EVALÚA (un dato: la página y la sesión de la semana 1) ──────────────────────────
@@ -1427,6 +1438,12 @@ CITAS_EPICAS = [
     ("Ad astra per aspera: a las estrellas, por el camino difícil.", "Lema latino"),
     ("No dejes que nadie te robe la imaginación.", "Mae Jemison, astronauta"),
 ]
+# 🔴 22-dic · LA RAMPA DE ENTRADA (propuesta 1 del informe). En la primera promoción, quien hizo tres misiones en las dos primeras
+# semanas siguió casi siempre. Al entrar, «Mi nave» enseña UNA cosa: la misión que toca. Se abre entera al completar las tres o al
+# acabar la semana `semanas`. La cuenta es del motor (GP.rampa); las palabras, en recluta.js → rampaCaja. Un tipo que no esté
+# aquí no tiene rampa: los REGULAR en marcha siguen igual. Los pasos se explican en esas semanas (batería 174).
+RAMPA = {"PUA": {"semanas": 2, "pasos": ["L1", "B1", "B2"]}}
+
 # LO QUE CAMBIA POR TIPO DE GRUPO en los textos de un reto: la web lo pone encima de AYUDA_RETOS y GANCHO_RETOS
 # (SG.textosPorTipo). (28-sep: aquí estaba «La batalla final» del PUA, el reto de 90 minutos; salió el 21-dic.)
 # 🔴 21-dic · PUA «SÚPER LIGERO» (PER 19054 en adelante). Norberto, con la programación oficial corregida: «ahí debe salir

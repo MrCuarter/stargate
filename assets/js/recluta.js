@@ -1399,7 +1399,7 @@
             +'<div class="rs-premio">'+premio+'</div><span class="rs-flecha" aria-hidden="true">▾</span></summary>'
         : '<summary>'+cab
             +'<div class="rs-cuerpo">'+miniPremio(t[2])+'<div class="rs-cuerpo-t"><b class="rs-tit gpt-l3">'+esc(t[1])+'</b>'
-              +(gancho?'<p class="rs-gancho gpt-l3">'+esc(gancho)+'</p>':'')+queTeLlevas(t[2])
+              +(gancho?'<p class="rs-gancho gpt-l3">'+esc(gancho)+'</p>':'')+trozoDeEntrega(t[0])+queTeLlevas(t[2])
               +(relR?'<div class="gpt-solo-ventana">'+relR+'</div>':'')+'</div></div>'
             +'<div class="rs-premio gpt-pie">'+premio
               +(ejPag?'<a class="rs-ej" href="'+ejPag+'" target="_blank" rel="noopener" title="Se abre en una pestaña nueva">Ver un ejemplo ↗</a>':'')+'</div>'
@@ -1409,6 +1409,7 @@
       // (abierta, la insignia en grande a la derecha de los pasos: ahí sí hay texto que la acompañe)
       +'<div class="rs-det-cols"><div class="rs-det-main">'
       +(modo==='fila'&&gancho?'<p class="rs-gancho">'+esc(gancho)+'</p>':'')
+      +(modo==='fila'?trozoDeEntrega(t[0]):'')
       +(pasos.length?'<ol class="rs-pasos">'+pasos.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>'
                     :'<p class="small muted">Sin explicación todavía: pregunta a tu docente.</p>')
       /**
@@ -1528,6 +1529,38 @@
       +'</div>';
   }
 
+  /**
+   * 🔴 22-dic · LA RAMPA DE ENTRADA (propuesta 1 del informe): las dos primeras semanas, «Mi nave» enseña UNA cosa, la misión que
+   * toca, hasta completar las tres. La cuenta es del motor (GP.rampa); qué misiones y cuántas semanas, RAMPA en _site_data.py (hoy, solo
+   * PUA). Lo urgente (ticket, votación, directo) sale igual, y «Ver toda mi Nave» la abre en esa visita: a nadie se le encierra.
+   */
+  function rampa(){
+    var G=window.GP&&GP.rampa, R=(window.SG_RAMPA||{})[esPUA()?'PUA':'REGULAR'];
+    if(!G||!R||!st.yo||st.estado==='antes'||st.estado==='fin') return null;
+    var lanza={}; R.pasos.forEach(function(id){ lanza[id]=semanaDeLanzamiento(id); });
+    return G.estado({ pasos:R.pasos, hechos:st.yo.retos||[], semana:Number(st.actual||0), semanas:R.semanas, lanza:lanza });
+  }
+  function enRampa(){ var e=rampa(); return !st.naveEntera && window.GP && GP.rampa && GP.rampa.activa(e) ? e : null; }
+  function nombreCorto(id){ return String(nombreDeReto(id)).replace(/^«|»$/g,''); }
+  function rampaCaja(e){
+    var RET=(window.SG_RETOS||{})[(st.d&&st.d.tipo)||'REGULAR']||[], mios={}; (st.yo.retos||[]).forEach(function(k){ mios[k]=true; });
+    var toca=e.pasos.filter(function(p){ return p.ahora; })[0], t=toca&&RET.filter(function(x){ return x[0]===toca.id; })[0];
+    var marcas='<ol class="rampa-pasos">'+e.pasos.map(function(p){
+      return '<li class="'+(p.hecho?'hecho':p.ahora?'ahora':'')+'"'+(p.ahora?' aria-current="step"':'')+'><span class="rampa-n">'
+        +(p.hecho?'<img class=ico src=assets/img/iconos/p/hecho.png alt="Hecha">':p.n)+'</span><span><b>'+esc(nombreCorto(p.id))+'</b><small>'
+        +(p.hecho?'Hecha':p.ahora?'Ahora':p.espera?'Semana '+p.espera:'Después')+'</small></span></li>'; }).join('')+'</ol>';
+    return '<section class="card rampa" aria-label="Lo que toca ahora"><div class="eyebrow amber">'+(t?'Haz esto ahora':'Vas al día')+'</div>'
+      +'<h3>'+(t?'Misión '+toca.n+' de '+e.de:'Llevas '+e.hechos+' de '+e.de)+'</h3>'
+      +(t?'':'<p>La siguiente se explica en clase en la <b>semana '+e.espera+'</b>. Hasta entonces, no tienes nada pendiente.</p>')
+      +marcas
+      +(t?'<div class="rs-grid gpt-rejilla rampa-una"><div class="rs-celda gpt-celda">'+tarjetaReto(t, mios)
+        +'<div class="rs-velo gpt-velo" data-gpt-cerrar aria-hidden="true"></div></div></div>':'')
+      +'<p class="rampa-todo"><button class="btn small" type="button" data-nave-entera>Ver toda mi Nave</button></p></section>';
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-nave-entera]'); if(!b) return;
+    ev.preventDefault(); st.naveEntera=true; render();
+  });
   function personaje(){
     if(st.cargandoYo) return '<div class="card">'+cargando('Contactando con NEBULA…','Buscándote en el registro de la tripulación')+'</div>';
     // 30-ago · el login ya NO vive aquí: es lo primero de la página (ver login() y el orden de
@@ -1575,7 +1608,7 @@
      * ventana es estrecha (media pantalla), así que nada se aplasta. «Tu duelo», que era una tarjeta suelta al final de la
      * Nave, vive ahora aquí (una sola vez).
      */
-    var carr=carrera(), neb=nebulaDice(r, ni);
+    var ra=enRampa(), carr=ra?'':carrera(), neb=nebulaDice(r, ni);   // 22-dic · en la rampa, sin ranking ni cifras: una sola cosa
     // 24-sep · Norberto: «¡optimiza el espacio!». En pantalla ancha, una rejilla: el avatar y quién eres, debajo las cifras
     // y NEBULA, y «Tu carrera» a la derecha de arriba abajo (antes, NEBULA dejaba un hueco de 200 px bajo ella)
     return '<section class="card nave-ficha'+(carr?' con-carrera':'')+'"'+estiloFicha+'>'
@@ -1598,7 +1631,7 @@
       +'<span class="nb-bit" id="nb-bit">'+botonBitacora()+'</span></p>'
       +botonDocente()
       +barra+'</div>'
-      +cifrasDeBitacora(r)
+      +(ra?'':cifrasDeBitacora(r))
       +'</div>'
       +'<div class="nf-abajo'+(carr?'':' solo')+'">'
       +'<div class="nf-nebula"><img src="assets/img/personajes/nebula.png" alt="" loading="lazy"><p id="nf-neb"><b>NEBULA:</b> '+neb+'</p></div>'
@@ -1611,7 +1644,13 @@
       +ticketDelTema()
       // 11-dic · la misión especial (la Encuesta Bitácora): tarjeta hasta que la reclama o se acaba el plazo
       +tarjetaMision()
-      // 25-sep · la entrega de la actividad, en sus semanas (4-5 y 7-8), justo debajo de la ficha
+      // 22-dic · en la rampa (primeras semanas de un PUA), una sola cosa; si no, la Nave entera
+      +(ra?votacionCaja()+rampaCaja(ra)+directoCaja():naveEntera());
+  }
+  /** «Mi nave» por debajo de la ficha y el ticket: todo lo de la semana (lo que la rampa deja para después). */
+  function naveEntera(){
+    return ''
+            // 25-sep · la entrega de la actividad, en sus semanas (4-5 y 7-8), justo debajo de la ficha
       +recordatorioActividad()
       // 11-nov · el aviso del Comandante: revisa el feedback de la Actividad 1 (solo su aula)
       +avisoFeedbackM1()
@@ -1647,6 +1686,11 @@
         ? '¡Esta es la semana! La <b>Actividad '+ac.a.n+'</b> se entrega '+cuando+', hasta las 23:59. Cuando la subas, regístrala en <b>Mis retos</b>.'
         : 'Ojo al calendario: la <b>Actividad '+ac.a.n+'</b> se entrega '+cuando+'. Quedan <b>'+e.faltan+' días</b>, y los retos ya te han hecho un trozo.';
     }
+    // 22-dic · en la rampa, NEBULA dice lo mismo que la tarjeta: una sola cosa
+    var ra=enRampa();
+    if(ra) return ra.ahora ? 'Hoy, una sola cosa: <b>«'+esc(nombreCorto(ra.ahora))+'»</b>. '
+        +(ra.quedan===1?'Es la última: al hacerla se abre tu Nave entera.':'Con '+ra.de+' misiones hechas, se abre tu Nave entera.')
+      : 'Llevas <b>'+ra.hechos+' de '+ra.de+'</b>. La siguiente llega en la semana '+ra.espera+': puedes descansar.';
     // 0 bis · 25-sep · sin Bitácora enlazada (Norberto: «debemos insistir en su importancia»). `st.bit` llega aparte: hasta
     // que se sabe, NEBULA dice lo de siempre, y al llegar vacío se repinta su frase (pintarBitacora)
     if(st.bit==='' && !SIMULACRO) return 'Aún no has enlazado tu <b>Bitácora</b>. Es tu ePortfolio: ahí va lo que haces en cada reto y es lo que '
@@ -1971,6 +2015,15 @@
     return '<div class="re-rel'+(corto?' corto':'')+'"><p class="re-rel-t"><b>Retos relacionados</b> · '+cuenta
       +(corto&&per&&!SIMULACRO&&actividadAbierta(a)?' · <a href="'+esc(urlActividad(a.n))+'" target="_blank" rel="noopener">La sesión de la actividad ↗</a>':'')+'</p>'
       +'<div class="re-rel-g">'+R.map(boton).join('')+'</div></div>';
+  }
+  /**
+   * 🔴 22-dic · CADA RETO DICE DE QUÉ ENTREGA ES UN TROZO (propuesta 2 del informe). La cuenta es del motor (GP.trozos); los datos,
+   * ACTIVIDADES[].pua de _site_data.py. Solo PUA: en un REGULAR en marcha no sale nada.
+   */
+  function trozoDeEntrega(id){
+    var G=window.GP&&GP.trozos; if(!G||!esPUA()) return '';
+    return G.de(window.SG_ACTIVIDADES, id).map(function(x){
+      return '<p class="rs-trozo"><b>'+(x.cuando==='antes'?'Un trozo de la Actividad ':'Reutiliza tu Actividad ')+x.n+':</b> '+esc(x.aporta)+'.</p>'; }).join('');
   }
   function actividadDeReto(id){ return (window.SG_ACTIVIDADES||[]).filter(function(a){ return a.reto===id; })[0]||null; }
   // al pulsar uno: a «Mis retos», con ese reto abierto y a la vista
