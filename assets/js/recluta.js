@@ -2795,6 +2795,49 @@
       +'<span class="pase-cuenta" id="pase-cuenta">'+reloj(seg)+'</span></div>'
       +'<div class="small muted" id="pase-msg"></div></div>';
   }
+  /**
+   * 22-dic · FICHAR VIENDO LA GRABACIÓN. Solo sale si su docente ha puesto la pregunta de una clase a la que no vino; con una llamada
+   * abierta, primero va la llamada. De una en una, la más reciente. Si acierta, si le quedan intentos y lo que gana, lo dice el servidor.
+   */
+  function fechaLarga(t){ return new Date(t).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}); }
+  function avisoDiferido(){
+    var D=(st.diferidos||[])[0];
+    if(!D||!st.yo||st.yo.congelado||(st.llamada&&!st.fichado)) return '';
+    return '<div class="pase-nave" id="dif-caja"><b><img class=ico src=assets/img/iconos/p/clase.png alt> ¿Has visto la grabación del '+esc(fechaLarga(D.inicio))+'?</b>'
+      +'<span class="small">Contesta y ficha: te llevas los xp y los ◈ de esa clase. Tienes hasta el '+esc(fechaLarga(D.hasta))+'.</span>'
+      +'<label for="dif-in">'+esc(D.pregunta)+'</label>'
+      +'<div class="pase-fila dif-fila"><input id="dif-in" type="text" maxlength="80" autocomplete="off" value="'+esc(st.difTexto||'')+'">'
+      +'<button class="btn primary" id="dif-ok" type="button">Fichar</button></div>'
+      +'<div class="small muted" id="dif-msg" role="status"></div></div>';
+  }
+  /** Se pregunta una vez por visita (una lectura si no hay ninguna abierta). Si falla, no sale nada: no es un error suyo. */
+  function mirarDiferidos(){
+    if(st.difMirado||!motorNuevo()||!per||SIMULACRO||enDemo()) return;
+    var M=window.SG&&window.SG.MOTOR; if(!M||!M.diferidosPendientes) return;
+    st.difMirado=true;
+    M.diferidosPendientes(per, function(x){
+      if(!x.restrictedFactionId) return true;
+      var e=((st.d&&st.d.escuadrones)||[]).filter(function(y){return y.id===x.restrictedFactionId;})[0];
+      return !(e && st.yo && st.yo.profe && e.comandante && e.comandante!==st.yo.profe);
+    }).then(function(l){ if(l.length){ st.diferidos=l; render(); } }, function(){});
+  }
+  function ficharGrabacion(){
+    var D=(st.diferidos||[])[0], b=document.getElementById('dif-ok'), i=document.getElementById('dif-in'), m=document.getElementById('dif-msg');
+    if(!D||!b||!i||!st.yo||!st.yo.ficha) return;
+    if(!i.value.trim()){ m.textContent='Escribe la respuesta.'; i.focus(); return; }
+    b.disabled=true; b.textContent='Comprobando…'; m.textContent='';
+    var antes=JSON.parse(JSON.stringify(st.yo)), donde=puntoDe(b);
+    window.SG.MOTOR.ficharDiferido(per, D.id, st.yo.ficha, i.value.trim()).then(function(r){
+      st.diferidos=st.diferidos.filter(function(x){ return x.id!==D.id; }); st.difTexto='';
+      if(r&&r.repetido){ aviso('Ya constabas en la lista de esa clase.'); render(); return; }
+      aviso('<img class=ico src=assets/img/iconos/p/hecho.png alt> <b>Fichaje guardado.</b> Ya estás en la lista del '+esc(fechaLarga(D.inicio))+'.');
+      refrescarYCelebrar(antes, donde, 'reto');
+    }).catch(function(e){
+      b.disabled=false; b.textContent='Fichar';
+      m.textContent=String(e&&e.message||e);
+      if(window.SG&&SG.FIESTA) SG.FIESTA.sonar('error');
+    });
+  }
   function reloj(seg){
     var m=Math.floor(seg/60), s2=seg%60;
     return 'quedan '+m+':'+(s2<10?'0':'')+s2;
@@ -3665,7 +3708,11 @@
       if(aa!==bb) return aa?-1:1;          // primero lo que se puede comprar hoy
       return 0;                            // y dentro de cada grupo, el orden del catálogo
     });
-    var cards=cat.map(function(x){
+    /**
+     * 22-dic · EL TÍTULO, EL FONDO Y EL MARCO, JUNTOS. Iban sueltos entre sobres y cápsulas, y son lo mismo: cómo se ve tu
+     * ficha. Tienen su bloque debajo, con las mismas tarjetas. Ni el nombre ni la compra cambian (lo tuyo se busca por nombre).
+     */
+    var tarjeta=function(x){
       var desde=desdeDe(x); var abierta=st.estado!=='antes'&&st.actual>=desde;
       // 🔴 13-sep · con la Nave por capítulos, lo cerrado no se enseña: una línea al final dice qué llega
       if(!abierta&&porCapitulos()) return '';
@@ -3752,7 +3799,9 @@
           +'<div class="gpt-velo" data-gpt-cerrar aria-hidden="true"></div></div>':'')
         +'</div>'
         +'<div class="rec-pie">'+(x.tipo==='nota'?'<span class="chip rec-pend" title="Las subidas de nota quedan pendientes hasta que tu docente las aprueba">Pendiente de tu docente</span>':'')+afford+boton+'</div></div>';
-    }).join('');
+    };
+    var cards=cat.filter(function(x){ return !ES_ADORNO[x.tipo]; }).map(tarjeta).join('');
+    var ficha=cat.filter(function(x){ return ES_ADORNO[x.tipo]; }).map(tarjeta).join('');
     return '<section><div class="eyebrow violet">Mercado Estelar</div><h2>El Bazar</h2>'
       +'<p class="lead">Tus <b>xp</b> no se gastan nunca: marcan tu nivel y hacen evolucionar a tu personaje. Lo que se canjea son los <b>créditos ◈</b>, que ganas con el mismo trabajo. Las recompensas se van desbloqueando con el viaje.</p>'
       +(d.cierre_canje&&d.cierre_canje!==d.cierre_misiones
@@ -3762,7 +3811,10 @@
       // filas llenas: de tres en tres si cuadra, si no de dos en dos (con 2, 4 o 10 tarjetas)
       // 14-sep · la oferta de la semana (y las del referente), arriba y en grande
       +(ofertas.length?'<div class="ofertas">'+ofertas.map(tarjetaOferta).join('')+'</div>':'')
-      +'<div class="grid nave-rec nave-rec-u">'+cards+'</div>'
+      +(cards?'<div class="grid nave-rec nave-rec-u">'+cards+'</div>':'')
+      +(ficha?'<div class="rec-ficha" id="rec-ficha"><h3>Tu ficha</h3>'
+        +'<p class="small muted">Tu título, tu fondo y tu marco. Se compran una vez y los cambias aquí cuando quieras.</p>'
+        +'<div class="grid nave-rec nave-rec-u">'+ficha+'</div></div>':'')
       +(porCapitulos()?(function(){
           var ab=capsAbiertos(), vienen=capsTipo().filter(function(c){ return ab.indexOf(c)<0 && (c.mercado||[]).length; });
           return vienen.length?'<p class="rec-prox"><img class=ico src=assets/img/iconos/p/abierto.png alt> <b>Próximamente en el Mercado:</b> '+vienen.map(function(c){
@@ -6175,7 +6227,7 @@
     // El ranking «Mi escuadrón» necesita saber quién eres. En el tablero proyectado no hay nadie, y
     // por eso ese modo no aparece allí: no se esconde por seguridad, es que no significa nada.
     try{ window.SG_YO_ALIAS = st.yo ? st.yo.alias : ''; }catch(e){}
-    if(st.yo){ vigilarLlamada(); vigilarMensajes(); vigilarVotacion(); vigilarEnVivo(); }
+    if(st.yo){ vigilarLlamada(); vigilarMensajes(); mirarDiferidos(); vigilarVotacion(); vigilarEnVivo(); }
     /**
      * 🔴 LA DEMO TIENE SALIDA. Es la página del escaparate —la enlaza el botón DEMO de la portada—, y
      * una demo que no dice cómo se entra de verdad deja al visitante mirando algo que no puede usar.
@@ -6191,7 +6243,7 @@
         + '<a class="btn ghost" href="index.html">Volver a la presentación</a></p></div>'
       : '';
     root.innerHTML = avisoDemo + (dentro
-      ? barraSimulacro()+login()+pestanas()+avisoAcademia()+avisoTicket()+avisoFantasma()+avisoCongelado()+avisoMensajes()+avisoEnVivo()+avisoPase()+avisoSorteo()+avisoZoco()+cabecera()
+      ? barraSimulacro()+login()+pestanas()+avisoAcademia()+avisoTicket()+avisoFantasma()+avisoCongelado()+avisoMensajes()+avisoEnVivo()+avisoPase()+avisoDiferido()+avisoSorteo()+avisoZoco()+cabecera()
         +'<div id="nave-panel" role="tabpanel" aria-labelledby="nb-t-'+st.tab+'">'+contenido()+'</div>'
       : login()+(st.cargandoYo?'<div class="card">'+cargando('Contactando con NEBULA…','Buscándote en el registro de la tripulación')+'</div>':''));
     verTablero(dentro && st.tab==='rankings' && tabVisible('rankings'));
@@ -6356,6 +6408,10 @@
       el.onclick=function(){lupaCromo(clave);};
       el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();lupaCromo(clave);}});
     });
+    var di=root.querySelector('#dif-in'), dk=root.querySelector('#dif-ok');
+    if(di) di.oninput=function(){ st.difTexto=di.value; };   // si la Nave se repinta, lo escrito no se pierde
+    if(di) di.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); ficharGrabacion(); } };
+    if(dk) dk.onclick=ficharGrabacion;
     var pb=root.querySelector('#pase-ok');
     if(pb)pb.onclick=function(){
       // Con el motor nuevo no hay palabra que teclear: el botón solo está ahí si la llamada está

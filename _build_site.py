@@ -197,6 +197,9 @@ GB.copiar_pieza(HERE, "trozos.js", os.path.join(HERE, "assets", "js", "trozos.js
 # 22-dic · TU CLASE EN TRES PASOS (GamificaPro sdk/hojaSemana.js, `GP.hojaSemana`): la hoja de la semana del docente, en la portada de la
 # consola. Se copia igual y NO se edita aquí; las palabras, en consola.js → hojaDeLaSemana.
 GB.copiar_pieza(HERE, "hojaSemana.js", os.path.join(HERE, "assets", "js", "hojaSemana.js"), decir=print)
+# 22-dic · FICHAR VIENDO LA GRABACIÓN (GamificaPro sdk/diferido.js, `GP.diferido`, con la función modDiferido): la usan la portada de la
+# consola (el docente pone la pregunta) y la Nave (quien no vino la contesta). NO se edita aquí; las palabras, en consola.js y recluta.js.
+GB.copiar_pieza(HERE, "diferido.js", os.path.join(HERE, "assets", "js", "diferido.js"), decir=print)
 # 11-oct · EL PARTE DEL TICKET, EN LÍNEAS (GamificaPro sdk/parte.js, `GP.parte`): la raya, la barra y las líneas de cada escuadrón son
 # del motor (las mismas que DPG); tkcomun.js solo les pone la piel («tkp»). Se copia igual y se carga antes que tkcomun.js.
 GB.copiar_pieza(HERE, "parte.js", os.path.join(HERE, "assets", "js", "parte.js"), decir=print)
@@ -4678,6 +4681,7 @@ tu ficha de recluta y las recompensas. <b>NEBULA</b> te acompaña.</p></header>
 <script src="assets/js/otra-cuenta-sg.js" defer></script>
 <script src="assets/js/antesDeGastar.js" defer></script>
 <script src="assets/js/rampa.js" defer></script>
+<script src="assets/js/diferido.js" defer></script>
 <script src="assets/js/trozos.js" defer></script>
 <script>window.GP_INVESTIGACION={_INVESTIGACION_JSON};</script><script src="assets/js/investigacion.js" defer></script>
 <script src="assets/js/recluta.js" defer></script>
@@ -5494,9 +5498,9 @@ EC_PREGUNTAS = [
         f"Cuenta como tarde desde la semana {VIA_RAPIDA['REGULAR']['desde']} ({VIA_RAPIDA['PUA']['desde']} en un PUA). Puede verlo todo con «Ver toda mi Nave». <b>No le pidas que se ponga al día con todo</b>: esos retos bastan para empezar.",
       btn=("Ver mis estudiantes", "consola.html?tab=alumnado", "gente"), donde="Su web (Nave del recluta) → Mi nave"),
  dict(id="diferido", sec="semana", corta="Quien ve la clase en diferido", q="¿Y quien ve la clase en diferido?",
-      r="Puede hacer los mismos retos y ganar lo mismo por ellos. Lo único del directo es <b>fichar</b>, porque la llamada a filas solo está abierta en clase. "
-        "Ayúdale con la grabación: si puedes, <b>grábala por partes</b> (inicio, práctica y cierre) y di en voz alta qué reto se lanza y dónde se registra.",
-      btn=("Abrir mi panel", "consola.html", "nave"), donde="Tu panel → Tu clase en tres pasos"),
+      r="Puede hacer los mismos retos y ganar lo mismo por ellos. Y también puede <b>fichar</b>: di una <b>palabra clave</b> en la grabación y, después de pasar lista, pulsa «Poner la palabra clave» en tu panel. Le sale en su web, la escribe y gana lo mismo que en clase. "
+        "Tu panel te dice hasta cuándo dura, y a quien ya vino no le sale nada. Ayúdale también con la grabación: si puedes, <b>grábala por partes</b> (inicio, práctica y cierre) y di en voz alta qué reto se lanza.",
+      btn=("Abrir mi panel", "consola.html", "nave"), donde="Tu panel → Tu clase en tres pasos → Quien la vea grabada también puede fichar"),
  dict(id="sin-entrar", sec="semana", corta="Quien deja de entrar", q="¿Qué pasa si un estudiante deja de entrar?",
       r="A la <b>semana sin entrar</b>, le llega un correo automático (de NEBULA) con un botón al reto de esos días. Dos como mucho en todo el curso, y "
         "ninguno en vacaciones. No tienes que hacer nada; si quieres, escríbele tú también: tu mensaje pesa más.",
@@ -6106,7 +6110,7 @@ _html = head("STARGATE · Mi nave",
 <header class="hero corto"><h1>Mi nave</h1></header>
 <section id="consola"><div class="wrap">
 <div id="consola-app"><p class="muted">Cargando…</p></div>
-''' + '<script>window.SG_RETOS_TIPO=' + json.dumps(RETOS_TIPO, ensure_ascii=False) + ';window.SG_BADGES=' + json.dumps(NAVE_BADGES) + ';window.SG_BADGE_NAMES=' + json.dumps(BADGE_NAME, ensure_ascii=False) + ';window.SG_BATALLA=' + json.dumps(BATALLA, ensure_ascii=False) + ';window.SG_SEMANAS=' + SEMANAS_JSON + ';window.SG_SEM_RETO=' + SEM_RETO_JSON + ';window.SG_HERRAMIENTA_CLASE=' + json.dumps(HERRAMIENTA_CLASE, ensure_ascii=False) + ';window.SG_CIERRE_CLASE=' + str(CIERRE_CLASE_MIN) + ';window.SG_GANCHO_RETOS=' + json.dumps(GANCHO_RETOS, ensure_ascii=False) + ';window.SG_AYUDA_RETOS=' + json.dumps(_AYUDA_NAVE, ensure_ascii=False) + ';window.SG_ACTIVIDADES=' + json.dumps(_ACT_NAVE, ensure_ascii=False) + ';window.SG_PLANTILLA_EP=' + json.dumps(PLANTILLA_EPORTFOLIO) + ';window.SG_AVISO_RETOS_DIA=' + str(AVISO_RETOS_DIA) + ';window.SG_EJEMPLOS=' + json.dumps(_EJ_NAVE, ensure_ascii=False) + ';</script>' + '<script src="' + _v("assets/js/tkcomun.js") + '" defer></script>' + '<script src="' + _v("assets/js/hojaSemana.js") + '" defer></script>' + '<script src="' + _v("assets/js/consola.js") + '" defer></script>' + '<script src="' + _v("assets/js/tablero.js") + '" defer></script>' + '''
+''' + '<script>window.SG_RETOS_TIPO=' + json.dumps(RETOS_TIPO, ensure_ascii=False) + ';window.SG_BADGES=' + json.dumps(NAVE_BADGES) + ';window.SG_BADGE_NAMES=' + json.dumps(BADGE_NAME, ensure_ascii=False) + ';window.SG_BATALLA=' + json.dumps(BATALLA, ensure_ascii=False) + ';window.SG_SEMANAS=' + SEMANAS_JSON + ';window.SG_SEM_RETO=' + SEM_RETO_JSON + ';window.SG_HERRAMIENTA_CLASE=' + json.dumps(HERRAMIENTA_CLASE, ensure_ascii=False) + ';window.SG_CIERRE_CLASE=' + str(CIERRE_CLASE_MIN) + ';window.SG_GANCHO_RETOS=' + json.dumps(GANCHO_RETOS, ensure_ascii=False) + ';window.SG_AYUDA_RETOS=' + json.dumps(_AYUDA_NAVE, ensure_ascii=False) + ';window.SG_ACTIVIDADES=' + json.dumps(_ACT_NAVE, ensure_ascii=False) + ';window.SG_PLANTILLA_EP=' + json.dumps(PLANTILLA_EPORTFOLIO) + ';window.SG_AVISO_RETOS_DIA=' + str(AVISO_RETOS_DIA) + ';window.SG_EJEMPLOS=' + json.dumps(_EJ_NAVE, ensure_ascii=False) + ';</script>' + '<script src="' + _v("assets/js/tkcomun.js") + '" defer></script>' + '<script src="' + _v("assets/js/hojaSemana.js") + '" defer></script>' + '<script src="' + _v("assets/js/diferido.js") + '" defer></script>' + '<script src="' + _v("assets/js/consola.js") + '" defer></script>' + '<script src="' + _v("assets/js/tablero.js") + '" defer></script>' + '''
 </div></section>
 ''' + FOOT
 open(os.path.join(HERE, "consola.html"), "w", encoding="utf-8").write(_ver_assets(_html))
@@ -6160,7 +6164,7 @@ _html = head("STARGATE · Gestionar grupos",
 <header class="hero corto"><h1>Gestionar grupos</h1></header>
 <section id="consola"><div class="wrap">
 <div id="consola-app"><p class="muted">Cargando…</p></div>
-''' + '<script>window.SG_RETOS_TIPO=' + json.dumps(RETOS_TIPO, ensure_ascii=False) + ';window.SG_GESTION=1;window.SG_BADGES=' + json.dumps(NAVE_BADGES) + ';window.SG_BADGE_NAMES=' + json.dumps(BADGE_NAME, ensure_ascii=False) + ';window.SG_BATALLA=' + json.dumps(BATALLA, ensure_ascii=False) + ';window.SG_SEMANAS=' + SEMANAS_JSON + ';window.SG_SEM_RETO=' + SEM_RETO_JSON + ';window.SG_HERRAMIENTA_CLASE=' + json.dumps(HERRAMIENTA_CLASE, ensure_ascii=False) + ';window.SG_CIERRE_CLASE=' + str(CIERRE_CLASE_MIN) + ';window.SG_GANCHO_RETOS=' + json.dumps(GANCHO_RETOS, ensure_ascii=False) + ';window.SG_AYUDA_RETOS=' + json.dumps(_AYUDA_NAVE, ensure_ascii=False) + ';window.SG_ACTIVIDADES=' + json.dumps(_ACT_NAVE, ensure_ascii=False) + ';window.SG_PLANTILLA_EP=' + json.dumps(PLANTILLA_EPORTFOLIO) + ';window.SG_AVISO_RETOS_DIA=' + str(AVISO_RETOS_DIA) + ';window.SG_EJEMPLOS=' + json.dumps(_EJ_NAVE, ensure_ascii=False) + ';</script>' + '<script src="' + _v("assets/js/tkcomun.js") + '" defer></script>' + '<script src="' + _v("assets/js/hojaSemana.js") + '" defer></script>' + '<script src="' + _v("assets/js/consola.js") + '" defer></script>' + '<script src="' + _v("assets/js/tablero.js") + '" defer></script>' + '''
+''' + '<script>window.SG_RETOS_TIPO=' + json.dumps(RETOS_TIPO, ensure_ascii=False) + ';window.SG_GESTION=1;window.SG_BADGES=' + json.dumps(NAVE_BADGES) + ';window.SG_BADGE_NAMES=' + json.dumps(BADGE_NAME, ensure_ascii=False) + ';window.SG_BATALLA=' + json.dumps(BATALLA, ensure_ascii=False) + ';window.SG_SEMANAS=' + SEMANAS_JSON + ';window.SG_SEM_RETO=' + SEM_RETO_JSON + ';window.SG_HERRAMIENTA_CLASE=' + json.dumps(HERRAMIENTA_CLASE, ensure_ascii=False) + ';window.SG_CIERRE_CLASE=' + str(CIERRE_CLASE_MIN) + ';window.SG_GANCHO_RETOS=' + json.dumps(GANCHO_RETOS, ensure_ascii=False) + ';window.SG_AYUDA_RETOS=' + json.dumps(_AYUDA_NAVE, ensure_ascii=False) + ';window.SG_ACTIVIDADES=' + json.dumps(_ACT_NAVE, ensure_ascii=False) + ';window.SG_PLANTILLA_EP=' + json.dumps(PLANTILLA_EPORTFOLIO) + ';window.SG_AVISO_RETOS_DIA=' + str(AVISO_RETOS_DIA) + ';window.SG_EJEMPLOS=' + json.dumps(_EJ_NAVE, ensure_ascii=False) + ';</script>' + '<script src="' + _v("assets/js/tkcomun.js") + '" defer></script>' + '<script src="' + _v("assets/js/hojaSemana.js") + '" defer></script>' + '<script src="' + _v("assets/js/diferido.js") + '" defer></script>' + '<script src="' + _v("assets/js/consola.js") + '" defer></script>' + '<script src="' + _v("assets/js/tablero.js") + '" defer></script>' + '''
 </div></section>
 ''' + FOOT
 open(os.path.join(HERE, "gestion.html"), "w", encoding="utf-8").write(_ver_assets(_html))

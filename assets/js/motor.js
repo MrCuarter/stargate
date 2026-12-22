@@ -2093,6 +2093,31 @@ const oferta = (perId, accion, datos) => ECONOMIA.oferta(perId, accion, datos);
  * ventana o cambia». Es que «ya he fichado» solo vivía en la memoria de la pestaña. Esto lo pregunta al servidor.
  * (Dos igualdades y una de ellas es su uid: es lo que dejan leer las reglas, y no hace falta índice nuevo.)
  */
+/**
+ * 22-dic · FICHAR VIENDO LA GRABACIÓN (GamificaPro sdk/diferido.js y la función `modDiferido`). El docente pone en una clase ya dada una
+ * pregunta que solo se contesta viendo la grabación; quien no pudo venir la responde y ficha. La respuesta no llega nunca a la web.
+ */
+let DIFERIDO = null;
+function diferido() {
+  const G = window.GP && window.GP.diferido;
+  if (!DIFERIDO && G) DIFERIDO = G.crear({ fs: CTX.fs, llamar });
+  if (!DIFERIDO) throw new Error("No se ha podido cargar. Recarga la página.");
+  return DIFERIDO;
+}
+/** Las clases que esta persona puede fichar con la grabación (`mia`: si esa llamada es de su escuadrón). Casi siempre, ninguna. */
+async function diferidosPendientes(perId, mia) {
+  const yo = await sesion();
+  return yo ? diferido().pendientes(perId, yo.uid, { mia: mia }) : [];
+}
+/** Las clases recientes en las que YO pasé lista, con su pregunta si la tienen puesta. */
+async function misClasesGrabadas(perId) {
+  const yo = await sesion();
+  return yo ? diferido().clases(perId, { mia: (s) => s.teacherId === yo.uid }) : [];
+}
+async function abrirDiferido(perId, sesionId, o) { return diferido().abrir(perId, sesionId, o); }
+async function cerrarDiferido(perId, sesionId) { return diferido().cerrar(perId, sesionId); }
+async function ficharDiferido(perId, sesionId, fichaId, respuesta) { return diferido().fichar(perId, sesionId, fichaId, respuesta); }
+
 async function yaFiche(sesionId, uid) {
   return ASISTENCIA.yaFiche(sesionId, uid);
 }
@@ -2559,7 +2584,7 @@ window.SG = window.SG || {};
 if (EMU) window.SG.EMU = { entrarComo, cuenta };
 window.SG.MOTOR = { entrar, salir, sesion, credencial, miPapel, cambiarCuenta, leerPER, tablero, misPERs, sembrarPER, alistar, llamar, entrarInvitado, mapaEscuchar,
                     guardarAjustes, guardarCalendario, otorgarReto, anularReto, traspasar, cambiarComandante, avisarRecluta, vigilarMensajes, mensajeLeido, historialMensajes, vigilarMensajesDelSistema, resolverVale,
-                    llamadaAbierta, abrirLlamada, cerrarLlamada, ficharLlamada, venderRepes, fundirRepes, fichajesDe, yaFiche, vigilarLlamada, traerPalabra, miFichaDocente, ponerAvatarDocente, avatarEnGrupo, citaEnGrupo, academiaMia, academiaGuardar, academiaInvitar, academiaEscuchar, academiaProfes, academiaTodos, academiaEditar, academiaQuitar, academiaBendecir, academiaResponder, buzonComprimir, buzonAdjuntar, academiaFichas, cambiarMiNombre, ponerModoDocente, misNotas, guardarNotas,
+                    llamadaAbierta, abrirLlamada, cerrarLlamada, ficharLlamada, venderRepes, fundirRepes, fichajesDe, yaFiche, diferidosPendientes, misClasesGrabadas, abrirDiferido, cerrarDiferido, ficharDiferido, vigilarLlamada, traerPalabra, miFichaDocente, ponerAvatarDocente, avatarEnGrupo, citaEnGrupo, academiaMia, academiaGuardar, academiaInvitar, academiaEscuchar, academiaProfes, academiaTodos, academiaEditar, academiaQuitar, academiaBendecir, academiaResponder, buzonComprimir, buzonAdjuntar, academiaFichas, cambiarMiNombre, ponerModoDocente, misNotas, guardarNotas,
                     premiar, regalarEnClase, presentesDeHoy, historialLlamadas, darDeBaja, moverRecluta, alumno, nuevoCodigo, guardarForo, guardarForoModo, ticketsGuardados, ticketsDelMotor, marcasTicket, marcarTicket,
                     huevosDe, guardarHuevos, premioNuevo, premiosEnlaceDe, guardarPremioEnlace, borrarPremioEnlace, enlacePremio, destinosDe, huellaPremio, reclamarHuevo, abrirHuevo, resolverHeroeRepetido, estadoHuevo, estadoDePremio, cuandoEs, misGruposDeAlumno, grupoPorCodigo, codigoEs, leerGrupo, esDelEquipoDe, pasarAFantasma, miNombreDeComandante,
                     anadirDocente, quitarDocente, referenteEnTodos, aliasOcupado, cambiarAlias, cambiarMiComandante, guardarFrase,

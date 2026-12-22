@@ -330,12 +330,12 @@
         texto: (lanza.length ? "Es lo que se practica hoy." : "Tiempo para terminar los que hay.") + (h ? " En directo, <b>una sola herramienta</b>: " + h + ". Las demás, para saber más." : "") },
       { id: "cierre", titulo: acaba ? "Cierra con el ticket" : "Cierra y despide",
         texto: acaba ? "Hoy termina «" + tema + "»: deja los últimos cinco minutos para el <b>ticket de salida</b>." : "«" + tema + "» sigue la semana que viene: el ticket, entonces." }] });
-    var notas = ["A los " + min + " minutos, cierra: lo que no haya dado tiempo, para saber más.", "Graba por partes (inicio, práctica y cierre): quien ve la clase en diferido encuentra antes lo suyo."];
+    var notas = ["A los " + min + " minutos, cierra: lo que no haya dado tiempo, para saber más.", "Graba por partes (inicio, práctica y cierre): quien la vea grabada encuentra antes lo suyo, y di una palabra clave: con ella podrá fichar."];
     return '<section class="hs" aria-label="Tu clase en tres pasos"><div class="hs-cab"><div class="eyebrow amber">Tu clase en tres pasos · semana ' + sem + '</div>' +
       '<button type="button" class="btn min" data-copiado="✓ Copiado" data-copiar="' + esc(G.texto({ titulo: "Mi clase de la semana " + sem + " en tres pasos", pasos: e.pasos, notas: notas })) + '">Copiar</button></div>' +
       '<ol class="hs-pasos">' + e.pasos.map(function (p) {
         return '<li data-hs="' + p.id + '"><span class="hs-n">' + p.n + '</span><div><b>' + esc(p.titulo) + '</b><p>' + p.texto + '</p></div></li>'; }).join("") + '</ol>' +
-      '<ul class="hs-notas">' + notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul></section>';
+      '<ul class="hs-notas">' + notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul><div class="hs-dif" id="hs-dif"></div></section>';
   }
   /** Y si esta semana ya se ha pasado lista, el paso 1 sale hecho. Se pregunta una vez por visita; si falla, se queda como estaba. */
   var LLAMADAS = {};
@@ -346,6 +346,48 @@
       if (!G.llamadaDe(L, K.inicioDeSemana(S.inicio, sem, S.pausas), K.finDeSemana(S.inicio, sem, S.pausas))) return;
       li.className = "hecho"; li.querySelector(".hs-n").innerHTML = ico("hecho"); li.querySelector("b").textContent = "Lista pasada esta semana";
     }).catch(function () { delete LLAMADAS[PER]; });
+  }
+  /**
+   * 22-dic · FICHAR VIENDO LA GRABACIÓN (propuesta 7): debajo de los tres pasos, y solo si ya ha pasado lista en alguna clase reciente. El
+   * docente dice una palabra en la grabación, la escribe aquí, y quien no pudo venir ficha con ella desde su Nave. El plazo, el del motor.
+   */
+  function grabacionHtml(L, abierto) {
+    if (!L.length) return "";
+    var dia = function (t) { return new Date(t).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }); };
+    var puestas = L.filter(function (x) { return x.abierta; }), libres = L.filter(function (x) { return !x.abierta; });
+    return '<div class="hs-dif-cab"><b>Quien la vea grabada también puede fichar</b>' +
+      (libres.length ? '<button type="button" class="btn min" id="hs-dif-ed" aria-expanded="' + !!abierto + '" aria-controls="hs-dif-caja">Poner la palabra clave</button>' : '') + '</div>' +
+      puestas.map(function (x) {
+        return '<div class="hs-dif-fila"><span>Clase del <b>' + esc(dia(x.inicio)) + '</b>: abierta hasta el ' + esc(dia(x.hasta)) + '. <span class="muted">«' + esc(x.pregunta) + '»</span></span>' +
+          '<button type="button" class="btn min" data-dif-cerrar="' + esc(x.id) + '">Cerrar</button></div>'; }).join("") +
+      (libres.length ? '<div id="hs-dif-caja"' + (abierto ? '' : ' hidden') + '>' +
+        '<p class="small muted">Di una palabra en la grabación y escríbela aquí. Quien no pudo venir la pone en su Nave y gana lo mismo que por fichar en clase.</p>' +
+        '<label>Clase<select id="hs-dif-clase">' + libres.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(dia(x.inicio)) + '</option>'; }).join("") + '</select></label>' +
+        '<label>Palabra clave<input id="hs-dif-r" type="text" maxlength="80" autocomplete="off" placeholder="Por ejemplo: faro"></label>' +
+        '<label>Lo que se les pregunta <span class="muted">(puedes dejarlo así)</span><input id="hs-dif-p" type="text" maxlength="200" autocomplete="off" value="¿Qué palabra clave se dice en la grabación?"></label>' +
+        '<p class="pt-fila"><button type="button" class="btn primary" id="hs-dif-ok">Que puedan fichar</button></p></div>' : '') +
+      '<p class="small m-sec-msg" id="hs-dif-msg" role="status"></p>';
+  }
+  function pintarGrabacion(abierto, dice) {
+    var c = $("#hs-dif"), G = PER;
+    if (!c || !G || ENSAYA || !MOTOR.misClasesGrabadas) return;
+    MOTOR.misClasesGrabadas(G).then(function (L) {
+      c = $("#hs-dif"); if (!c || PER !== G) return;
+      c.innerHTML = grabacionHtml(L, abierto);
+      var m = $("#hs-dif-msg"), ed = $("#hs-dif-ed"), ok = $("#hs-dif-ok");
+      if (m && dice) m.textContent = dice;
+      var falla = function (b) { return function (e) { b.disabled = false; m.textContent = String(e && e.message || e); }; };
+      if (ed) ed.onclick = function () { var k = $("#hs-dif-caja"); k.hidden = !k.hidden; ed.setAttribute("aria-expanded", String(!k.hidden)); if (!k.hidden) $("#hs-dif-r").focus(); };
+      if (ok) ok.onclick = function () {
+        var r = $("#hs-dif-r").value.trim(); if (!r) { m.textContent = "Escribe la palabra clave."; $("#hs-dif-r").focus(); return; }
+        ok.disabled = true; m.textContent = "Guardando…";
+        MOTOR.abrirDiferido(G, $("#hs-dif-clase").value, { respuesta: r, pregunta: $("#hs-dif-p").value.trim() })
+          .then(function () { pintarGrabacion(false, "Hecho: ya les sale en su Nave."); }, falla(ok));
+      };
+      Array.prototype.forEach.call(c.querySelectorAll("[data-dif-cerrar]"), function (b) {
+        b.onclick = function () { b.disabled = true; MOTOR.cerrarDiferido(G, b.getAttribute("data-dif-cerrar")).then(function () { pintarGrabacion(false, "Cerrada: ya no se puede fichar con esa grabación."); }, falla(b)); };
+      });
+    }).catch(function () { /* sin conexión: los tres pasos siguen ahí */ });
   }
   function bloqueHoyToca(S, sem, total, gente, foro) {
     var s = semanaDe(S, sem); if (!s) return "";
@@ -2596,7 +2638,7 @@
           '<p class="small m-sec-msg" id="pt-msg-res" aria-live="polite"></p></details>' +
       '</div>' +
     '</div>';
-    if (s) marcaLista((DATOS.proyecto || {}).stargate || {}, sem);
+    if (s) { marcaLista((DATOS.proyecto || {}).stargate || {}, sem); pintarGrabacion(); }
 
     // 🔴 20-sep · NEBULA vive DENTRO de la caja de cifras: su botón abre los consejos ahí mismo
     cablearBotonNebula();

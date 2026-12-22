@@ -316,7 +316,7 @@ window.SG_NEBULA_FAQ = [
   // y con «Ponérmelo» en su tarjeta del Bazar; el cajón de Botín → Héroes sigue
   { id: "adorno_poner", p: ["compré un título y no se ve", "cómo me pongo el marco", "dónde activo el fondo", "cómo equipo el título que he canjeado"],
     claves: ["poner", "activar", "equipar", "ve", "titulo", "marco", "fondo"],
-    r: "En <b>Mercado → Bazar</b>, en la tarjeta del adorno que ya tienes (título, fondo o marco), pulsa <b>«Ponérmelo»</b>: el título lo escribes tú, el fondo es el planeta que elijas. Se ve bajo tu alias, en tu ficha y en el tablero. También está en <b>Botín → Héroes</b>, abajo del todo. Si no te sale el botón, recarga la Nave.", ir: "mercado" },
+    r: "En <b>Mercado → Bazar</b>, en el bloque <b>«Tu ficha»</b>, en la tarjeta de lo que ya tienes (título, fondo o marco), pulsa <b>«Ponérmelo»</b>: el título lo escribes tú, el fondo es el planeta que elijas. Se ve bajo tu alias, en tu ficha y en el tablero. También está en <b>Botín → Héroes</b>, abajo del todo. Si no te sale el botón, recarga la Nave.", ir: "mercado" },
 
   // ───────────────────────────── GRAN SORTEO ─────────────────────────────
   { id: "sorteo", p: ["qué es el gran sorteo", "qué se sortea", "cómo participo en el sorteo", "licencia de genially"],
@@ -375,6 +375,10 @@ window.SG_NEBULA_FAQ = [
   { id: "diferido", p: ["no pude ir a clase dónde veo la sesión", "sesión en diferido", "me perdí la clase", "ver la clase grabada"],
     claves: ["diferido", "perdi", "grabada", "falte", "sesion", "ver"],
     r: "La sesión está en tu Nave: «Ver la sesión de la semana» en Mi nave y en <b>Archivo → Sesiones de clase</b>. Empieza por el índice de semanas y la ves a tu ritmo.", ir: "archivo" },
+  // 22-dic · fichar viendo la grabación (GamificaPro modDiferido): solo si su Comandante pone la palabra clave de esa clase
+  { id: "fichar_grabada", p: ["puedo fichar si no fui a clase", "fichar viendo la grabación", "falté a la llamada a filas", "qué es la palabra clave de la grabación"],
+    claves: ["fichar", "grabacion", "llamada", "filas", "palabra", "clave", "asistencia"],
+    r: "Si tu Comandante lo activa para esa clase, sí: en <b>Mi nave</b> te sale una pregunta que se contesta viendo la grabación. Aciertas y te llevas los mismos xp y ◈ que por fichar en clase. Tienes unos días, y pone hasta cuándo. Si no te sale, pregúntale a tu Comandante.", ir: "nave" },
   { id: "ticket", p: ["qué es el ticket de salida", "dónde relleno el ticket", "el ticket es anónimo"],
     claves: ["ticket", "salida", "anonimo"],
     r: "Al acabar cada tema, el <b>ticket de salida</b>: sin tu nombre, para decir algo positivo que te llevas y algo a mejorar (una duda, un problema, una sugerencia). Si participas en la investigación del ticket (voluntaria, la decides en tu Nave o en el propio ticket), lleva además un seudónimo: solo el investigador puede saber que es tuyo. En clase va dentro de la sesión; si no estás, te sale en Mi nave. Si responde al menos el 15 % de tu escuadrón, todo el escuadrón cobra.", ir: "nave" },
