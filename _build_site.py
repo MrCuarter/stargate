@@ -5557,8 +5557,8 @@ EC_PREGUNTAS = [
       r="Solo si algo te impide dar la sesión en ese momento (no entran, no se abre…). Pasa delante de todo. Para una duda, sin marcar.",
       btn=("Escribir al buzón", "buzon.html", "aviso"), donde="Buzón → Algo no funciona → la casilla de abajo", buzon=True),
  dict(id="captura", sec="falla", corta="Mandar una captura", q="¿Puedo mandar una captura de pantalla?",
-      r=f"Sí, hasta {_EC_CAPTURAS}: «Añadir una captura», arrastrándola o pegándola con Ctrl+V. Hace falta haber entrado una vez en la Academia; "
-        "si no, cuéntalo con palabras: en qué pantalla, qué pulsaste y qué pasó.",
+      r=f"Sí, hasta {_EC_CAPTURAS} por mensaje: «Añadir una captura», arrastrándola o pegándola con Ctrl+V. También al contestar, con «Necesito algo más». "
+        "Tapa antes los nombres y las notas de tus estudiantes.",
       btn=("Escribir con una captura", "buzon.html", "anadir"), donde="Buzón → Añadir una captura"),
  # ── solo para referentes (la parte de docentes no los nombra)
  dict(id="mi-papel", sec="grupo", corta="¿Referente o docente?", q="¿Soy referente o docente? ¿Qué cambia?",
