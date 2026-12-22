@@ -1420,6 +1420,7 @@
       +(ejPag?'<p class="rs-ej-ver"><a href="'+ejPag+'" target="_blank" rel="noopener">Ver un ejemplo: <span>'+esc(ej.titulo||'')+'</span> ↗</a></p>':'')
       // 25-sep · Norberto: «añade un enlace "Plantilla Portfolio" en las actividades que lo mencionen directamente»
       +(window.SG_PLANTILLA_EP&&/portfolio/i.test(t[1]+' '+(AY[t[0]]||''))?'<p class="rs-ej-ver rs-pl"><a href="'+esc(window.SG_PLANTILLA_EP)+'" target="_blank" rel="noopener">Plantilla Portfolio ↗</a></p>':'')
+      +enBitacora(t[0])
       +extraReto(t[0], d)
       +(ya?'<p class="rs-ok">✓ Ya lo tienes registrado.</p>'+accionesDeHecho(t[0])
           // 15-sep · S7 es el Escape UNI: su puerta, y se registra solo con el botón del final del escape
@@ -1677,12 +1678,12 @@
   function botonBitacora(){
     if(SIMULACRO||!st.yo||!st.yo.ficha) return '';
     if(st.bit===undefined){ cargarBitacora(); return ''; }
-    var pl=window.SG_PLANTILLA_EP||'';
     if(st.bit) return '<a class="nb-bitacora" href="'+esc(st.bit)+'" target="_blank" rel="noopener"><img class=ico src=assets/img/iconos/p/libro.png alt> <b>Mi Bitácora</b> ↗</a>'
       +'<button type="button" class="nb-bit-ed" data-bit-ed title="Cambiar el enlace de tu Bitácora" aria-label="Cambiar el enlace de tu Bitácora"><img class=ico src=assets/img/iconos/p/editar.png alt></button>';
     return '<button type="button" class="nb-bitacora vacia" data-bit-ed title="Tu ePortfolio: ahí va lo que haces en cada reto, y es lo que revisa tu Comandante">'
       +'<img class=ico src=assets/img/iconos/p/anadir.png alt> Añadir mi Bitácora</button>'
-      +(pl?'<a class="nb-bit-pl" href="'+esc(pl)+'" target="_blank" rel="noopener">¿Aún no la tienes? La plantilla ↗</a>':'');
+      // 22-dic · la plantilla sola no explicaba nada (uno de cada cinco mensajes era sobre esto): va la página, que la lleva dentro
+      +'<a class="nb-bit-pl" href="bitacora.html" target="_blank" rel="noopener">¿Aún no la tienes? Cómo se hace, con un ejemplo ↗</a>';
   }
   function cargarBitacora(){
     var M=window.SG&&window.SG.MOTOR; if(st.bitPidiendo||!M||!M.getDoc||!st.yo||!st.yo.ficha) return;
@@ -1977,13 +1978,33 @@
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-ir-reto]'); if(!b) return;
     ev.preventDefault(); ev.stopPropagation();
     var id=b.getAttribute('data-ir-reto'); if(st.tab!=='retos') irA('retos');
-    setTimeout(function(){
-      var d=document.querySelector('details.reto-sem[data-rid="'+id+'"]'); if(!d) return;
-      for(var x=d; x; x=x.parentElement && x.parentElement.closest ? x.parentElement.closest('details') : null) x.open=true;
-      try{ d.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
-      d.classList.add('re-destaca'); setTimeout(function(){ d.classList.remove('re-destaca'); }, 1800);
-    }, 80);
+    setTimeout(function(){ abrirReto(id); }, 80);
   }, true);
+  /** 22-dic · cómo queda ESTE reto en la Bitácora: la página del ejemplo terminado que le toca (_bitacora.py → BITACORA_DE_RETO). */
+  function enBitacora(id){
+    var D=window.SG_BITACORA_DE||{}, h=id in D?D[id]:'reto'; if(h===null) return '';
+    return '<p class="rs-ej-ver rs-bit"><a href="bitacora.html#'+(h||'ejemplo')+'" target="_blank" rel="noopener">Cómo queda en tu Bitácora ↗</a></p>';
+  }
+  function abrirReto(id){
+    var d=document.querySelector('details.reto-sem[data-rid="'+id+'"]'); if(!d) return false;
+    for(var x=d; x; x=x.parentElement && x.parentElement.closest ? x.parentElement.closest('details') : null) x.open=true;
+    try{ d.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+    d.classList.add('re-destaca'); setTimeout(function(){ d.classList.remove('re-destaca'); }, 1800);
+    return true;
+  }
+  /**
+   * 22-dic · «#reto-L3»: EL ENLACE A UN RETO. El correo a quien se descuelga (GamificaPro, ia.reenganche.enlaceReto) lleva al reto que
+   * propone, no a la portada: un paso, un clic. Se guarda y se abre cuando «Mis retos» esté pintado (con la sesión puede tardar).
+   */
+  function deHash(h){
+    var m=/^#?reto-([\w-]{1,20})$/.exec(String(h||''));
+    if(!m) return String(h||'').replace('#','');
+    st.retoPend=m[1]; return 'retos';
+  }
+  function abrirRetoPendiente(){
+    if(!st.retoPend || st.tab!=='retos' || !st.yo) return;
+    var id=st.retoPend; st.retoPend=null; setTimeout(function(){ abrirReto(id); }, 120);
+  }
   /**
    * 🔴 26-sep · LA CUENTA ATRÁS, EN VIVO. Días, horas y minutos; los segundos solo el último día, cuando la tarjeta ya
    * está en modo urgente (un segundero toda la semana agobia más de lo que empuja). Un solo reloj para toda la página.
@@ -3048,9 +3069,9 @@
     if(TABS_VIEJAS[k]) k=TABS_VIEJAS[k];
     return TABS.some(function(x){return x[0]===k;}) && (tabVisible(k) || k!=='envivo') ? k : 'nave';   // (las cerradas enseñan qué son)
   }
-  st.tab=tabValida(st.tab);
+  st.tab=tabValida(deHash(st.tab));
   // el botón «atrás» del navegador también cambia de pestaña: es lo que espera cualquiera
-  window.addEventListener('hashchange',function(){ irA((location.hash||'').replace('#',''), false); });
+  window.addEventListener('hashchange',function(){ irA(deHash(location.hash), false); });
   /**
    * LA BARRA. Una sola fila pegada arriba, en vez de dos.
    *
@@ -3511,6 +3532,38 @@
     f=f.trim();
     return f.length>120 ? f.slice(0,117).replace(/\s+\S*$/,'')+'…' : f;
   }
+  /** La semana en que se abre una recompensa en ESTE grupo (y lo de un capítulo que el referente abrió antes de tiempo, desde ya). */
+  function desdeRecompensa(x){
+    var d=st.d, ex=d.capitulosAbiertos||{};
+    if(motorNuevo()&&capsTipo().some(function(c){ return ex[c.clave]&&(c.mercado||[]).indexOf(x.tipo)>=0; })) return 1;
+    return motorNuevo() ? (Number(x.desde)||14) : window.SGCAL.desdeEfectiva(x.desde||14,d.tipo,st.semanas.length);
+  }
+  /**
+   * 22-dic · LOS CRÉDITOS TAMBIÉN VALEN NOTA, Y SE DICE ANTES DE GASTARLOS. Las subidas de nota se abren al final y hasta entonces no se
+   * ven: en la primera promoción hubo quien se lo gastó todo sin saberlo. La cuenta es del motor (GP.antesDeGastar, sdk/antesDeGastar.js)
+   * con el catálogo de este grupo; aquí, las palabras. → '' si no hay nada que avisar.
+   */
+  function subidasDeNota(){
+    var r=st.yo, hechas=(r&&r.canjeados)||{};
+    return ((st.d&&st.d.recompensas)||[]).filter(function(x){ return x.tipo==='nota'; }).map(function(x){
+      return { nombre:x.nombre, coste:x.coste, desde:desdeRecompensa(x), agotada:!!x.max&&x.max<99&&(hechas[x.nombre]||0)>=x.max }; });
+  }
+  function avisoDeNota(coste, tipo){
+    var A=window.GP&&GP.antesDeGastar; if(!A||SIMULACRO||!st.yo) return '';
+    var c=A.cuenta({ coste:coste, saldo:st.yo.creditos||0, esNota:tipo==='nota', notas:subidasDeNota(), semana:st.estado==='antes'?0:st.actual });
+    if(!c) return '';
+    return '<p class="neb-antes'+(c.dejaDeLlegar?' fuerte':'')+'"><img class=ico src=assets/img/iconos/p/diana.png alt><span>'+A.frase(c,{
+      cerrado:'Desde la <b>semana {desde}</b>, tus créditos también se canjean por <b>nota</b>. La subida más barata cuesta <b>{minimo} ◈</b>; después de esto te quedan <b>{quedan} ◈</b>.',
+      abierto:'Tus créditos ya se canjean por <b>nota</b>. La subida más barata cuesta <b>{minimo} ◈</b>; después de esto te quedan <b>{quedan} ◈</b>.',
+      dejaDeLlegar:'<b>Ahora te llega; si gastas esto, no.</b>' })+'</span></p>';
+  }
+  /** Lo mismo, arriba del Bazar: qué valen al final y qué hace falta, antes de elegir nada. */
+  function franjaDeNota(){
+    var s=subidasDeNota().filter(function(x){ return !x.agotada&&x.coste>0; }); if(!s.length) return '';
+    var desde=Math.min.apply(null,s.map(function(x){ return x.desde; })), min=Math.min.apply(null,s.map(function(x){ return x.coste; })), ya=st.estado!=='antes'&&st.actual>=desde;
+    return '<p class="rec-nota"><img class=ico src=assets/img/iconos/p/diana.png alt><span><b>Los créditos también valen nota.</b> '
+      +(ya?'Ya puedes canjearlos':'Desde la <b>semana '+desde+'</b> podrás canjearlos')+' por subir o recalificar una actividad, desde <b>'+min+' ◈</b>. Pide además planetas completos y lo aprueba tu docente. Lo que gastes ahora, no lo tendrás entonces.</span></p>';
+  }
   function recompensas(){
     var d=st.d; var cat=d.recompensas||[]; var n=st.semanas.length; var r=st.yo;
     if(!cat.length) return '<section><div class="eyebrow violet">Mercado Estelar</div><h2>El Bazar</h2><p class="lead">Aquí se canjean tus <b>créditos ◈</b> por recompensas (los xp no se gastan nunca). El catálogo se abrirá pronto en la nave; mientras tanto, tu Comandante tiene la lista.</p>'
@@ -3524,16 +3577,13 @@
      * parecía rota, no parecía que hubiera algo por venir.
      */
     var n=st.semanas.length;
-    /**
+    /** (la semana de cada recompensa: desdeRecompensa, justo encima)
      * 🔴 13-sep · LA SEMANA DE DESBLOQUEO, UNA SOLA VEZ EN PUA. El motor viejo daba `desde` en semanas
      * REGULAR y aquí se pasaba a PUA; el motor nuevo YA la da en PUA (`stargateSemana`), y se volvía
      * a escalar: el Arsenal —semana 8 en el servidor— salía abierto en la 4, con su botón, y al
      * pulsarlo el servidor decía que no. Lo encontró la revisión del calendario.
      */
-    // 13-sep · y lo de un capítulo que el referente ha abierto antes de tiempo, a la venta desde ya
-    var yaAbierto=function(t){ var ex=d.capitulosAbiertos||{}; return capsTipo().some(function(c){ return ex[c.clave]&&(c.mercado||[]).indexOf(t)>=0; }); };
-    var desdeDe=function(x){ if(motorNuevo()&&yaAbierto(x.tipo)) return 1;
-      return motorNuevo() ? (Number(x.desde)||14) : window.SGCAL.desdeEfectiva(x.desde||14,d.tipo,n); };
+    var desdeDe=desdeRecompensa;
     var ofertas=cat.filter(function(x){ return x.tipo==='oferta'&&x.oferta&&vivaOferta(x.oferta); });
     cat = cat.filter(function(x){ return x.tipo!=='oferta'; }).sort(function(a,b){
       var aa=st.estado!=='antes'&&st.actual>=desdeDe(a);
@@ -3634,6 +3684,7 @@
       +(d.cierre_canje&&d.cierre_canje!==d.cierre_misiones
         ? '<p class="small" style="color:var(--amber)"><b>Ojo al calendario:</b> las misiones se registran hasta el <b>'+fecha(d.cierre_misiones)+'</b>, pero el canje sigue abierto <b>una semana más</b>, hasta el <b>'+fecha(d.cierre_canje)+'</b>. Esa última semana ya no se gana nada: solo se gasta lo ganado.</p>'
         : (d.cierre_canje?'<p class="small muted">El canje cierra el <b>'+fecha(d.cierre_canje)+'</b>.</p>':''))
+      +franjaDeNota()
       // filas llenas: de tres en tres si cuadra, si no de dos en dos (con 2, 4 o 10 tarjetas)
       // 14-sep · la oferta de la semana (y las del referente), arriba y en grande
       +(ofertas.length?'<div class="ofertas">'+ofertas.map(tarjetaOferta).join('')+'</div>':'')
@@ -5669,7 +5720,7 @@
       : '<p class="neb-precio"><b>Sin créditos</b><span>esta no se paga con ◈</span></p>';
     nebulaPregunta({
       titulo: '¿Canjeo «' + esc(tipo==='cromo_repes' ? conRepes(nombre) : nombre) + '»?',
-      cuerpo: precio + '<p class="neb-nota">Los créditos se descuentan al confirmar. Tus <b>xp</b> no se tocan: el nivel de tu personaje no baja nunca.</p>',
+      cuerpo: precio + avisoDeNota(coste, tipo) + '<p class="neb-nota">Los créditos se descuentan al confirmar. Tus <b>xp</b> no se tocan: el nivel de tu personaje no baja nunca.</p>',
       si: coste > 0 ? 'Sí, canjear' : 'Sí, cambiar',
       no: 'Ahora no'
     }).then(function(ok){ if(ok) canjearYa(id, nombre, coste, boton, abrir, tipo, usos); });
@@ -5928,7 +5979,8 @@
    * cuenta real: escribes tu enlace, pulsas «Lo he hecho» y no pasa nada. Ahora se recuerdan las
    * tarjetas abiertas, lo escrito en cada enlace, dónde estaba el cursor y el scroll (misma pestaña).
    */
-  function claveDetalle(d, i){ var su=d.querySelector('summary'); return (d.className||'')+'::'+(su?su.textContent.replace(/\s+/g,' ').trim().slice(0,70):i); }
+  function claveDetalle(d, i){ var rid=d.getAttribute('data-rid'); if(rid) return 'reto::'+rid;   // 22-dic · el resumen de un reto cambia al llegar los datos («50 %») y se cerraba solo
+    var su=d.querySelector('summary'); return (d.className||'')+'::'+(su?su.textContent.replace(/\s+/g,' ').trim().slice(0,70):i); }
   function recordarEstado(){
     if(!root) return null;
     // la pestaña que SE VE (no st.tab: al cambiar de pestaña st.tab ya es la nueva y no hay que restaurar nada)
@@ -5959,7 +6011,7 @@
       if(x){ try{ x.focus({preventScroll:true}); if(e.ini!=null) x.setSelectionRange(e.ini,e.fin); }catch(_){} } }
     if(Math.abs((window.pageYOffset||0)-e.y)>2){ try{ window.scrollTo(0,e.y); }catch(_){} }
   }
-  function render(){ var e=recordarEstado(); mirarSiDocente(); mirarRepes(); pintarNave(); restaurarEstado(e); reencenderFoco(); }
+  function render(){ var e=recordarEstado(); mirarSiDocente(); mirarRepes(); pintarNave(); restaurarEstado(e); reencenderFoco(); abrirRetoPendiente(); }
   // 14-sep · si la Nave se repinta con NEBULA a medio contar (llegan datos frescos), lo que estaba
   // iluminado se sustituye y se apaga: el paso decía «esto de aquí» sin «aquí». Se vuelve a encender.
   function reencenderFoco(){

@@ -1845,7 +1845,7 @@
       '<div class="dia plantilla"><div class="pl-cab"><div class="kicker"><img class=ico src=assets/img/iconos/p/libro.png alt> '+(w1?'Tu Bitácora, en cinco minutos':'La Bitácora en marcha')+'</div>'
       +'<h2>La plantilla de la Bitácora</h2>'
       +'<p class="sub">'+(w1?'Duplícala, hazla tuya y <b>pega su enlace al alistarte</b>.':'Tu ePortfolio ya montado: duplícalo y lleva ahí la experiencia de esta semana.')
-      +' <a class="pl-abrir" href="'+esc(pl)+'" target="_blank" rel="noopener">Abrirla ↗</a></p></div>'
+      +' <a class="pl-abrir" href="'+esc(pl)+'" target="_blank" rel="noopener">Abrirla ↗</a> <a class="pl-abrir" href="bitacora.html#ejemplo" target="_blank" rel="noopener">Ver una terminada ↗</a></p></div>'
       +'<div class="pl-marco"><iframe src="'+esc(pl)+'" title="La plantilla de la Bitácora" loading="lazy" allowfullscreen allow="fullscreen"></iframe></div></div>'};
   }
   function diasMisiones(s){

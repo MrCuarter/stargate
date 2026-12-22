@@ -1827,6 +1827,12 @@ body.embed #sg-son{display:none}
 .neb-precio span{font-size:.78rem;color:var(--mut)}
 .neb-nota{margin:0;font-size:.83rem;line-height:1.5;color:var(--mut)}
 .neb-nota b{color:#c7d6ee}
+/* 22-dic · antes de gastar: los créditos también valen nota (la ventana de canje y la cabecera del Bazar) */
+.neb-antes,.rec-nota{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,196,92,.38);border-radius:10px;
+  background:rgba(255,196,92,.08);font-size:.88rem;line-height:1.5;text-align:left;color:#e9eefb}
+.neb-antes .ico,.rec-nota .ico{flex:0 0 auto;width:22px;height:22px;margin-top:1px}
+.neb-antes.fuerte{border-color:var(--amber);background:rgba(255,196,92,.16)}
+.rec-nota{margin:14px 0 18px;font-size:.95rem}
 /* Los dos botones, mismo ancho y mismo eje: ninguno de los dos es una trampa. */
 .neb-botones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .neb-botones .btn{width:100%;justify-content:center;text-align:center;margin:0}

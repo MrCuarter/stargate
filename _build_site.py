@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GP = os.environ.get("GAMIFICAPRO_DIR") or os.path.join(os.path.dirname(os.path.dirname(HERE)), "gamificapro")
 sys.path.insert(0, os.path.join(GP, "sdk", "build"))
 import guardas as GB   # GamificaPro sdk/build/guardas.py
+import _bitacora
 
 # 🔴 27-sep · LOS JUEGOS, CON SU HUELLA. Lo de juegos/ no pasaba por _ver_assets: el CDN (y el navegador) guardan 7 días
 # cada fichero pedido sin ?v=, y la sala nueva se quedó colgada pidiendo a un comun.js viejo «CLASE_SRV» (Norberto: «no
@@ -186,6 +187,9 @@ GB.copiar_pieza(HERE, "cuenta.js", os.path.join(HERE, "assets", "js", "cuenta.js
 # fija y la ventana con la pista de la otra cuenta. Se copia igual; su piel, assets/js/otra-cuenta-sg.js. En la puerta, alistarse, la
 # Nave y la sesión: donde se pide el código de clase o se dice «no te encuentro».
 GB.copiar_pieza(HERE, "otraCuenta.js", os.path.join(HERE, "assets", "js", "otraCuenta.js"), decir=print)
+# 22-dic · ANTES DE GASTAR (GamificaPro sdk/antesDeGastar.js, `GP.antesDeGastar`): la cuenta de «tus créditos también valen nota» en la
+# ventana de canje. Se copia igual y NO se edita aquí; las palabras, en recluta.js → avisoDeNota y franjaDeNota.
+GB.copiar_pieza(HERE, "antesDeGastar.js", os.path.join(HERE, "assets", "js", "antesDeGastar.js"), decir=print)
 # 11-oct · EL PARTE DEL TICKET, EN LÍNEAS (GamificaPro sdk/parte.js, `GP.parte`): la raya, la barra y las líneas de cada escuadrón son
 # del motor (las mismas que DPG); tkcomun.js solo les pone la piel («tkp»). Se copia igual y se carga antes que tkcomun.js.
 GB.copiar_pieza(HERE, "parte.js", os.path.join(HERE, "assets", "js", "parte.js"), decir=print)
@@ -1466,7 +1470,8 @@ Antes, compruébalo en <a href="ayuda.html">¿Mi enlace abre lo mío?</a>: que s
 encender: el curso entero termina en ella, y además <b>vale el 20 % de cada Actividad</b>.</p>
 <p>Cada página sigue el mismo patrón: <b>la evidencia</b> (lo que has hecho) → <b>el contexto</b> (para quién y para qué) →
 <b>la reflexión</b> (qué has aprendido) → <b>la autoevaluación</b>. El reto principal del Tema 1 («La Bitácora en marcha», semana 2) es abrirla y publicar tu primera experiencia.</p>
-<p><a class="btn" href="{PLANTILLA_EPORTFOLIO}" target="_blank" rel="noopener">La plantilla de la Bitácora ↗</a></p>
+<p><a class="btn primary" href="bitacora.html" target="_blank" rel="noopener">Qué lleva, con un ejemplo terminado ↗</a>
+<a class="btn" href="{PLANTILLA_EPORTFOLIO}" target="_blank" rel="noopener">La plantilla de la Bitácora ↗</a></p>
 <p class="small muted">Pega su enlace al alistarte o después, en tu Nave: el botón <b>«Añadir mi Bitácora»</b>, junto a tus créditos. Así tu docente la encuentra y tú la tienes a un clic.</p>
 </div>
 <div class="trio"><img src="assets/img/personajes/nebula.png" alt="NEBULA" loading="lazy"></div>
@@ -4652,7 +4657,7 @@ RECLUTA = f'''<!doctype html><html lang="es"><head><meta charset="utf-8">
 <p>Tu puesto a bordo: la orden de cada semana, los planetas que se van desbloqueando con el viaje,
 tu ficha de recluta y las recompensas. <b>NEBULA</b> te acompaña.</p></header>
 <section><div class="wrap"><div id="nave-app"></div>
-<script>window.SG_RETOS_TIPO={json.dumps(RETOS_TIPO, ensure_ascii=False)};window.SG_TABLERO_API="{TABLERO_API}";window.SG_GOOGLE_CLIENT_ID="{GOOGLE_CLIENT_ID}";window.SG_SEMANAS={SEMANAS_JSON};window.SG_BADGE_NAMES={json.dumps(BADGE_NAME, ensure_ascii=False)};window.SG_BADGES={json.dumps(NAVE_BADGES)};window.SG_PLANETAS={json.dumps(PLANETAS, ensure_ascii=False)};window.SG_CROMOS={json.dumps([list(c) for c in CROMOS], ensure_ascii=False)};window.SG_CROMO_SERIES={json.dumps([list(x) for x in CROMO_SERIES], ensure_ascii=False)};window.SG_SERIES_ALBUM={json.dumps([[k, _SERIE_TIT_WEB[sr], n] for k, sr, n in SERIES_ALBUM], ensure_ascii=False)};window.SG_HEROES={json.dumps([[h[0], h[1], h[3], h[2]] for h in HEROES + HEROES_A_BORDO], ensure_ascii=False)};window.SG_HEROES_OCULTOS={json.dumps(HEROES_OCULTOS + [h[0] for h in HEROES_A_BORDO], ensure_ascii=False)};window.SG_CARDV="?v={_cardv}";window.SG_IMGV="?v={hashlib.md5("".join(open(os.path.join(HERE,"assets","img","planetas",k+".png"),"rb").read().hex()[:64] for k,*_ in PLANETAS).encode()).hexdigest()[:10]}";window.SG_RETOS={json.dumps(_RETOS_NAVE, ensure_ascii=False)};window.SG_AYUDA_RETOS={json.dumps(_AYUDA_NAVE, ensure_ascii=False)};window.SG_GANCHO_RETOS={json.dumps(GANCHO_RETOS, ensure_ascii=False)};window.SG_EJEMPLOS={json.dumps(_EJ_NAVE, ensure_ascii=False)};window.SG_ESCAPE_UNI={json.dumps(ESCAPE_UNI)};window.SG_EVIDENCIA={json.dumps(EVIDENCIA_RETOS)};window.SG_REFLEXION={json.dumps(REFLEXION_RETOS, ensure_ascii=False)};window.SG_TOPE_SEMANA={TOPE_RETOS_SEMANA};window.SG_SEM_RETO={SEM_RETO_JSON};window.SG_IMG_RECOMPENSA={json.dumps(IMG_RECOMPENSA, ensure_ascii=False)};window.SG_CAPITULOS={CAPITULOS_JSON};window.SG_SECRETOS={json.dumps(SECRETOS)};window.SG_FRAGMENTOS={FRAGMENTOS_JSON};window.SG_TRAS_BATALLA={TRAS_BATALLA_JSON};window.SG_A_BORDO={json.dumps(_A_BORDO, ensure_ascii=False)};window.SG_BATALLA={json.dumps(BATALLA, ensure_ascii=False)};window.SG_SIN_PUA={json.dumps(SIN_PUA, ensure_ascii=False)};window.SG_VOTACION={json.dumps(VOTACION, ensure_ascii=False)};window.SG_ACTIVIDADES={json.dumps(_ACT_NAVE, ensure_ascii=False)};window.SG_FEEDBACK_M1_AULAS={json.dumps(FEEDBACK_M1_AULAS, ensure_ascii=False)};window.SG_PLANTILLA_EP={json.dumps(PLANTILLA_EPORTFOLIO)};window.SG_TICKET_TEMAS={json.dumps(TICKET_TEMAS, ensure_ascii=False)};window.SG_TICKET_URL={json.dumps(TICKET_URL)};window.SG_RUTA={json.dumps(RUTA, ensure_ascii=False)};window.SG_SALA_JORAN={json.dumps(SALA_JORAN, ensure_ascii=False)};window.SG_DIRECTO={json.dumps(DIRECTO, ensure_ascii=False)};window.SG_ASEDIO={json.dumps(ASEDIO, ensure_ascii=False)};window.SG_JUEGOS={json.dumps(JUEGOS)};window.SG_CONSENTIMIENTO={_CONSENT_JSON};window.SG_IA_TRANSPARENCIA={json.dumps(IA_TRANSPARENCIA, ensure_ascii=False)};window.SG_PRACTICA={json.dumps(PRACTICA_EN_VIVO, ensure_ascii=False)};window.SG_MATRIZ_VIVO={json.dumps(dict(MATRIZ_EN_VIVO, inteligencias=INTELIGENCIAS, bloom=BLOOM), ensure_ascii=False)};{_CAMBIO_CROMOS_JS}window.SG_MISIONES={json.dumps(MISIONES_ESPECIALES, ensure_ascii=False)};</script>
+<script>window.SG_RETOS_TIPO={json.dumps(RETOS_TIPO, ensure_ascii=False)};window.SG_TABLERO_API="{TABLERO_API}";window.SG_GOOGLE_CLIENT_ID="{GOOGLE_CLIENT_ID}";window.SG_SEMANAS={SEMANAS_JSON};window.SG_BADGE_NAMES={json.dumps(BADGE_NAME, ensure_ascii=False)};window.SG_BADGES={json.dumps(NAVE_BADGES)};window.SG_PLANETAS={json.dumps(PLANETAS, ensure_ascii=False)};window.SG_CROMOS={json.dumps([list(c) for c in CROMOS], ensure_ascii=False)};window.SG_CROMO_SERIES={json.dumps([list(x) for x in CROMO_SERIES], ensure_ascii=False)};window.SG_SERIES_ALBUM={json.dumps([[k, _SERIE_TIT_WEB[sr], n] for k, sr, n in SERIES_ALBUM], ensure_ascii=False)};window.SG_HEROES={json.dumps([[h[0], h[1], h[3], h[2]] for h in HEROES + HEROES_A_BORDO], ensure_ascii=False)};window.SG_HEROES_OCULTOS={json.dumps(HEROES_OCULTOS + [h[0] for h in HEROES_A_BORDO], ensure_ascii=False)};window.SG_CARDV="?v={_cardv}";window.SG_IMGV="?v={hashlib.md5("".join(open(os.path.join(HERE,"assets","img","planetas",k+".png"),"rb").read().hex()[:64] for k,*_ in PLANETAS).encode()).hexdigest()[:10]}";window.SG_RETOS={json.dumps(_RETOS_NAVE, ensure_ascii=False)};window.SG_AYUDA_RETOS={json.dumps(_AYUDA_NAVE, ensure_ascii=False)};window.SG_GANCHO_RETOS={json.dumps(GANCHO_RETOS, ensure_ascii=False)};window.SG_EJEMPLOS={json.dumps(_EJ_NAVE, ensure_ascii=False)};window.SG_ESCAPE_UNI={json.dumps(ESCAPE_UNI)};window.SG_EVIDENCIA={json.dumps(EVIDENCIA_RETOS)};window.SG_REFLEXION={json.dumps(REFLEXION_RETOS, ensure_ascii=False)};window.SG_TOPE_SEMANA={TOPE_RETOS_SEMANA};window.SG_SEM_RETO={SEM_RETO_JSON};window.SG_IMG_RECOMPENSA={json.dumps(IMG_RECOMPENSA, ensure_ascii=False)};window.SG_CAPITULOS={CAPITULOS_JSON};window.SG_SECRETOS={json.dumps(SECRETOS)};window.SG_FRAGMENTOS={FRAGMENTOS_JSON};window.SG_TRAS_BATALLA={TRAS_BATALLA_JSON};window.SG_A_BORDO={json.dumps(_A_BORDO, ensure_ascii=False)};window.SG_BATALLA={json.dumps(BATALLA, ensure_ascii=False)};window.SG_SIN_PUA={json.dumps(SIN_PUA, ensure_ascii=False)};window.SG_VOTACION={json.dumps(VOTACION, ensure_ascii=False)};window.SG_ACTIVIDADES={json.dumps(_ACT_NAVE, ensure_ascii=False)};window.SG_FEEDBACK_M1_AULAS={json.dumps(FEEDBACK_M1_AULAS, ensure_ascii=False)};window.SG_BITACORA_DE={json.dumps(_bitacora.BITACORA_DE_RETO)};window.SG_PLANTILLA_EP={json.dumps(PLANTILLA_EPORTFOLIO)};window.SG_TICKET_TEMAS={json.dumps(TICKET_TEMAS, ensure_ascii=False)};window.SG_TICKET_URL={json.dumps(TICKET_URL)};window.SG_RUTA={json.dumps(RUTA, ensure_ascii=False)};window.SG_SALA_JORAN={json.dumps(SALA_JORAN, ensure_ascii=False)};window.SG_DIRECTO={json.dumps(DIRECTO, ensure_ascii=False)};window.SG_ASEDIO={json.dumps(ASEDIO, ensure_ascii=False)};window.SG_JUEGOS={json.dumps(JUEGOS)};window.SG_CONSENTIMIENTO={_CONSENT_JSON};window.SG_IA_TRANSPARENCIA={json.dumps(IA_TRANSPARENCIA, ensure_ascii=False)};window.SG_PRACTICA={json.dumps(PRACTICA_EN_VIVO, ensure_ascii=False)};window.SG_MATRIZ_VIVO={json.dumps(dict(MATRIZ_EN_VIVO, inteligencias=INTELIGENCIAS, bloom=BLOOM), ensure_ascii=False)};{_CAMBIO_CROMOS_JS}window.SG_MISIONES={json.dumps(MISIONES_ESPECIALES, ensure_ascii=False)};</script>
 <script src="assets/js/secreto.js" defer></script>
 <script src="assets/js/calendario.js" defer></script>
 <script src="assets/js/sobre.js" defer></script>
@@ -4664,6 +4669,7 @@ tu ficha de recluta y las recompensas. <b>NEBULA</b> te acompaña.</p></header>
 <script src="assets/js/origen-sg.js" defer></script>
 <script src="assets/js/otraCuenta.js" defer></script>
 <script src="assets/js/otra-cuenta-sg.js" defer></script>
+<script src="assets/js/antesDeGastar.js" defer></script>
 <script>window.GP_INVESTIGACION={_INVESTIGACION_JSON};</script><script src="assets/js/investigacion.js" defer></script>
 <script src="assets/js/recluta.js" defer></script>
 </div></section>
@@ -5954,6 +5960,11 @@ _html = ('<!DOCTYPE html>\n<html lang="es"><head>\n'
   '</body></html>\n')
 open(os.path.join(HERE, "ejemplo.html"), "w", encoding="utf-8").write(_html)
 print("escrito: ejemplo.html  (un ejemplo por reto, en su pestaña)")
+
+# ---------------------------------------------------------------- 22-dic · la Bitácora, explicada una vez y bien (_bitacora.py)
+_html = _bitacora.pagina(_v, PLANTILLA_EPORTFOLIO, next(a["puntos"] for a in ACTIVIDADES if a["clave"] == "a1"), "assets/docs/Pautas_ePortfolio.docx")
+open(os.path.join(HERE, "bitacora.html"), "w", encoding="utf-8").write(_html)
+print("escrito: bitacora.html  (qué es, qué lleva y un ejemplo terminado)")
 
 # ---------------------------------------------------------------- la batalla (el Simulador de Joran)
 # 🔴 16-sep · EL RETO A6 ES UNA BATALLA (Norberto: «se van a enfrentar a un juego de preguntas contra Joran… debe
