@@ -321,10 +321,13 @@
     var s = semanaDe(S, sem), h = ((window.SG_HERRAMIENTA_CLASE || {})[tipo] || {})[sem] || "", min = Number(window.SG_CIERRE_CLASE) || 60;
     var T = tipo === "PUA" ? null : temasDelCurso(window.SG_SEMANAS || []).filter(function (x) { return sem - 1 >= x.ini && sem - 1 <= x.fin; })[0];
     var acaba = !T || T.fin === sem - 1, tema = String(s.tema || "el tema").replace(/\s*\(cont\.\)/, "");
+    // se lanzan los retos; una actividad de la UNIR (X1, X2) no se lanza —y su semana aquí es la del tema, no la de la entrega—, y el secreto (S7) no se anuncia
+    var corto = function (r) { return String(r.titulo || "").replace(/\s*\([^()]*\)\s*$/, ""); };
+    var lanza = estos.filter(function (r) { return !/^(X\d|S\d)/.test(r.id); });
     var e = G.estado({ pasos: [
       { id: "lista", titulo: "Pasa lista", texto: "Al empezar, abre la <b>llamada a filas</b> en la sesión: cada estudiante ficha desde su Nave." },
-      { id: "reto", titulo: estos.length ? "Lanza " + estos.map(function (r) { return "«" + r.titulo + "»"; }).join(" y ") : "Sin reto nuevo",
-        texto: (estos.length ? "Es lo que se practica hoy." : "Tiempo para terminar los que hay.") + (h ? " En directo, <b>una sola herramienta</b>: " + h + ". Las demás, para saber más." : "") },
+      { id: "reto", titulo: lanza.length ? "Lanza " + lanza.map(function (r) { return "el " + corto(r).replace(/^Reto/, "reto"); }).join(" y ") : "Sin reto nuevo",
+        texto: (lanza.length ? "Es lo que se practica hoy." : "Tiempo para terminar los que hay.") + (h ? " En directo, <b>una sola herramienta</b>: " + h + ". Las demás, para saber más." : "") },
       { id: "cierre", titulo: acaba ? "Cierra con el ticket" : "Cierra y despide",
         texto: acaba ? "Hoy termina «" + tema + "»: deja los últimos cinco minutos para el <b>ticket de salida</b>." : "«" + tema + "» sigue la semana que viene: el ticket, entonces." }] });
     var notas = ["A los " + min + " minutos, cierra: lo que no haya dado tiempo, para saber más.", "Graba por partes (inicio, práctica y cierre): quien ve la clase en diferido encuentra antes lo suyo."];

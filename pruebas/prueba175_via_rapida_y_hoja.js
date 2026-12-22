@@ -71,12 +71,14 @@ const hoja = (tipo, sem) => { const k = { window: null, GP: cx.GP, console, SG_S
   const estos = CAT.retos[tipo].filter(r => (SR[tipo] || {})[r.id] === sem); return { h: k.h({ tipo }, sem, estos, tipo), estos }; };
 malas = []; const tickets = { REGULAR: 0, PUA: 0 };
 [["REGULAR", 15], ["PUA", 8]].forEach(([t, n]) => { for (let s = 1; s <= n; s++) { const x = hoja(t, s); if ((x.h.match(/<li data-hs/g) || []).length !== 3) malas.push([t, s, "pasos"]);
-  if (/undefined|null|NaN|\[object/.test(x.h)) malas.push([t, s, "hueco"]); if (!x.estos.every(r => x.h.includes(r.titulo))) malas.push([t, s, "reto"]); if (/ticket de salida/.test(x.h)) tickets[t]++; } });
+  if (/undefined|null|NaN|\[object/.test(x.h)) malas.push([t, s, "hueco"]); const corto = r => r.titulo.replace(/\s*\([^()]*\)\s*$/, "").replace(/^Reto/, "reto");
+  if (!x.estos.every(r => x.h.includes(corto(r)) === !/^[XS]\d/.test(r.id))) malas.push([t, s, "reto"]); if (/ticket de salida/.test(x.h)) tickets[t]++; } });
 c(!malas.length, "🔴 cada semana, tres pasos y el reto que toca, sin huecos", malas.slice(0, 5));
 c(tickets.REGULAR === new Set(SEMS.map(x => x.tema_n)).size && tickets.PUA === 8, "🔴 el ticket, una vez por tema: la semana en la que acaba", tickets);
 c(/data-copiar="Mi clase de la semana 1 en tres pasos/.test(hoja("REGULAR", 1).h), "   se copia con un botón");
 c(/bloqueHoyToca/.test(CJ) && CJ.indexOf("hs-caja") < CJ.indexOf("card pt-hoy") && /ENSAYA \|\| !MOTOR\.historialLlamadas/.test(CJ), "   va encima de «Hoy toca», y en el ensayo no pregunta al servidor");
 c(/historialLlamadas/.test(L("assets/js/motor.js").split("presentesDeHoy, ")[1].slice(0, 40)), "   la consola puede preguntar si ya se pasó lista");
+c(!/Actividad \d|Escape UNI/.test(Array.from({ length: 15 }, (_, i) => hoja("REGULAR", i + 1).h).join("")), "🔴 ni «lanza» una actividad de la UNIR (se entrega) ni destapa el reto secreto");
 c(/@media \(max-width:820px\)\{\.hs-pasos/.test(L("assets/css/stargate.css")), "   en el móvil, uno debajo de otro");
 
 console.log("\n  Batería 175 · " + (ok + fallos.length) + " comprobaciones, " + fallos.length + " fallos");
