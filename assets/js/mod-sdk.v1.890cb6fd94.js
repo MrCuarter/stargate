@@ -1880,7 +1880,10 @@ var buzon = pieza(function (module, exports) {
         if (!d.exists()) throw new Error(texto(textos, "sinMensaje"));
         var t = String(txt || "").trim().slice(0, TOPES.texto);
         var cambios = { actualizado: Date.now() };
-        if (t) cambios.respuestas = (d.data().respuestas || []).concat([{ de: o.comoMando ? "mando" : "docente", texto: t, fecha: Date.now() }]);
+        // 22-dic · también al contestar se enseña lo que se ve (`o.adjuntos`: hasta tres capturas, ya subidas; siempre con su texto)
+        var adj = adjuntos(o.adjuntos), r = { de: o.comoMando ? "mando" : "docente", texto: t, fecha: Date.now() };
+        if (adj.length) r.adjuntos = adj;
+        if (t) cambios.respuestas = (d.data().respuestas || []).concat([r]);
         if (o.comoMando) { cambios.estado = o.estado || d.data().estado; if (t) cambios.visto = false; }
         else cambios.estado = o.estado === "resuelto" ? "resuelto" : "nuevo";
         return fs.updateDoc(ref, cambio(cambios));
@@ -1891,7 +1894,7 @@ var buzon = pieza(function (module, exports) {
       return Promise.resolve().then(function () { return fs.updateDoc(fs.doc(db, B, id), cambio({ visto: true })); }).then(function () {}, function () {});
     }
 
-    /** Subir una captura (ya comprimida) → su dirección, para `enviar({ adjuntos })`. Desde cualquier página y cualquier mod. */
+    /** Subir una captura (ya comprimida) → su dirección, para `enviar({ adjuntos })` y `responder(id, texto, { adjuntos })`. Desde cualquier página y cualquier mod. */
     var ultimoMs = 0;
     function adjuntar(blob) {
       return Promise.resolve(sesion()).then(function (yo) {

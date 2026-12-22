@@ -37,8 +37,8 @@ c((/d\.adjuntos = adj/.test(MOT) && /firebasestorage\\\.googleapis\\\.com/.test(
 c(/Añadir una captura/.test(BZ) && /function subirAdj\(\)/.test(BZ) && /MOTOR\.buzonComprimir\(f\)/.test(BZ) && /MOTOR\.buzonAdjuntar\(a\.blob\)/.test(BZ) && !/puedeAcademia\(\) \? '<div class=\"bz-adj\"/.test(BZ), "   el buzón tiene el «Añadir una captura» que tenía la Academia (pegar con Ctrl+V incluido); 8-oct · para TODOS los ámbitos, por la vía común (GP_SDK.buzon)");
 // 8-oct · el recluta también (Norberto: «escribas desde donde escribas, debería ir al mismo sitio»): problema e idea, al Mando con capturas
 const NBC = L("assets/js/nebula-chat.js");
-c(/M\.buzonComprimir\(f\)/.test(NBC) && /M\.buzonAdjuntar\(a\.blob\)/.test(NBC) && /if \(urls && urls\.length\) carta\.adjuntos = urls\.slice\(0, 3\);/.test(NBC) && /adjFila\.hidden = c\[0\] === "duda";/.test(NBC),
-  "🔴 el recluta adjunta capturas al problema o la idea que manda al Mando, por la misma vía (misma carpeta, mismo buzón)");
+c(/M\.buzonComprimir\(f\)/.test(NBC) && /M\.buzonAdjuntar\(a\.blob\)/.test(NBC) && /if \(urls && urls\.length\) carta\.adjuntos = urls\.slice\(0, 3\);/.test(NBC) && !/adjFila\.hidden/.test(NBC) && !/if \(clase === "duda"\) return;/.test(NBC) && /clase === "duda" && ADJ\.length \? "Enviar al Comandante"/.test(NBC),
+  "🔴 el recluta adjunta capturas al problema, a la idea y (22-dic) a la duda, que entonces va directa al Comandante, por la misma vía (misma carpeta, mismo buzón)");
 
 console.log("  La Academia abre el mismo buzón");
 c(/buzon\.html\?desde=academia&embed=1/.test(AJS) && /acd-flota-if/.test(AJS), "la píldora «Pregunta a NEBULA» abre el buzón incrustado, con «La Academia» marcada");

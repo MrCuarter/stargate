@@ -42,6 +42,19 @@ c(sello === require("crypto").createHash("md5").update(fs.readFileSync(path.join
   c(/vigilarVistas\(\);\n    \}/.test(N) && !/if \(mias\.open\) marcarVistas\(\);\n    \}\n/.test(N), "ya no se marca vista al pintar la lista");
 }
 
+// 1c · 22-dic · AL CONTESTAR TAMBIÉN SE ADJUNTAN CAPTURAS (GP.capturas, del motor): en la ventana, en el buzón y en la Nave
+{
+  const A = leer("assets/js/aviso-buzon.js"), B = leer("assets/js/buzon.js"), N = leer("assets/js/nebula-chat.js");
+  for (const f of ["consola.html", "academia.html", "gestion.html", "recluta.html", "buzon.html"])
+    c(/<script src="assets\/js\/capturas\.js\?v=[0-9a-f]{10}" defer><\/script>/.test(leer(f)), f + " lleva la pieza de capturas, con su sello");
+  c(/subirCaptura: function \(blob\) \{ return M\.buzonAdjuntar\(blob\); \}/.test(A) && /enviar: function \(x, t, esMas, urls\)/.test(A) && /\{ adjuntos: urls \}/.test(A), "🔴 la ventana de respuestas manda las capturas con la contestación");
+  c(/comoMando \? '' : '<div data-capturas><\/div>'/.test(B) && /cap\.subir\(MOTOR\.buzonAdjuntar\)/.test(B) && /\{ adjuntos: urls \}/.test(B), "🔴 y el «Contestar…» del buzón también (el Mando no)");
+  c(/esc\(r\.texto\) \+ '<\/p>' \+ adjuntosHtml\(r\.adjuntos\)/.test(B), "las capturas de cada respuesta se ven en el hilo");
+  c(/verCapturas\(li, m\.adjuntos\)/.test(N) && /verCapturas\(d, r\.adjuntos\)/.test(N), "y en «Tus dudas al Comandante»");
+  const S = require("./sdk_pieza.js").pieza("buzon");
+  c(/if \(adj\.length\) r\.adjuntos = adj;/.test(S), "🔴 el SDK fijado las guarda en la respuesta");
+}
+
 // 2 · las dos frases, en un sitio
 const MOT = leer("assets/js/motor.js");
 const m = /const BUZON_VALORA = (\{[^\n]*\});/.exec(MOT);

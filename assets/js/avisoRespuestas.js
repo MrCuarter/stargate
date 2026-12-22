@@ -22,10 +22,12 @@
  *       items: [{ id, tu?: { titulo, detalle? }, citas?: [texto], quien, retratoQuien?, t (ms), texto, resuelto? }],
  *       eti, retrato?, titulo?: function (n) → texto,
  *       pie?: { texto, boton?: { texto, href } | { texto, alPulsar } },   // alPulsar, después de cerrarla por ahora
- *       acciones: { si(x) → promesa, ok(x) → promesa o valor, enviar(x, texto, esMas) → promesa, contestar?(x) → true si lo hace ella },
+ *       acciones: { si(x) → promesa, ok(x) → promesa o valor, enviar(x, texto, esMas, capturas) → promesa, contestar?(x) → true si lo hace ella },
  *       textos?: { gracias, anotado, enviado, fallo(motivo ya escapado) → html, falta, contestarEtiqueta, … (ver TEXTOS) },
  *       pestana (clave de sessionStorage), clases?, btn? ("btn"), btnPrincipal? ("btn primary"),
  *       dentro? (false: «Contestar» abre la caja debajo de los botones; true: la caja y el «gracias» ocupan su sitio),
+ *       capturas?(x) → un selector (GP.capturas.selector o CAMINO_IMAGEN.adjuntos: { html, montar, subir, cuantos }) para adjuntar
+ *         al contestar (22-dic), y subirCaptura?(blob) → promesa de su dirección. A `enviar` le llegan ya subidas: [direcciones]
  *       etiqueta? (false: lo que se pide va dentro de la caja; true: encima, a la vista), corte? (220: lo que se cita de su
  *       mensaje), maxlength? (1900), filas? (3), esperaCierre? (2600 ms), alQuitar?()   · x.anotado cambia el «Anotado» de una tarjeta
  *     }
@@ -98,6 +100,7 @@
     var titulo = o.titulo || function (n) { return n === 1 ? "Tienes una respuesta nueva" : "Tienes " + n + " respuestas nuevas"; };
     if (!o.clases) css();
     var items = o.items.slice();
+    if (o.capturas && o.subirCaptura) items.forEach(function (x) { x.sel = o.capturas(x) || null; });
 
     function botones(x) {
       return x.resuelto
@@ -107,7 +110,7 @@
     function escribe(x) {
       var et = x.resuelto ? T.falta : T.contestarEtiqueta;
       return '<label class="' + C.falta + '">' + (o.etiqueta ? '<span>' + esc(et) + '</span><textarea' : '<textarea placeholder="' + esc(et) + '" aria-label="' + esc(et) + '"') +
-        ' rows="' + (o.filas || 3) + '" maxlength="' + (o.maxlength || 1900) + '"></textarea></label>' +
+        ' rows="' + (o.filas || 3) + '" maxlength="' + (o.maxlength || 1900) + '"></textarea></label>' + (x.sel ? '<div data-capturas>' + x.sel.html() + '</div>' : "") +
         '<div class="' + C.botones + '"><button type="button" class="' + BTNP + '" data-enviar>' + esc(T.enviar) + '</button><span class="' + C.st + '" role="status"></span></div>';
     }
     function tarjeta(x, i) {
@@ -140,7 +143,7 @@
     caja.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { cerrarPorAhora(); return; }
       if (e.key !== "Tab") return;   // el foco no se escapa de la ventana
-      var f = activos(caja, "button, textarea, a[href]"); if (!f.length) return;
+      var f = activos(caja, "button, textarea, a[href], input"); if (!f.length) return;
       var pri = f[0], ult = f[f.length - 1];
       if (e.shiftKey && document.activeElement === pri) { e.preventDefault(); ult.focus(); } else if (!e.shiftKey && document.activeElement === ult) { e.preventDefault(); pri.focus(); }
     });
@@ -150,7 +153,7 @@
 
     function cablear(art, x) {
       var acc = art.querySelector("[data-acc]"), hecho = art.querySelector("[data-hecho]"), caj = art.querySelector("[data-escribe]");
-      function apagar(si) { Array.prototype.forEach.call(art.querySelectorAll("button"), function (b) { b.disabled = !!si; }); }
+      function apagar(si) { Array.prototype.forEach.call(art.querySelectorAll("button, input"), function (b) { b.disabled = !!si; }); }
       function listo(texto) {
         x.hecho = true;
         if (dentro) { acc.innerHTML = '<p class="' + C.hecho + '">' + esc(texto) + '</p>'; }
@@ -168,17 +171,24 @@
         var t = String(ta.value || "").trim();
         if (!t) { if (st) st.textContent = T.escribeAlgo; ta.focus(); return; }
         apagar(true); if (st) st.textContent = T.enviando;
-        Promise.resolve().then(function () { return o.acciones.enviar(x, t, esMas); }).then(function () { listo(T.enviado); }, fallo);
+        Promise.resolve().then(function () { return x.sel && x.sel.cuantos() ? x.sel.subir(o.subirCaptura) : []; }).then(function (urls) {
+          if (st) st.textContent = T.enviando;
+          return o.acciones.enviar(x, t, esMas, urls);
+        }).then(function () { listo(T.enviado); }, fallo);
       }
+      function conCapturas(raiz, ta, st) { if (x.sel) x.sel.montar(raiz.querySelector("[data-capturas]"), ta, st); }
       function abrirCaja() {
         if (dentro) {
           acc.innerHTML = escribe(x);
           var ta = acc.querySelector("textarea"), st = acc.querySelector("[role=status]");
+          conCapturas(acc, ta, st);
           al(acc.querySelector("[data-enviar]"), function () { enviar(ta, st, !!x.resuelto); });
           enfocar(ta); return;
         }
+        if (!caj.hidden) return enfocar(caj.querySelector("textarea"));   // ya abierta: pulsar otra vez no la engancha dos veces (se enviaba doble)
         caj.hidden = false;
         var ta2 = caj.querySelector("textarea"), st2 = caj.querySelector("[role=status]");
+        conCapturas(caj, ta2, st2);
         al(caj.querySelector("[data-enviar]"), function () { enviar(ta2, st2, !!x.resuelto); });
         enfocar(ta2);
       }
@@ -223,7 +233,11 @@
 
   function al(el, fn) { if (el) el.addEventListener("click", fn); }
   /** Lo que se puede pulsar o escribir (sin lo apagado), en el orden de la página. */
-  function activos(raiz, sel) { return Array.prototype.filter.call(raiz.querySelectorAll(sel), function (b) { return !b.disabled; }); }
+  function activos(raiz, sel) { return Array.prototype.filter.call(raiz.querySelectorAll(sel), function (b) {
+    if (b.disabled) return false;
+    for (var n = b; n && n !== raiz; n = n.parentElement) if (n.hidden) return false;   // (dentro de una caja cerrada no se llega)
+    return true;
+  }); }
   function enfocar(el) { if (!el) return; try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
 
   /** La × (o Escape): no vuelve a salir en esta pestaña; en la próxima visita, sí, mientras no pulse un botón. */

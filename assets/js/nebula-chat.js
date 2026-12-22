@@ -439,8 +439,8 @@
       b.addEventListener("click", function () {
         clase = c[0];
         [].forEach.call(clases.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-        campo.placeholder = c[2]; enviarB.textContent = c[3]; etiqueta.textContent = c[1] + " para " + (c[0] === "duda" ? "NEBULA" : "el Mando");
-        adjFila.hidden = c[0] === "duda";
+        campo.placeholder = c[2]; etiqueta.textContent = c[1] + " para " + (c[0] === "duda" ? "NEBULA" : "el Mando");
+        botonEnviar();
         campo.focus();
       });
       clases.appendChild(b);
@@ -448,19 +448,23 @@
     /*
      * 8-oct · UNA CAPTURA PARA EL MANDO (Norberto: «cuando se contacta con el mando o ayuda, debes incluir la opción de adjuntar
      * captura de pantalla»). Con el problema y la idea, que van directos al Mando: hasta tres, comprimidas y subidas al enviar
-     * (GP_SDK.buzon, por el motor), a la misma carpeta que todas. La duda pasa antes por NEBULA: sin captura.
+     * (GP_SDK.buzon, por el motor), a la misma carpeta que todas. 22-dic · Y con la duda: NEBULA no ve imágenes, así que una duda
+     * con captura va directa al Comandante (el botón lo dice antes de pulsar), con la captura.
      */
     var MAX_ADJ = 3, ADJ = [];
     var adjFila = el("div", "nbc-adj");
-    adjFila.hidden = true;
     var adjLabel = el("label"), adjInput = el("input");
     adjInput.type = "file"; adjInput.accept = "image/*"; adjInput.multiple = true; adjInput.className = "nbc-sr";
     adjLabel.appendChild(adjInput); adjLabel.appendChild(document.createTextNode("Añadir una captura"));
     var adjMinis = el("div", "nbc-adj");
     adjMinis.style.margin = "0";
     adjFila.appendChild(adjLabel); adjFila.appendChild(el("span", "nbc-pista", "o pégala con Ctrl+V: ayuda a ver qué ha pasado.")); adjFila.appendChild(adjMinis);
+    function botonEnviar() {
+      var c = CLASES.filter(function (x) { return x[0] === clase; })[0];
+      enviarB.textContent = clase === "duda" && ADJ.length ? "Enviar al Comandante" : c[3];
+    }
     function pintarAdj() {
-      adjMinis.innerHTML = "";
+      adjMinis.innerHTML = ""; botonEnviar();
       ADJ.forEach(function (a, i) {
         var m = el("span", "nbc-mini"), im = el("img"), x = el("button", null, "\u00d7");
         im.src = a.ver; im.alt = "Captura " + (i + 1);
@@ -483,7 +487,6 @@
     }
     adjInput.addEventListener("change", function () { anadirAdj(adjInput.files); adjInput.value = ""; });
     campo.addEventListener("paste", function (e) {
-      if (clase === "duda") return;
       var fs = [].filter.call((e.clipboardData && e.clipboardData.files) || [], function (f) { return /^image\//.test(f.type || ""); });
       if (fs.length) { e.preventDefault(); anadirAdj(fs); }
     });
@@ -622,6 +625,7 @@
     function alMando(q, cl, urls) {
       turnos.push({ r: "yo", t: q + (urls && urls.length ? (urls.length === 1 ? " (con una captura)" : " (con " + urls.length + " capturas)") : "") });
       empujar({ r: "nebula", k: "texto", t: cl === "idea" ? "Anotada tu idea, recluta: se la paso al Mando. Las ideas se leen todas, y las buenas acaban en tu Nave."
+        : cl === "duda" ? "Las imágenes no las sé leer, recluta: le paso tu duda con la captura a tu Comandante. La respuesta saldrá aquí, en «Tus dudas al Comandante»."
         : "Recibido: se lo paso al Mando con tu alias. Te respondo aquí mismo." });
       enviarDuda(q, [], function () { guardar(per, turnos); pintar(); }, cl, urls);
     }
@@ -671,6 +675,11 @@
       var i = m.intendente, t = Date.now();
       return i ? i.decision === "mirando" && t - (Number(i.fecha) || 0) < 120000 : t - (Number(m.creado) || 0) < 20000;
     }
+    // 22-dic · las capturas que mandó, a la vista en su hilo (GP.capturas, del motor; solo las de nuestro almacén)
+    function verCapturas(donde, urls) {
+      var h = W.GP && W.GP.capturas ? W.GP.capturas.ver(urls) : "";
+      if (h) { var c = el("div"); c.innerHTML = h; donde.appendChild(c); }
+    }
     function pintarMias() {
       miasLista.innerHTML = "";
       if (!dudas.length) { mias.hidden = true; return; }
@@ -682,6 +691,7 @@
         var li = el("li", "nbc-duda"), rs = respuestasMando(m);
         if (m.visto === false && rs.length) li.setAttribute("data-nueva", m.id);
         li.appendChild(el("q", null, m.texto || ""));
+        verCapturas(li, m.adjuntos);
         var pens = pensando(m);
         var est = el("span", "nbc-est" + (rs.length ? " si" : pens ? " pensando" : ""), rs.length ? "Respondida" : pens ? "NEBULA está pensando" : "Pendiente");
         if (pens) { var pts = el("span", "nbc-pts"); pts.setAttribute("aria-hidden", "true"); pts.innerHTML = "<i></i><i></i><i></i>"; est.appendChild(pts); est.setAttribute("role", "status"); }
@@ -691,6 +701,7 @@
           var d = el("div", "nbc-resp" + (r.de === "mando" ? "" : " tuya"));
           d.appendChild(el("b", null, quienResponde(r) + (r.fecha ? " · " + fechaCorta(r.fecha) : "")));
           d.appendChild(conEnlaces(r.texto));
+          verCapturas(d, r.adjuntos);
           li.appendChild(d);
         });
         miasLista.appendChild(li);
@@ -749,7 +760,7 @@
       if (e && e.preventDefault) e.preventDefault();
       var q = campo.value.replace(/\s+/g, " ").trim();
       if (!q) { campo.focus(); return; }
-      if (clase !== "duda" && ADJ.length) {
+      if (ADJ.length) {
         // primero las capturas; si no suben, el texto se queda en el campo para reintentar
         var cl = clase;
         enviarB.disabled = true; estado.textContent = ADJ.length > 1 ? "Subiendo las capturas…" : "Subiendo la captura…";

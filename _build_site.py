@@ -234,6 +234,9 @@ GB.copiar_pieza(HERE, "anuncio.js", os.path.join(HERE, "assets", "js", "anuncio.
 # 26-nov · LA VENTANA DE RESPUESTAS NUEVAS (GamificaPro sdk/avisoRespuestas.js, `GP.avisoRespuestas`, común con DPG): la usa
 # assets/js/aviso-buzon.js, que pone lo de STARGATE (qué hay sin leer, los textos y la piel sgav-…). Va en las mismas páginas (AVISO_EN).
 GB.copiar_pieza(HERE, "avisoRespuestas.js", os.path.join(HERE, "assets", "js", "avisoRespuestas.js"), decir=print)
+# 22-dic · LAS CAPTURAS AL CONTESTAR (GamificaPro sdk/capturas.js, `GP.capturas`): el selector de debajo de la caja de texto y las
+# capturas de un mensaje, pintadas. Lo usan la ventana de respuestas, el buzón (buzon.js) y las dudas de la Nave (nebula-chat.js).
+GB.copiar_pieza(HERE, "capturas.js", os.path.join(HERE, "assets", "js", "capturas.js"), decir=print)
 # 19-oct · LAS NOTAS, EDITABLES EN LA RUEDA (GamificaPro sdk/mazo.js, `GP.mazo.notasRejilla`, común con DPG): en «Configurar las
 # diapositivas» abierta desde la clase, las notas del presentador de cada diapositiva, con «Editar» y «Volver al texto original»
 # (las de cada docente, en su perfil: GP.notas). La carga sesion.html.
@@ -4636,7 +4639,8 @@ GB.copiar_pieza(HERE, "tarjetas.js", os.path.join(HERE, "assets", "js", "tarjeta
 # motor/semanas.js, la receta TAL CUAL (la cargan las páginas y las pruebas). Desde un worktree de GamificaPro:
 # GAMIFICAPRO_DIR=<ruta> python3 _build_site.py
 # 8-dic · 1a33f5c483: el mismo de siempre (2d27a90ffe) con solo sdk/registro.js apuntando invalid-argument (GamificaPro 9c754786)
-SDK_FIJADO = "mod-sdk.v1.1a33f5c483.js"
+# 22-dic · 890cb6fd94: el mismo con solo sdk/buzon.js al día (contestar con capturas, `responder(…, { adjuntos })`; GamificaPro 34bdac76)
+SDK_FIJADO = "mod-sdk.v1.890cb6fd94.js"
 def _traer_sdk():
     GB.traer_sdk(HERE, SDK_FIJADO, os.path.join(HERE, "assets", "js"), sacar={"semanas": os.path.join(HERE, "motor", "semanas.js")})
 _traer_sdk()
@@ -5736,7 +5740,7 @@ la lee el equipo del proyecto, con la ayuda de un asistente de IA que resuelve l
 coordinador. Las respuestas te llegan aquí y te avisamos por correo.</p></div></div></header>
 <section id="buzon"><div class="wrap">
 <div id="bz-app"><p class="muted">Cargando…</p></div>
-''' + '<script src="' + _v("assets/js/buzon.js") + '" defer></script>' + '''
+''' + '<script src="' + _v("assets/js/capturas.js") + '" defer></script>\n<script src="' + _v("assets/js/buzon.js") + '" defer></script>' + '''
 </div></section>
 ''' + FOOT
 open(os.path.join(HERE, "buzon.html"), "w", encoding="utf-8").write(_ver_assets(_html))
@@ -6221,14 +6225,15 @@ print("semanas.js en:", len(_con_sem), "páginas")
 # va SOLO en las páginas del docente que no se proyectan (nunca en la sesión, el aula, la presentación ni la consola de ensayo).
 # 25-nov · y en la Nave del recluta (recluta.html): sus dudas a NEBULA, con NEBULA de cara (aviso-buzon.js, RECLUTA)
 AVISO_EN = ("consola.html", "academia.html", "gestion.html", "profesores.html", "crear.html", "en-claro.html", "recluta.html")
-_TAG_AVISO = ('<script src="assets/js/avisoRespuestas.js?v=' + _ver("assets/js/avisoRespuestas.js") + '" defer></script>\n'   # 26-nov · la ventana, del motor
+_TAG_AVISO = ('<script src="assets/js/capturas.js?v=' + _ver("assets/js/capturas.js") + '" defer></script>\n'   # 22-dic · adjuntar al contestar
+              '<script src="assets/js/avisoRespuestas.js?v=' + _ver("assets/js/avisoRespuestas.js") + '" defer></script>\n'   # 26-nov · la ventana, del motor
               '<script src="assets/js/aviso-buzon.js?v=' + _ver("assets/js/aviso-buzon.js") + '" defer></script>')
 for _f in AVISO_EN:
     _ruta = os.path.join(HERE, _f)
     if not os.path.exists(_ruta):
         continue
     _s = open(_ruta, encoding="utf-8").read()
-    _s2 = _re2.sub(r'<script src="assets/js/(aviso-buzon|avisoRespuestas)\.js(\?v=[0-9a-f]+)?" defer></script>\n?', '', _s)
+    _s2 = _re2.sub(r'<script src="assets/js/(aviso-buzon|avisoRespuestas|capturas)\.js(\?v=[0-9a-f]+)?" defer></script>\n?', '', _s)
     assert "assets/js/motor.js" in _s2, _f + " sin motor: el aviso de respuestas no podría leer el buzón"
     _s2 = _s2.replace("</head>", _TAG_AVISO + "\n</head>", 1)
     if _s2 != _s:

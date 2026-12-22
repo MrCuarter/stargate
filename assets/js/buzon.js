@@ -426,10 +426,12 @@
       + (!comoMando && pensando(m) ? '<div class="bz-hilo"><div class="bz-r mando pensando" role="status"><b>' + firma + '</b><p>NEBULA está pensando<span class="bz-pts" aria-hidden="true"><i></i><i></i><i></i></span></p></div></div>' : '')
       + ((m.respuestas || []).length ? '<div class="bz-hilo">' + m.respuestas.map(function (r) {
           return '<div class="bz-r ' + (r.de === "mando" ? "mando" : "docente") + '"><b>' + (r.de === "mando" ? firma : (comoMando ? esc(m.nombre || "Docente") : "Tú")) + '</b>'
-            + '<p>' + esc(r.texto) + '</p><time>' + cuando(r.fecha) + '</time></div>'; }).join("") + '</div>' : '')
+            + '<p>' + esc(r.texto) + '</p>' + adjuntosHtml(r.adjuntos) + '<time>' + cuando(r.fecha) + '</time></div>'; }).join("") + '</div>' : '')
       + (valorar ? '<div class="bz-valora"><b>¿Te ha resuelto la duda?</b> <button class="btn min primary" type="button" data-val-si>Sí, resuelta</button>'
           + ' <button class="btn min" type="button" data-val-mas>Necesito algo más</button></div>' : '')
       + '<div class="bz-contesta"><textarea rows="2" maxlength="2000" placeholder="' + (comoMando ? "Responder como el Mando…" : "Contestar…") + '"></textarea>'
+      // 22-dic · y al CONTESTAR también se puede enseñar qué se ve (GP.capturas, del motor); el selector lo pone cablearMensajes
+      + (comoMando ? '' : '<div data-capturas></div>')
       + '<div class="bz-contesta-b">'
       + (comoMando
         ? '<select aria-label="Estado">' + Object.keys(ESTADOS).map(function (k) {
@@ -453,12 +455,21 @@
       };
       // «Necesito algo más»: escribe qué le falta y sale con la frase delante (el mensaje vuelve a la guardia, que lo cuenta)
       if (vMas) vMas.onclick = function () { art.setAttribute("data-mas", "1"); ta.placeholder = "Cuéntanos qué te falta o qué no ha funcionado…"; ta.focus(); };
+      var hueco = art.querySelector("[data-capturas]"), cap = hueco && window.GP && window.GP.capturas ? window.GP.capturas.selector({
+        comprimir: MOTOR.buzonComprimir, clases: { boton: "btn min" }, icono: "<img class=ico src=assets/img/iconos/p/anadir.png alt> " }) : null;
+      if (cap) { hueco.innerHTML = cap.html() + '<p class="small muted" role="status" data-cap-estado></p>'; cap.montar(hueco, ta, hueco.querySelector("[data-cap-estado]")); }
       r.onclick = function () {
         var t = ta.value.trim();
-        if (!t && !comoMando) { ta.focus(); return; }
+        if (!t && !comoMando) {
+          if (cap && cap.cuantos()) aviso("Escribe una línea que acompañe a la captura.");
+          ta.focus(); return;
+        }
         if (!comoMando && t && art.getAttribute("data-mas")) t = (V.mas || "Necesito algo más: ") + t;
         r.disabled = true;
-        MOTOR.buzonResponder(id, t, comoMando ? { comoMando: true, estado: sel.value } : {})
+        // primero las capturas: si no suben, no se envía nada y el texto sigue en la caja
+        (cap && cap.cuantos() ? cap.subir(MOTOR.buzonAdjuntar) : Promise.resolve([])).then(function (urls) {
+          return MOTOR.buzonResponder(id, t, comoMando ? { comoMando: true, estado: sel.value } : urls.length ? { adjuntos: urls } : {});
+        })
           .then(function () { return cargar(); }).then(function () { pintar(); aviso(comoMando ? "Respondido." : "<img class=ico src=assets/img/iconos/p/envivo.png alt> Enviado al Mando.", true); })
           .catch(function (e) { r.disabled = false; aviso("No ha salido: " + esc((e && e.message) || e)); });
       };
@@ -548,8 +559,9 @@
     if (MIOS.some(pensando)) {
       PENSANDO_HASTA = PENSANDO_HASTA || Date.now() + 120000;
       if (Date.now() < PENSANDO_HASTA) setTimeout(function () {
-        var ta = app.querySelector("textarea");
-        if (ta && ta.value) return;
+        // (22-dic · en cualquiera de sus cajas, y tampoco si ya ha puesto una captura)
+        if (ADJ.length || app.querySelector("[data-cap-quita]")
+            || Array.prototype.some.call(app.querySelectorAll("textarea"), function (t) { return t.value; })) return;
         cargar().then(pintar);
       }, 4000);
     } else PENSANDO_HASTA = 0;

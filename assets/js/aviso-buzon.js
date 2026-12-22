@@ -112,7 +112,7 @@
       ".sgav .btn{padding:9px 14px;font-size:.88rem}" +
       ".sgav-escribe{margin-top:8px;display:flex;flex-direction:column;gap:8px}.sgav-escribe[hidden]{display:none}" +
       ".sgav-escribe textarea{width:100%;min-height:72px;resize:vertical;background:var(--bg2,#0d1420);color:var(--ink,#e9f0f6);border:1px solid var(--line,#1c2c40);border-radius:10px;padding:8px 10px;font:inherit}" +
-      ".sgav-escribe .btn{align-self:flex-start}.sgav-escribe label{display:block}.sgav-escribe .gpav-botones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
+      ".sgav-escribe .btn{align-self:flex-start}.sgav-escribe label{display:block}.sgav-escribe .gpcap-boton{display:inline-flex}.sgav-escribe .gpcap-boton[hidden]{display:none}.sgav-escribe .gpav-botones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
       ".sgav-hecho{margin:8px 0 0;color:var(--teal,#37e0ec);font-weight:700}.sgav-error{color:var(--amber,#f5b043)}" +
       // 10-oct · lo resuelto se va de la ventana (no se borra: sigue en el buzón)
       ".sgav-m.sgav-fuera{opacity:0;max-height:0!important;padding-top:0;padding-bottom:0;margin:0;border-color:transparent;overflow:hidden;transition:opacity .3s,max-height .35s,padding .35s}" +
@@ -159,6 +159,12 @@
             if (b && (!cap || cap.hidden)) b.click();
           } } }
         : { texto: "Tus mensajes y respuestas, siempre en el buzón.", boton: { texto: "Ver todos mis mensajes", href: "buzon.html" } },
+      // 22-dic · una captura al contestar (GP.capturas, del motor); sin la pieza o sin el motor de siempre, como antes
+      capturas: function (x) {
+        return x.fuente === "buzon" && window.GP.capturas && M.buzonComprimir && M.buzonAdjuntar
+          ? window.GP.capturas.selector({ comprimir: M.buzonComprimir, clases: { boton: "btn min" } }) : null;
+      },
+      subirCaptura: function (blob) { return M.buzonAdjuntar(blob); },
       textos: {
         gracias: RECLUTA ? "¡Gracias, recluta! Así sabemos que NEBULA te sirve." : "¡Gracias, Comandante! Nos ayuda a saber que el buzón sirve.",
         enviado: RECLUTA ? "Enviado. Te contestamos en NEBULA, en «Tus dudas al Comandante»." : "Enviado. Te contestamos aquí y por correo.",
@@ -178,8 +184,8 @@
           academiaLeida(x); location.href = "buzon.html?desde=academia"; return true;
         },
         // «Necesito algo más» vuelve a la guardia (el mensaje pasa a «nuevo») con la frase delante: así se cuenta
-        enviar: function (x, t, esMas) {
-          return M.buzonResponder(x.id, (esMas ? (V.mas || "Necesito algo más: ") : "") + t, {})
+        enviar: function (x, t, esMas, urls) {
+          return M.buzonResponder(x.id, (esMas ? (V.mas || "Necesito algo más: ") : "") + t, urls && urls.length ? { adjuntos: urls } : {})
             .then(function () { return M.buzonVisto(x.id); }).then(function () { abierto(x, 1); });
         },
       },
