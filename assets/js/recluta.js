@@ -4511,8 +4511,11 @@
     // 22-dic · en la vía rápida, solo el primero: diez capítulos seguidos el día que llegas son otra forma de enseñar todo lo atrasado
     var v=capsVistos(), ra=enRampa(), solo=ra&&ra.tardia;
     var L=capsAbiertos().filter(function(c){ return !solo||c.clave==='c1'; }).filter(function(c){ return (c.clave==='c1'||PASOS_CAP[c.clave]) && !v[c.clave]; });
-    // 22-dic (noche) · y cuando sale de la vía rápida, UNO POR VISITA: si no, le caían los nueve que faltan de golpe al hacer su tercera misión
-    return llegoTarde()?L.slice(0,1):L;
+    // 22-dic (noche) · y cuando sale de la vía rápida, UNO AL DÍA: si no, le caían los nueve que faltan de golpe al hacer su tercera misión
+    // (al día y no «por visita»: cada vez que se recarga la Nave es una visita, y le saltaría una ventana detrás de otra)
+    if(!llegoTarde()) return L;
+    var hoy=new Date().toDateString(), yaHoy=Object.keys(v).some(function(k){ var f=v[k]&&Number(v[k].fecha); return f&&new Date(f).toDateString()===hoy; });
+    return yaHoy?[]:L.slice(0,1);
   }
   function marcarCap(c, estado){
     if(SIMULACRO) return;

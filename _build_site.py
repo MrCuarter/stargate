@@ -5499,7 +5499,7 @@ EC_PREGUNTAS = [
       btn=("Abrir mi panel", "consola.html", "nave"), donde="Tu panel → Mi nave"),
  dict(id="llega-tarde", sec="semana", corta="Quien se apunta tarde", q="¿Qué pasa si un estudiante se apunta con el curso empezado?",
       r=f"Entra igual, y su web no le enseña todo lo atrasado: le propone <b>{len(VIA_RAPIDA['REGULAR']['elige']) + 1} retos</b>, de uno en uno, durante {VIA_RAPIDA['REGULAR']['semanas']} semanas ({VIA_RAPIDA['PUA']['semanas']} en un PUA). "
-        f"Cuenta como tarde desde la semana {VIA_RAPIDA['REGULAR']['desde']} ({VIA_RAPIDA['PUA']['desde']} en un PUA). Y NEBULA le cuenta <b>un capítulo en cada visita</b>, no todos seguidos. Puede verlo todo con «Ver toda mi Nave». <b>No le pidas que se ponga al día con todo</b>: esos retos bastan para empezar.",
+        f"Cuenta como tarde desde la semana {VIA_RAPIDA['REGULAR']['desde']} ({VIA_RAPIDA['PUA']['desde']} en un PUA). Y NEBULA le cuenta <b>un capítulo al día</b>, no todos seguidos. Puede verlo todo con «Ver toda mi Nave». <b>No le pidas que se ponga al día con todo</b>: esos retos bastan para empezar.",
       btn=("Ver mis estudiantes", "consola.html?tab=alumnado", "gente"), donde="Su web (Nave del recluta) → Mi nave"),
  dict(id="diferido", sec="semana", corta="Quien ve la clase en diferido", q="¿Y quien ve la clase en diferido?",
       r="Puede hacer los mismos retos y ganar lo mismo por ellos. Y también puede <b>fichar</b>: di una <b>palabra clave</b> en la grabación y, después de pasar lista, pulsa «Poner la palabra clave» en tu panel. Le sale en su web, la escribe y gana lo mismo que en clase. "

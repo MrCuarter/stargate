@@ -49,6 +49,14 @@ c(!nave("REGULAR", 7, 7, ["A0", "B1", "L2"]).r(), "   con tres misiones hechas, 
 c(!nave("REGULAR", 7, 7, [], { entera: true }).r(), "   y también si la abre");
 e = nave("PUA", 1, 1, []).r(); c(!!e && !e.tardia, "   en un PUA que empieza, la rampa de siempre", e);
 c(/capsPendientes\(\)\{[\s\S]{0,400}solo\|\|c\.clave==='c1'|!solo\|\|c\.clave==='c1'/.test(N), "   NEBULA no suelta diez capítulos seguidos el primer día");
+{ // 22-dic (noche) · fuera ya de la vía rápida: un capítulo al día, con la función de verdad
+  const cuerpo = N.slice(N.indexOf("function capsPendientes(){"), N.indexOf("function marcarCap("));
+  const pend = (vistos, tarde) => new Function("capsVistos", "enRampa", "capsAbiertos", "PASOS_CAP", "llegoTarde", cuerpo + "; return capsPendientes().map(function(x){return x.clave});")(
+    () => vistos, () => null, () => ["c1", "c2", "c3", "c4"].map(k => ({ clave: k })), { c2: 1, c3: 1, c4: 1 }, () => tarde);
+  const hoy = { estado: "hecho", fecha: Date.now() }, ayer = { estado: "hecho", fecha: Date.now() - 864e5 };
+  c(JSON.stringify([pend({ c1: ayer }, true), pend({ c1: ayer, c2: hoy }, true), pend({ c1: ayer, c2: ayer }, true)]) === '[["c2"],[],["c3"]]', "🔴 quien llegó tarde: un capítulo al día, aunque recargue la Nave");
+  c(pend({ c1: hoy }, false).length === 3, "   y quien llegó a tiempo, los que le tocan, como siempre");
+}
 c(/yo_\.alta = /.test(L("assets/js/fuente.js")), "   la Nave recibe la fecha de alta");
 
 console.log("\n  · El examen, en los retos");
