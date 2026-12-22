@@ -1001,7 +1001,7 @@ const seccion = async (n, f) => {
       const paso = () => leo.js(`(function(){var o=document.querySelector('#nave-onboard.open'); if(!o) return null; var f=document.querySelector('.tour-foco');
         return {n:o.querySelector('.tour-step').textContent, t:o.querySelector('h3').textContent, x:o.querySelector('p').textContent, foco:f?f.className:''};})()`);
       const p0 = await paso();
-      c("🔴 bienvenida · a la alumna recién alistada le sale NEBULA en su primera visita, ya dentro", sale && p0 && /1 \/ 6/.test(p0.n), JSON.stringify(p0));
+      c("🔴 bienvenida · a la alumna recién alistada le sale NEBULA en su primera visita, ya dentro", sale && p0 && /1 \/ 5/.test(p0.n), JSON.stringify(p0));   // (5 pasos: con la Nave recogida, los vídeos y los retos son uno, «Una sola cosa cada vez»)
       // 🔴 22-dic · LA VÍA RÁPIDA: quien se alista con el curso en marcha solo ve el capítulo 1 al llegar, no los diez seguidos
       c("🔴 vía rápida · llega en la semana 10: solo el capítulo 1 («Capítulo 1», sin «de 10»)", p0 && /^Capítulo 1 · /.test(p0.n), p0 && p0.n);
       c("bienvenida · y NO le pide «escribe tu correo» (esa puerta ya no existe)", p0 && !/correo/i.test(p0.x), p0 && p0.x.slice(0, 120));
@@ -1012,18 +1012,22 @@ const seccion = async (n, f) => {
       c("🔴 vía rápida · con la Nave recogida, cada paso señala algo que está en pantalla", enCorto.length > 1 && enCorto.every(f => f && !/→ $/.test(f)), JSON.stringify(enCorto));
       await dormir(900);
       c("🔴 vía rápida · al acabar el capítulo 1 no encadena ninguno más", !(await paso()), JSON.stringify(await paso()));
-      // tres misiones hechas: sale de la vía rápida. NEBULA le cuenta lo atrasado A UN CAPÍTULO POR VISITA
+      // tres misiones hechas: sale de la vía rápida. NEBULA le cuenta lo atrasado A UN CAPÍTULO AL DÍA (recargar no trae otro)
       const fsL = admin().firestore(), refLeo = fsL.collection("student_profiles").doc((await fichaDe("leo@lab.test", "lab-clase"))._id);
       await refLeo.update({ completedMissionIds: ["lab-clase__A0", "lab-clase__B1", "lab-clase__L1"] });
       const porVisita = [];
+      const pasaUnDia = async () => { const d = (await refLeo.get()).data().stargateCapitulos || {}; Object.keys(d).forEach(k => { d[k].fecha = Number(d[k].fecha) - 864e5; }); await refLeo.update({ stargateCapitulos: d }); };
+      await leo.ir("recluta.html?per=lab-clase"); await leo.hasta("!!document.querySelector('.nb-tabs')", 25); await dormir(3000);
+      c("🔴 vía rápida · acabada, el mismo día no sale ningún capítulo más, aunque recargue", !(await paso()), JSON.stringify(await paso()));
       for (let v = 0; v < 2; v++) {
+        await pasaUnDia();
         await leo.ir("recluta.html?per=lab-clase"); await leo.hasta("!!document.querySelector('#nave-onboard.open')", 25);
         const vistos = [];
         for (let k = 0; k < 24; k++) { const pk = await paso(); if (!pk) break; const t = pk.n.split(" · ").slice(0, 2).join(" · "); if (vistos.indexOf(t) < 0) vistos.push(t); await seguir(); await dormir(700); }
         await dormir(900); if (await paso()) vistos.push("OTRO MÁS");
         porVisita.push(vistos);
       }
-      c("🔴 vía rápida · acabada, un capítulo por visita: el Mercado en la primera y la Rebelión en la siguiente",
+      c("🔴 vía rápida · acabada, un capítulo al día: el Mercado en el primero y la Rebelión en el siguiente",
         porVisita[0].length === 1 && /Mercado/.test(porVisita[0][0]) && porVisita[1].length === 1 && /Rebeli/.test(porVisita[1][0]), JSON.stringify(porVisita));
       // y quien se alistó al empezar pero no había entrado: los diez, seguidos y en orden (como siempre)
       const Adm = admin();
@@ -1571,12 +1575,26 @@ const seccion = async (n, f) => {
       const nora10 = await nueva("Nora abre Ludo en la semana 10");
       await nora10.ir("entrar.html"); await nora10.entrarComo("nora@lab.test", "Nora Prueba");
       await nora10.ir("recluta.html?per=lab-clase&semana=10"); await nora10.hasta("document.querySelectorAll('.nb-t').length>0", 25);
+      await nora10.hasta("!!document.querySelector('#nave-onboard.open')", 5);   // (le quedan capítulos por ver: se espera a que salga para cerrarlo, si no tapa el mapa)
       await nora10.js("var x=document.querySelector('#nave-onboard .tour-exit'); if(x) x.click(); var t=document.querySelector('.nb-t[data-tab=\"retos\"]'); if(t) t.click(); 1");
       await nora10.hasta("!!document.querySelector('.nave-pl.on[data-tema=\"6\"]')", 15);
       await nora10.js("document.querySelector('.nave-pl.on[data-tema=\"6\"]').click(); 1"); await dormir(800);
       const mapa6 = JSON.parse(await nora10.js("JSON.stringify({juega:!!document.querySelector('#nave-detalle .yt[data-id=\"LZTeVGnbPDo\"]'), candado:document.querySelectorAll('#nave-detalle .yt.cerrado .frag-tapa').length, videos:document.querySelectorAll('#nave-detalle .yt').length})"));
       c("🔴 fragmentos · en el mapa, el fragmento de Joran sale con candado para quien no ha hecho su reto (antes se podía reproducir)",
         !mapa6.juega && mapa6.candado >= 1, JSON.stringify(mapa6));
+      // 22-dic · el planeta abierto y el vídeo en marcha aguantan un repintado de verdad (le llega un mensaje de su Comandante)
+      {
+        const uN = (await fichaDe("nora@lab.test", "lab-clase")).userId;
+        await nora10.js("window.__v=document.querySelector('#nave-detalle .yt[data-id]:not(.on)'); if(__v){ __v.click(); window.__f=__v.querySelector('iframe'); window.__n=0; if(__f) __f.addEventListener('load',function(){__n++;}); } window.__nave=document.querySelector('#nave-detalle'); 1");
+        await dormir(2500);
+        const antes = await nora10.js("window.__n||0");
+        const ref = await admin().firestore().collection("notifications").add({ userId: uN, projectId: "lab-clase", type: "internal_message", title: "Prueba", message: "Un mensaje que llega con el vídeo en marcha", read: false, createdAt: Date.now(), stargate: { accion: "mensaje" } });
+        await nora10.hasta("document.querySelector('#nave-detalle')!==window.__nave", 15); await dormir(1200);
+        const tras = JSON.parse(await nora10.js("JSON.stringify({repintada:document.querySelector('#nave-detalle')!==window.__nave, abierto:document.querySelector('#nave-detalle').children.length>0, habia:!!window.__f, mismo:!!window.__f&&document.querySelector('#nave-detalle .yt.on iframe')===window.__f, cargas:window.__n||0, sabe:!!document.body.moveBefore})"));
+        await ref.delete();
+        c("🔴 repintado · llega un mensaje con un planeta abierto: el planeta sigue abierto y el vídeo no se corta",
+          tras.repintada && tras.abierto && tras.habia && (!tras.sabe || (tras.mismo && tras.cargas === antes)), JSON.stringify({ tras, antes }));
+      }
       await nora10.js("var t=document.querySelector('.nb-t[data-tab=\"archivo\"]'); if(t) t.click(); 1"); await dormir(800);
       const arch = JSON.parse(await nora10.js("JSON.stringify({juega:!!document.querySelector('.archivo [data-video=\"LZTeVGnbPDo\"]'), futuros:[].slice.call(document.querySelectorAll('.ar-sem.futura .frag-tapa > b')).map(function(b){return b.textContent})})"));
       c("   y en El Archivo, tampoco se reproduce; y los de semanas que no han llegado no dicen de quién son", !arch.juega && arch.futuros.every(t => t === "???"), JSON.stringify(arch));
@@ -5280,7 +5298,9 @@ const seccion = async (n, f) => {
       await rp.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); 1");
       c("   y Escape la cierra", await rp.hasta("!document.querySelector('.cfg-capa')", 5));
       // 🔴 20-sep · en su lugar, TU mensaje del foro: se escribe aquí y vale para TODOS tus grupos (ficha del docente)
-      await rp.js("var b=document.getElementById('ht-foro-ed'); if(b) b.click(); 1");
+      // (22-dic · la rueda se abre en la sesión y al cerrarla se VUELVE a la consola: hasta que no carga, no hay botón que pulsar)
+      await rp.hasta("!!(document.getElementById('ht-foro-ed')||{}).onclick", 40);
+      await rp.js("document.getElementById('ht-foro-ed').click(); 1");
       const hayEd = await rp.hasta("!!document.getElementById('ht-foro-in') && !document.getElementById('ht-foro-caja').hidden", 20);
       await rp.js("var t=document.getElementById('ht-foro-in'); t.value='Equipo: esta semana jugamos. — Rita'; document.getElementById('ht-foro-ok').click(); 1");
       await dormir(3000);
@@ -6000,6 +6020,8 @@ const seccion = async (n, f) => {
       await llama(rita, "M.publicarEnVivo(" + JSON.stringify(P) + ", { sesion: { k: 'mapa', i: 2 } })");
       const ve = (p) => p.js(`new Promise(function (ok) { var parar = window.SG.MOTOR.vigilarEnVivo(${JSON.stringify(P)}, function (d) { setTimeout(function () { parar && parar(); }, 0); ok(JSON.stringify({ s: d.sesion || null, p: d.pregunta || null, dbg: { aulas: d.aulas ? Object.keys(d.aulas) : 'sin', act: d.actualizado || null, ahora: Date.now() } })); }); })`, 30000);
       let vUno = JSON.parse(await ve(uno)), vDos = JSON.parse(await ve(dos));
+      // (22-dic · la primera foto puede ser de unas milésimas antes de la última escritura de Rita: se mira otra vez, sin esperar más de 5 s)
+      for (let i = 0; i < 10 && !(vUno.s && vUno.s.k === "mapa"); i++) { await dormir(500); vUno = JSON.parse(await ve(uno)); }
       c("🔴 dos Comandantes · Uno (Alfa) sigue a Rita y Dos (Beta) a Caridad, aunque Rita escribió la última",
         vUno.s && vUno.s.por === "Rita" && vUno.s.k === "mapa" && vUno.s.sem === 3 && vDos.s && vDos.s.por === "Caridad" && vDos.s.k === "reto" && vDos.s.sem === 7, JSON.stringify([vUno, vDos]));
       const sala = (await fsA.collection("mod_envivo").doc(P).get()).data() || {};

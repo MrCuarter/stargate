@@ -6140,6 +6140,8 @@
     // 22-dic · y lo que está en rojo sigue en rojo: si llegaban datos justo después de pulsar «Lo he hecho» sin enlace, el campo
     // volvía a su color y parecía que el botón no hacía nada
     e.faltas=[].slice.call(root.querySelectorAll('[data-ev].falta,[data-ev2].falta,[data-rf].falta')).map(selFalta);
+    // 22-dic · y el planeta que tienes abierto en el mapa: al llegar datos se cerraba solo
+    var dm=root.querySelector('#nave-detalle'); e.planeta=dm&&dm.firstChild?dm.getAttribute('data-tema'):null;
     var a=document.activeElement;
     if(a && root.contains(a) && a.getAttribute && a.getAttribute('data-ev')){
       e.foco=a.getAttribute('data-ev')+'|'+a.className.split(' ')[0]; try{ e.ini=a.selectionStart; e.fin=a.selectionEnd; }catch(_){}
@@ -6150,6 +6152,8 @@
     return x.tagName.toLowerCase()+'['+k+'="'+x.getAttribute(k)+'"].'+x.className.split(' ')[0]; }
   function restaurarEstado(e){
     if(!e||!root||e.tab!==st.tab) return;
+    if(e.planeta){ var pl=root.querySelector('.nave-pl.on[data-tema="'+e.planeta+'"]'), dm=root.querySelector('#nave-detalle');
+      if(pl&&dm){ dm._callado=true; pl.click(); dm._callado=false; } }   // (sin mover la pantalla: ya estaba donde la dejó; y antes que los plegables, que van dentro)
     if(e.abiertos.length) [].slice.call(root.querySelectorAll('details')).forEach(function(d,i){ if(e.abiertos.indexOf(claveDetalle(d,i))>=0) d.open=true; });
     Object.keys(e.valores).forEach(function(k){ var p=k.split('|'), x=root.querySelector('input[data-ev="'+p[0]+'"].'+p[1]); if(x&&!x.value) x.value=e.valores[k]; });
     Object.keys(e.textos||{}).forEach(function(k){ var x=document.getElementById(k); if(x&&root.contains(x)){ x.value=e.textos[k]; try{ x.dispatchEvent(new Event('input',{bubbles:true})); }catch(_){} } });
@@ -6162,7 +6166,28 @@
       if(x){ try{ x.focus({preventScroll:true}); if(e.ini!=null) x.setSelectionRange(e.ini,e.fin); }catch(_){} } }
     if(Math.abs((window.pageYOffset||0)-e.y)>2){ try{ window.scrollTo(0,e.y); }catch(_){} }
   }
-  function render(){ var e=recordarEstado(); mirarSiDocente(); mirarRepes(); pintarNave(); restaurarEstado(e); reencenderFoco(); abrirRetoPendiente(); }
+  /**
+   * 22-dic · EL VÍDEO QUE ESTÁS VIENDO NO SE CORTA. La Nave se repinta entera al llegar datos, y con ella el vídeo en marcha volvía
+   * a su portada. `moveBefore` cambia de sitio un marco sin recargarlo: se aparca mientras se repinta y vuelve al suyo, por donde
+   * iba. En un navegador que no lo tenga, todo sigue como antes.
+   */
+  function aparcarVideos(){
+    if(!root||!document.body||!document.body.moveBefore) return [];
+    var veces={};
+    return [].slice.call(root.querySelectorAll('.yt[data-id]')).map(function(y){
+      var id=y.getAttribute('data-id'), n=veces[id]=(veces[id]||0)+1, f=y.classList.contains('on')&&y.querySelector('iframe');
+      if(!f) return null;
+      try{ document.body.moveBefore(f,null); return {id:id,n:n,f:f}; }catch(_){ return null; }
+    }).filter(Boolean);
+  }
+  function devolverVideos(l){
+    l.forEach(function(v){
+      var y=[].slice.call(root.querySelectorAll('.yt[data-id]')).filter(function(x){ return x.getAttribute('data-id')===v.id; })[v.n-1];
+      if(y&&!y.classList.contains('on')){ try{ y.moveBefore(v.f,y.firstChild); y.classList.add('on'); return; }catch(_){} }
+      v.f.remove();   // (su sitio ya no está: has cambiado de pestaña)
+    });
+  }
+  function render(){ var e=recordarEstado(), v=aparcarVideos(); mirarSiDocente(); mirarRepes(); try{ pintarNave(); restaurarEstado(e); } finally{ devolverVideos(v); } reencenderFoco(); abrirRetoPendiente(); }
   // 14-sep · si la Nave se repinta con NEBULA a medio contar (llegan datos frescos), lo que estaba
   // iluminado se sustituye y se apaga: el paso decía «esto de aquí» sin «aquí». Se vuelve a encender.
   function reencenderFoco(){
@@ -6370,7 +6395,7 @@
     Array.prototype.forEach.call(root.querySelectorAll('.nave-pl.on'),function(el){
       function abrir(){var t=Number(el.getAttribute('data-tema'));
         var sems=st.semanas.filter(function(s){return s.tema_n===t&&(st.estado==='fin'||s.sem<=st.actual);});
-        det.innerHTML=sems.map(function(s){return fichaSemana(s);}).join('');wireYt(det);det.scrollIntoView({behavior:'smooth',block:'start'});}
+        det.setAttribute('data-tema',t); det.innerHTML=sems.map(function(s){return fichaSemana(s);}).join('');wireYt(det);if(!det._callado) det.scrollIntoView({behavior:'smooth',block:'start'});}
       el.addEventListener('click',abrir);
       el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir();}});
     });

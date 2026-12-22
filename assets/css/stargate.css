@@ -5313,6 +5313,8 @@ body.modo-piloto #consola-app .gp-celda:has(.gp-cfg) .gp-b{padding-right:44px}
 .rs-minis:has(.rs-mini + .rs-mini) .rs-mini{width:44px;height:44px}
 .reto-sem.ficha .rs-tit{margin:0 0 3px}
 .reto-sem.ficha .rs-gancho{margin:0 0 3px}
+/* 23-dic · en el móvil, las insignias encima y el texto a todo el ancho: a su lado quedaba una columna de 110 px y el título, cortado */
+@media(max-width:480px){.reto-sem:not(.fila) .rs-cuerpo{flex-direction:column;align-items:stretch;gap:8px}}
 .rs-que{display:inline-block;font-size:.82rem;color:var(--mut)}
 .rs-que.per b{color:#c79be6}.rs-que.esp b{color:var(--amber)}.rs-que.hito b{color:#4fd18b}.rs-que.ins b{color:var(--teal)}
 .reto-sem.ficha .rs-premio,.reto-sem.ficha:not([open]) .rs-premio{margin:0}
