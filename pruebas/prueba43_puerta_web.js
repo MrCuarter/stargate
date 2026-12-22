@@ -65,7 +65,7 @@ c(!/Puesto de mando del profesorado<\/title>/.test(I),
 // 🔴 Esto NO es cifrado y no debe venderse como tal: la URL deja de ser adivinable, nada más.
 // Lo unico que reserva un documento de verdad es no tenerlo en el servidor publico.
 const A = leer("actividades.html");
-["Ejemplo_examen.pdf", "Rubrica_Actividad_1.xlsx", "Rubrica_Actividad_2_ePortfolio.xlsx"].forEach(function(f){
+["Ejemplo_de_examen.pdf", "Rubrica_Actividad_1.xlsx", "Rubrica_Actividad_2_ePortfolio.xlsx"].forEach(function(f){
   c(A.indexOf('assets/docs/' + f) < 0, "🔴 " + f + " ya no cuelga de la ruta pública de siempre");
   c(!fs.existsSync(path.join(RAIZ, "assets", "docs", f)), "   y no está en assets/docs/ a pelo");
   const sub = fs.readFileSync(path.join(RAIZ, "_docs_reservados.txt"), "utf8").trim();

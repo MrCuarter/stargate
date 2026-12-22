@@ -1239,7 +1239,7 @@ DOCS = [
  ("Rubrica_Actividad_2_ePortfolio.xlsx","Rúbrica · Actividad 2 + ePortfolio","Contextualización, matriz, actividades, paisaje, ePortfolio"),
  ("Planificacion_semanal.pdf","Planificación semanal oficial","16 semanas (las fechas del PDF son un marcador; manda la semana)"),
  ("Plantilla_Creacion_de_Contenidos.docx","Plantilla de entrega","Plantilla oficial para las entregas en PDF"),
- ("Ejemplo_examen.pdf","Ejemplo de examen","Para preparar el simulacro de la semana 15"),
+ ("Ejemplo_de_examen.pdf","Ejemplo de examen","Para preparar el simulacro de la semana 15"),
  ("Ejemplo_ePortfolio_alumnado.pdf","Ejemplo de ePortfolio","Informe real de un grupo, como referencia de nivel (16 MB)"),
 ]
 # 🔴 9-sep · TRES DOCUMENTOS RESERVADOS. El ejemplo de examen y las dos rubricas viven en una
@@ -1247,7 +1247,7 @@ DOCS = [
 # su URL deja de ser adivinable y los buscadores no la alcanzan. NO es proteccion de verdad —quien
 # tenga el enlace se lo baja igual— pero suma a que la pagina ya pide PIN. Lo unico que reserva un
 # documento de verdad es no tenerlo en un servidor publico.
-_RESERVADOS = {"Ejemplo_examen.pdf", "Rubrica_Actividad_1.xlsx", "Rubrica_Actividad_2_ePortfolio.xlsx"}
+_RESERVADOS = {"Ejemplo_de_examen.pdf", "Rubrica_Actividad_1.xlsx", "Rubrica_Actividad_2_ePortfolio.xlsx"}
 _SUB = open(os.path.join(HERE, "_docs_reservados.txt")).read().strip()
 def doc_url(f): return "assets/docs/%s%s" % ((_SUB + "/") if f in _RESERVADOS else "", f)
 docs_html="\n".join(f'<a class="doc" href="{doc_url(f)}" download><span class="ext">{f.rsplit(".",1)[1].upper()}</span><b>{t}</b><em>{d}</em></a>' for f,t,d in DOCS)
@@ -1626,7 +1626,7 @@ plataforma en directo, tablero de retos, reglas de ortografía, enlaces público
 <div class="yt-full">{ytbox("plan","Semana 15 · antes del simulacro")}</div>
 <div class="grid cols-3">
 <div class="card"><h3>Preparación</h3><p>Los <b>tests de cada tema</b> fijan los conceptos y entrenan para el examen.</p></div>
-<div class="card"><h3>Repaso + simulacro</h3><p>Semana 15: <b>repaso</b> y <b>simulacro</b> (hay un <a href="{doc_url('Ejemplo_examen.pdf')}">ejemplo de examen</a>).</p></div>
+<div class="card"><h3>Repaso + simulacro</h3><p>Semana 15: <b>repaso</b> y <b>simulacro</b> (hay un <a href="{doc_url('Ejemplo_de_examen.pdf')}">ejemplo de examen</a>).</p></div>
 <div class="card"><h3>Examen final</h3><p>Semana 16 (semana de exámenes). Formato y fechas exactas: aula virtual.</p></div>
 </div>
 </div></section>
