@@ -448,6 +448,8 @@
                 // 🔴 13-sep · los capítulos de NEBULA que ya vio (o se saltó): viven en SU ficha, así que
                 // cambiar de ordenador no le hace verlos otra vez
                 if (yo_) yo_.capitulos = f.stargateCapitulos || {};
+                // 22-dic · cuándo se dio de alta (ms), para la vía rápida de quien llega con el curso en marcha
+                if (yo_) { const c = f.createdAt; yo_.alta = (c && typeof c === "object" ? (c.toMillis ? c.toMillis() : (c.seconds || c._seconds || 0) * 1000) : Number(c)) || 0; }
                 // 14-sep · sus participaciones en los sorteos (el tablero de todos no las trae)
                 if (yo_) yo_.participaciones = f.lotteryEntries || {};
                 // 14-sep · y si su referente le ha congelado la cuenta (mira, pero no toca)

@@ -1885,6 +1885,13 @@ async function regalarEnClase(perId, fichas, regalo) {
  * directo, para seleccionar uno o varios y premiarlos, o sacar uno al azar y preguntarle». Vale
  * aunque la llamada ya se haya cerrado: la clase sigue. Devuelve los uid, en orden de llegada.
  */
+/**
+ * 22-dic · LAS LLAMADAS A FILAS DEL GRUPO, para «Tu clase en tres pasos» de la consola: solo cuándo se abrió cada una (ni quién fichó).
+ * Son dos lecturas; la consola las pide una vez por visita.
+ */
+async function historialLlamadas(perId) {
+  return ((await ASISTENCIA.historial(perId)) || {}).llamadas || [];
+}
 async function presentesDeHoy(perId) {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
   // 27-oct · solo los fichajes de hoy, no el curso entero en cada cambio (GamificaPro, docs/AHORRO_MODS.md §1.1, S5; índice
@@ -2553,7 +2560,7 @@ if (EMU) window.SG.EMU = { entrarComo, cuenta };
 window.SG.MOTOR = { entrar, salir, sesion, credencial, miPapel, cambiarCuenta, leerPER, tablero, misPERs, sembrarPER, alistar, llamar, entrarInvitado, mapaEscuchar,
                     guardarAjustes, guardarCalendario, otorgarReto, anularReto, traspasar, cambiarComandante, avisarRecluta, vigilarMensajes, mensajeLeido, historialMensajes, vigilarMensajesDelSistema, resolverVale,
                     llamadaAbierta, abrirLlamada, cerrarLlamada, ficharLlamada, venderRepes, fundirRepes, fichajesDe, yaFiche, vigilarLlamada, traerPalabra, miFichaDocente, ponerAvatarDocente, avatarEnGrupo, citaEnGrupo, academiaMia, academiaGuardar, academiaInvitar, academiaEscuchar, academiaProfes, academiaTodos, academiaEditar, academiaQuitar, academiaBendecir, academiaResponder, buzonComprimir, buzonAdjuntar, academiaFichas, cambiarMiNombre, ponerModoDocente, misNotas, guardarNotas,
-                    premiar, regalarEnClase, presentesDeHoy, darDeBaja, moverRecluta, alumno, nuevoCodigo, guardarForo, guardarForoModo, ticketsGuardados, ticketsDelMotor, marcasTicket, marcarTicket,
+                    premiar, regalarEnClase, presentesDeHoy, historialLlamadas, darDeBaja, moverRecluta, alumno, nuevoCodigo, guardarForo, guardarForoModo, ticketsGuardados, ticketsDelMotor, marcasTicket, marcarTicket,
                     huevosDe, guardarHuevos, premioNuevo, premiosEnlaceDe, guardarPremioEnlace, borrarPremioEnlace, enlacePremio, destinosDe, huellaPremio, reclamarHuevo, abrirHuevo, resolverHeroeRepetido, estadoHuevo, estadoDePremio, cuandoEs, misGruposDeAlumno, grupoPorCodigo, codigoEs, leerGrupo, esDelEquipoDe, pasarAFantasma, miNombreDeComandante,
                     anadirDocente, quitarDocente, referenteEnTodos, aliasOcupado, cambiarAlias, cambiarMiComandante, guardarFrase,
                     zocoDatos, zocoTratosGrupo, zocoAnunciosGrupo, zocoPoner, zocoRetirar, zocoOfertar, zocoResponder, zocoDeshacer,

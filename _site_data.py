@@ -540,7 +540,9 @@ ACADEMIA = {
        {"h": "Lanza la sesión", "pj": "capitan:senala", "video": "empezar-la-clase",
         "p": "<b>«Empezar la clase»</b> abre la sesión de la semana, lista para proyectar. Pasas con las flechas ← →.",
         "pasos": ["<b>Apertura</b>: la pregunta del día, el mensaje y el vídeo.", "<b>Despegue</b>: tu Genially, con la teoría de siempre.",
-                  "<b>Cierre</b>: los retos de la semana y el ticket de salida.", "La primera semana trae, además, <b>«La presentación»</b> de la asignatura (junto a «Empezar la clase»)."]},
+                  "<b>Cierre</b>: los retos de la semana y el ticket de salida.", "La primera semana trae, además, <b>«La presentación»</b> de la asignatura (junto a «Empezar la clase»).",
+                  "En tu panel, <b>«Tu clase en tres pasos»</b> te dice lo mínimo de esa semana. A los <b>{{CIERRE_MIN}} minutos</b>, cierra: lo que falte, para saber más."],
+        "botones": [["Tu clase en tres pasos", "en-claro.html#tres-pasos"]]},
        {"h": "Cómo se unen tus estudiantes", "pj": "nebula", "video": "alumno-unirse",
         "p": "Se apuntan solos, una vez, con <b>su cuenta de Google</b>.",
         "pasos": ["En la diapositiva <b>«Únete a la clase»</b> sale el código en grande.", "Entran en stargate.mistercuarter.es con Google y escriben el código (o abren tu invitación).",
@@ -621,7 +623,9 @@ ACADEMIA = {
        {"h": "Lo que ven tus estudiantes", "pj": "nebula", "video": "alumno-su-web",
         "p": "Su web (Nave del recluta): su ficha, sus <b>retos</b>, lo que han ganado, la tienda y la clasificación.",
         "pasos": ["Ganan <b>XP</b> (su nivel, nunca baja) y <b>créditos</b> (su moneda).", "Cuando tienen una duda, preguntan a <b>NEBULA</b> en su web: contesta al momento o la pasa al buzón.",
-                  "Si alguien lleva <b>una semana sin entrar</b>, NEBULA le escribe sola (dos veces como mucho; en vacaciones, no). Tú no tienes que hacer nada."]},
+                  "Si alguien lleva <b>una semana sin entrar</b>, NEBULA le escribe sola (dos veces como mucho; en vacaciones, no). Tú no tienes que hacer nada.",
+                  "Quien se apunta <b>con el curso en marcha</b> ve al entrar {{N_VIA}} retos elegidos, no todo lo atrasado. No le pidas que se ponga al día."],
+        "botones": [["Si alguien llega tarde", "en-claro.html#llega-tarde"], ["El examen, en los retos", "en-claro.html#examen-retos"]]},
        {"h": "Validar o quitar un reto", "pj": "capitan:tablet", "video": "validar-quitar-reto",
         "p": "En <b>Estudiantes</b> (Reclutas), pulsa su fila y, en su ficha, el reto.",
         "pasos": ["<b>Validar</b>: si lo hizo y no lo registró.", "<b>Anular</b>, con un porqué que le llega: si no hay evidencia. Se le descuenta lo que le dio.",
@@ -1443,6 +1447,45 @@ CITAS_EPICAS = [
 # acabar la semana `semanas`. La cuenta es del motor (GP.rampa); las palabras, en recluta.js → rampaCaja. Un tipo que no esté
 # aquí no tiene rampa: los REGULAR en marcha siguen igual. Los pasos se explican en esas semanas (batería 174).
 RAMPA = {"PUA": {"semanas": 2, "pasos": ["L1", "B1", "B2"]}}
+
+# 🔴 22-dic · LA VÍA RÁPIDA PARA QUIEN LLEGA TARDE (propuesta 5). De quien se alistó desde la semana 5, casi la mitad no hizo nada.
+# A quien se alista en la semana `desde` o después, «Mi nave» le enseña tres misiones y no todo lo atrasado: las de `elige` y, para
+# completar, las más recientes ya explicadas. Dura `semanas` desde su alta o hasta que complete las tres. La cuenta es del motor
+# (GP.rampa.tardia); las palabras, en recluta.js → rampaCaja. Quien llegó a tiempo o ya tiene tres misiones no nota nada.
+VIA_RAPIDA = {"REGULAR": {"desde": 5, "semanas": 3, "elige": ["A0", "B1"]},
+              "PUA":     {"desde": 3, "semanas": 2, "elige": ["L1", "B1"]}}
+
+# 🔴 22-dic · UNA HERRAMIENTA PRINCIPAL POR CLASE (propuesta 4). La queja que más se repitió fue el ritmo: demasiadas herramientas en
+# una hora. Por semana (la clave es la del cronograma, `sem`), la única que se practica en directo; las demás, «para saber más». Sale en
+# «Tu clase en tres pasos» de la consola. "" = esa semana no hay herramienta nueva.
+HERRAMIENTA_CLASE = {
+    "REGULAR": {1: "un generador de programaciones con IA", 2: "un generador de imágenes con IA", 3: "un grabador de pantalla",
+                4: "Edpuzzle", 5: "Genially", 6: "Genially", 7: "Google Sites", 8: "Google Classroom", 9: "CoRubrics", 10: "un juego adaptado",
+                11: "un generador de imágenes con IA, para la insignia", 12: "", 13: "un generador de códigos QR", 14: "Google Arts & Culture", 15: ""},
+    "PUA":     {1: "un generador de imágenes con IA", 2: "Edpuzzle", 3: "Genially", 4: "Google Classroom o Sites", 5: "Google Forms",
+                6: "un juego digital", 7: "", 8: ""},
+}
+CIERRE_CLASE_MIN = 60      # a esta altura de la clase, se cierra: ticket y despedida (propuesta 4)
+
+# 🔴 22-dic · EL EXAMEN SE PREPARA CON LOS RETOS (propuesta 11). Qué pieza del examen entrena cada reto. SOLO lo que ya es público en la
+# ficha del examen (AYUDA_RETOS["XS"]): portada, logo, dos módulos, tres productos, enlace público y justificación. 🔴 Aquí nunca se
+# escribe nada de la rúbrica ni del examen de ejemplo: son reservados y este repositorio es público. El PUA no tiene examen.
+EXAMEN_RETOS = [
+    ["L1", "el logo, que se hace igual: una idea, una imagen con IA"],
+    ["B2", "un producto digital en vídeo"],
+    ["L2", "un producto digital: un vídeo con preguntas"],
+    ["L3", "la justificación: decir en pocas líneas para qué sirve cada actividad"],
+    ["B3", "la plataforma en Genially, con portada y dos caminos"],
+    ["B4", "la plataforma en una web, con su material ordenado"],
+    ["L5", "un producto digital: un formulario que evalúa"],
+    ["B5", "una web con enlace público y tres recursos"],
+    ["L6", "un producto digital: un juego adaptado"],
+    ["B6", "un producto digital: un juego con niveles"],
+    ["L7", "el logo o una carta, con IA"],
+    ["B7", "un producto digital: una tarea gamificada"],
+    ["L8", "el enlace público: comprobar que lo abre cualquiera"],
+    ["B8", "tu Arsenal: todo lo hecho, junto y a mano"],
+]
 
 # LO QUE CAMBIA POR TIPO DE GRUPO en los textos de un reto: la web lo pone encima de AYUDA_RETOS y GANCHO_RETOS
 # (SG.textosPorTipo). (28-sep: aquí estaba «La batalla final» del PUA, el reto de 90 minutos; salió el 21-dic.)
@@ -4084,7 +4127,7 @@ _PESO_EP = 20
 assert all("ePortfolio (%d%%)" % _PESO_EP in str(a) for a in ACTIVIDADES), "la rúbrica ya no dice ePortfolio (20%)"
 _ACD_VALORES = {
     "SEM_TOTAL": SEMANAS_PER["REGULAR"], "SEM_CANJE": SEMANAS_PER["REGULAR"] + SEMANAS_CANJE_EXTRA, "SEM_ARSENAL": SEMANA_ARSENAL,
-    "PLANETAS_NOTA": NOTA_MIN_PLANETAS, "PESO_EP": _PESO_EP,
+    "PLANETAS_NOTA": NOTA_MIN_PLANETAS, "PESO_EP": _PESO_EP, "CIERRE_MIN": CIERRE_CLASE_MIN, "N_VIA": len(VIA_RAPIDA["REGULAR"]["elige"]) + 1,
     "SEM_MERCADO": next(int(c["semana"]) for c in CAPITULOS if "mercado" in (c.get("abre") or [])),
 }
 _ACD_LISTAS = {

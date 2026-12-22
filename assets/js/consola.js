@@ -311,6 +311,39 @@
     '</div>';
   }
   /** El bloque «Hoy toca» de un grupo en una semana. `gente` (opcional): con ella, cada ficha dice cuántos lo han hecho. */
+  /**
+   * 🔴 22-dic · TU CLASE EN TRES PASOS (propuestas 4 y 8 del informe): lo mínimo común de cada semana —pasar lista, el reto que toca y cómo
+   * cerrar—, con una sola herramienta en directo. Todo sale de los datos del curso: el reto, de SG_SEM_RETO; la herramienta, de
+   * SG_HERRAMIENTA_CLASE; si toca ticket, de cuándo acaba el tema. La lista y el texto para copiar son del motor (GP.hojaSemana).
+   */
+  function hojaDeLaSemana(S, sem, estos, tipo) {
+    var G = window.GP && GP.hojaSemana; if (!G || !semanaDe(S, sem)) return "";
+    var s = semanaDe(S, sem), h = ((window.SG_HERRAMIENTA_CLASE || {})[tipo] || {})[sem] || "", min = Number(window.SG_CIERRE_CLASE) || 60;
+    var T = tipo === "PUA" ? null : temasDelCurso(window.SG_SEMANAS || []).filter(function (x) { return sem - 1 >= x.ini && sem - 1 <= x.fin; })[0];
+    var acaba = !T || T.fin === sem - 1, tema = String(s.tema || "el tema").replace(/\s*\(cont\.\)/, "");
+    var e = G.estado({ pasos: [
+      { id: "lista", titulo: "Pasa lista", texto: "Al empezar, abre la <b>llamada a filas</b> en la sesión: cada estudiante ficha desde su Nave." },
+      { id: "reto", titulo: estos.length ? "Lanza " + estos.map(function (r) { return "«" + r.titulo + "»"; }).join(" y ") : "Sin reto nuevo",
+        texto: (estos.length ? "Es lo que se practica hoy." : "Tiempo para terminar los que hay.") + (h ? " En directo, <b>una sola herramienta</b>: " + h + ". Las demás, para saber más." : "") },
+      { id: "cierre", titulo: acaba ? "Cierra con el ticket" : "Cierra y despide",
+        texto: acaba ? "Hoy termina «" + tema + "»: deja los últimos cinco minutos para el <b>ticket de salida</b>." : "«" + tema + "» sigue la semana que viene: el ticket, entonces." }] });
+    var notas = ["A los " + min + " minutos, cierra: lo que no haya dado tiempo, para saber más.", "Graba por partes (inicio, práctica y cierre): quien ve la clase en diferido encuentra antes lo suyo."];
+    return '<section class="hs" aria-label="Tu clase en tres pasos"><div class="hs-cab"><div class="eyebrow amber">Tu clase en tres pasos · semana ' + sem + '</div>' +
+      '<button type="button" class="btn min" data-copiado="✓ Copiado" data-copiar="' + esc(G.texto({ titulo: "Mi clase de la semana " + sem + " en tres pasos", pasos: e.pasos, notas: notas })) + '">Copiar</button></div>' +
+      '<ol class="hs-pasos">' + e.pasos.map(function (p) {
+        return '<li data-hs="' + p.id + '"><span class="hs-n">' + p.n + '</span><div><b>' + esc(p.titulo) + '</b><p>' + p.texto + '</p></div></li>'; }).join("") + '</ol>' +
+      '<ul class="hs-notas">' + notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul></section>';
+  }
+  /** Y si esta semana ya se ha pasado lista, el paso 1 sale hecho. Se pregunta una vez por visita; si falla, se queda como estaba. */
+  var LLAMADAS = {};
+  function marcaLista(S, sem) {
+    var G = window.GP && GP.hojaSemana, K = window.SGSEMANAS, li = document.querySelector('[data-hs="lista"]');
+    if (!li || !G || !K || !S.inicio || !PER || ENSAYA || !MOTOR.historialLlamadas) return;
+    (LLAMADAS[PER] = LLAMADAS[PER] || MOTOR.historialLlamadas(PER)).then(function (L) {
+      if (!G.llamadaDe(L, K.inicioDeSemana(S.inicio, sem, S.pausas), K.finDeSemana(S.inicio, sem, S.pausas))) return;
+      li.className = "hecho"; li.querySelector(".hs-n").innerHTML = ico("hecho"); li.querySelector("b").textContent = "Lista pasada esta semana";
+    }).catch(function () { delete LLAMADAS[PER]; });
+  }
   function bloqueHoyToca(S, sem, total, gente, foro) {
     var s = semanaDe(S, sem); if (!s) return "";
     var tipo = S.tipo === "PUA" ? "PUA" : "REGULAR", mapa = ((window.SG_SEM_RETO || {})[tipo]) || {};
@@ -2539,6 +2572,7 @@
             '<p class="small m-sec-msg" id="pt-panel-msg" aria-live="polite"></p></div></div>' +
       resumenGrupo(t, gente, { lanzados: lanzados.length, retosSem: estos, consejos: consejos }) +
       (!s ? '<div class="card"><p class="muted">' + (sem < 1 ? 'El curso empieza el <b>' + esc(t.inicio || "—") + '</b>: aquí verás cada semana lo que toca.' : 'Sin semana que enseñar.') + '</p></div>' :
+        '<div class="card hs-caja">' + hojaDeLaSemana((DATOS.proyecto || {}).stargate || {}, sem, estos, tipo) + '</div>' +
         '<div class="card pt-hoy">' + bloqueHoyToca((DATOS.proyecto || {}).stargate || {}, sem, total, gente, bloqueForo(sem, foroTxt, !!mioForo && !foroGen, (t.escuadrones || []).filter(function (e) { return e.comandante === yoN; })[0])) + '</div>') +
       cajaTickets(SEMS, Math.max(0, Math.min(sem, SEMS.length) - 1)) +
       (antes.length ? '<details class="card pt-ant pt-plega"><summary><span class="pt-plega-t">' + ico("retos") + ' Retos ya lanzados</span>' +
@@ -2559,6 +2593,7 @@
           '<p class="small m-sec-msg" id="pt-msg-res" aria-live="polite"></p></details>' +
       '</div>' +
     '</div>';
+    if (s) marcaLista((DATOS.proyecto || {}).stargate || {}, sem);
 
     // 🔴 20-sep · NEBULA vive DENTRO de la caja de cifras: su botón abre los consejos ahí mismo
     cablearBotonNebula();

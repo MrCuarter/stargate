@@ -1536,9 +1536,25 @@
    */
   function rampa(){
     var G=window.GP&&GP.rampa, R=(window.SG_RAMPA||{})[esPUA()?'PUA':'REGULAR'];
-    if(!G||!R||!st.yo||st.estado==='antes'||st.estado==='fin') return null;
-    var lanza={}; R.pasos.forEach(function(id){ lanza[id]=semanaDeLanzamiento(id); });
-    return G.estado({ pasos:R.pasos, hechos:st.yo.retos||[], semana:Number(st.actual||0), semanas:R.semanas, lanza:lanza });
+    if(!G||!st.yo||st.estado==='antes'||st.estado==='fin') return null;
+    var e=null, lanza={};
+    if(R){ R.pasos.forEach(function(id){ lanza[id]=semanaDeLanzamiento(id); });
+      e=G.estado({ pasos:R.pasos, hechos:st.yo.retos||[], semana:Number(st.actual||0), semanas:R.semanas, lanza:lanza }); }
+    return e&&G.activa(e) ? e : viaRapida()||e;
+  }
+  /**
+   * 🔴 22-dic · LA VÍA RÁPIDA PARA QUIEN LLEGA TARDE (propuesta 5 del informe): quien se alista con el curso en marcha ve tres misiones,
+   * no todo lo atrasado. La cuenta es del motor (GP.rampa.tardia); desde qué semana y cuáles, VIA_RAPIDA en _site_data.py. Las que
+   * completan el trío son los retos de clase y de casa ya explicados (ni eventos, ni el examen, ni el secreto).
+   */
+  function viaRapida(){
+    var G=window.GP&&GP.rampa, V=(window.SG_VIA_RAPIDA||{})[esPUA()?'PUA':'REGULAR'], S=window.SGSEMANAS;
+    if(!G||!G.tardia||!V||!S||!st.yo||!st.yo.alta||!st.d||!st.d.inicio) return null;
+    var alta=S.semanaDelCurso(st.d.inicio, st.d.pausas, Number(st.yo.alta)); if(!alta) return null;
+    var resto=((window.SG_RETOS||{})[st.d.tipo||'REGULAR']||[]).map(function(t){ return t[0]; }).filter(function(id){ return /^[LB]\d/.test(id); })
+      .sort(function(a,b){ return (a.charAt(0)==='L'?0:1)-(b.charAt(0)==='L'?0:1); }), lanza={};
+    V.elige.concat(resto).forEach(function(id){ lanza[id]=semanaDeLanzamiento(id); });
+    return G.tardia({ alta:alta, desde:V.desde, semana:Number(st.actual||0), semanas:V.semanas, hechos:st.yo.retos||[], elige:V.elige, resto:resto, lanza:lanza });
   }
   function enRampa(){ var e=rampa(); return !st.naveEntera && window.GP && GP.rampa && GP.rampa.activa(e) ? e : null; }
   function nombreCorto(id){ return String(nombreDeReto(id)).replace(/^«|»$/g,''); }
@@ -1549,9 +1565,10 @@
       return '<li class="'+(p.hecho?'hecho':p.ahora?'ahora':'')+'"'+(p.ahora?' aria-current="step"':'')+'><span class="rampa-n">'
         +(p.hecho?'<img class=ico src=assets/img/iconos/p/hecho.png alt="Hecha">':p.n)+'</span><span><b>'+esc(nombreCorto(p.id))+'</b><small>'
         +(p.hecho?'Hecha':p.ahora?'Ahora':p.espera?'Semana '+p.espera:'Después')+'</small></span></li>'; }).join('')+'</ol>';
-    return '<section class="card rampa" aria-label="Lo que toca ahora"><div class="eyebrow amber">'+(t?'Haz esto ahora':'Vas al día')+'</div>'
+    return '<section class="card rampa" aria-label="Lo que toca ahora"><div class="eyebrow amber">'+(t?(e.tardia?'Empieza por aquí':'Haz esto ahora'):'Vas al día')+'</div>'
       +'<h3>'+(t?'Misión '+toca.n+' de '+e.de:'Llevas '+e.hechos+' de '+e.de)+'</h3>'
       +(t?'':'<p>La siguiente se explica en clase en la <b>semana '+e.espera+'</b>. Hasta entonces, no tienes nada pendiente.</p>')
+      +(e.tardia?'<p>Has llegado con el curso en marcha y <b>no tienes que ponerte al día con todo</b>. Con estas '+e.de+' misiones ya estás dentro.</p>':'')
       +marcas
       +(t?'<div class="rs-grid gpt-rejilla rampa-una"><div class="rs-celda gpt-celda">'+tarjetaReto(t, mios)
         +'<div class="rs-velo gpt-velo" data-gpt-cerrar aria-hidden="true"></div></div></div>':'')
@@ -1688,7 +1705,8 @@
     }
     // 22-dic · en la rampa, NEBULA dice lo mismo que la tarjeta: una sola cosa
     var ra=enRampa();
-    if(ra) return ra.ahora ? 'Hoy, una sola cosa: <b>«'+esc(nombreCorto(ra.ahora))+'»</b>. '
+    if(ra) return ra.tardia&&ra.ahora&&!ra.hechos ? 'Te damos la bienvenida a bordo, Recluta. Lo de antes puede esperar: empieza por <b>«'+esc(nombreCorto(ra.ahora))+'»</b>.'
+      : ra.ahora ? 'Hoy, una sola cosa: <b>«'+esc(nombreCorto(ra.ahora))+'»</b>. '
         +(ra.quedan===1?'Es la última: al hacerla se abre tu Nave entera.':'Con '+ra.de+' misiones hechas, se abre tu Nave entera.')
       : 'Llevas <b>'+ra.hechos+' de '+ra.de+'</b>. La siguiente llega en la semana '+ra.espera+': puedes descansar.';
     // 0 bis · 25-sep · sin Bitácora enlazada (Norberto: «debemos insistir en su importancia»). `st.bit` llega aparte: hasta
@@ -2018,10 +2036,13 @@
   }
   /**
    * 🔴 22-dic · CADA RETO DICE DE QUÉ ENTREGA ES UN TROZO (propuesta 2 del informe). La cuenta es del motor (GP.trozos); los datos,
-   * ACTIVIDADES[].pua de _site_data.py. Solo PUA: en un REGULAR en marcha no sale nada.
+   * ACTIVIDADES[].pua de _site_data.py. En un REGULAR, lo mismo con el examen.
    */
   function trozoDeEntrega(id){
-    var G=window.GP&&GP.trozos; if(!G||!esPUA()) return '';
+    var G=window.GP&&GP.trozos; if(!G) return '';
+    // 22-dic · propuesta 11: en un REGULAR, qué pieza del examen entrena este reto (EXAMEN_RETOS de _site_data.py: solo lo ya público)
+    if(!esPUA()) return G.de([{ clave:'examen', n:0, retos:window.SG_EXAMEN_RETOS||[] }], id).map(function(x){
+      return '<p class="rs-trozo"><b>Te prepara para el examen:</b> '+esc(x.aporta)+'.</p>'; }).join('');
     return G.de(window.SG_ACTIVIDADES, id).map(function(x){
       return '<p class="rs-trozo"><b>'+(x.cuando==='antes'?'Un trozo de la Actividad ':'Reutiliza tu Actividad ')+x.n+':</b> '+esc(x.aporta)+'.</p>'; }).join('');
   }
@@ -4422,8 +4443,9 @@
     return v;
   }
   function capsPendientes(){
-    var v=capsVistos();
-    return capsAbiertos().filter(function(c){ return (c.clave==='c1'||PASOS_CAP[c.clave]) && !v[c.clave]; });
+    // 22-dic · en la vía rápida, solo el primero: diez capítulos seguidos el día que llegas son otra forma de enseñar todo lo atrasado
+    var v=capsVistos(), ra=enRampa(), solo=ra&&ra.tardia;
+    return capsAbiertos().filter(function(c){ return !solo||c.clave==='c1'; }).filter(function(c){ return (c.clave==='c1'||PASOS_CAP[c.clave]) && !v[c.clave]; });
   }
   function marcarCap(c, estado){
     if(SIMULACRO) return;
