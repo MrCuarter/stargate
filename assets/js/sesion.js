@@ -1729,10 +1729,16 @@
     var m=String((s&&s.sub)||'').match(/Actividad\s+(\d)/i); if(!m) return null;
     return ACTS.filter(function(a){ return String(a.n)===m[1]; })[0]||null;
   }
-  function nombreReto(id){
-    var f=(RET.REGULAR||[]).filter(function(r){ return r[0]===id; })[0];
-    return f?f[1]:id;
+  /**
+   * 🔴 22-dic · LOS RETOS DE SU TIPO DE GRUPO. En un PUA la clase decía los nombres del REGULAR (B5 «Tu centro de recursos», cuando
+   * su reto es «Mide con método») y enseñaba retos que ese grupo no tiene. `filaReto` da la fila del tipo; con `suyo`, solo si lo tiene.
+   */
+  function catReto(){ return RET[st.tipo==='PUA'?'PUA':'REGULAR']||RET.REGULAR||[]; }
+  function filaReto(id, suyo){
+    var es=function(r){ return r[0]===id; };
+    return catReto().filter(es)[0]||(suyo?null:(RET.REGULAR||[]).filter(es)[0])||null;
   }
+  function nombreReto(id){ var f=filaReto(id); return f?f[1]:id; }
   /** En qué semana se lanza un reto, según el calendario de la vista (REGULAR o PUA). 0 = no lo lanza nadie. */
   function semanaDeReto(id){
     var L=semanas();
@@ -1802,7 +1808,7 @@
      * vivo (SG.relojHtml, la misma de la Nave); y abajo los retos relacionados con sus insignias (los de SG_ACTIVIDADES).
      */
     var fin=e&&e.faltan>=0?(hoy?Date.now()+(e.fecha.getTime()-hoy.getTime()):e.fecha.getTime()):0;
-    var nom=function(id){ var r=(RET.REGULAR||[]).filter(function(y){ return y[0]===id; })[0]||[], m=String(r[1]||'').match(/«([^»]+)»/); return {n:m?m[1]:String(r[1]||id), ins:(((window.SG_RETO_PREMIO||{})[id]||[[]])[0]||[])[0]||''}; };
+    var nom=function(id){ var r=filaReto(id)||[], m=String(r[1]||'').match(/«([^»]+)»/); return {n:m?m[1]:String(r[1]||id), ins:(((window.SG_RETO_PREMIO||{})[id]||[[]])[0]||[])[0]||''}; };
     // (aquí SG_ACTIVIDADES viene entera: lo que aporta cada reto es el primer trozo en negrita, como en la Nave)
     var corto=function(t){ var m=String(t||'').match(/\*\*(.+?)\*\*/); return (m?m[1]:String(t||'')).replace(/\.$/,''); };
     var R=(a.retos||[]).map(function(x){ var d=nom(x[0]); return {id:x[0], nombre:d.n, ins:d.ins, aporta:corto(x[1])}; });
@@ -2740,7 +2746,7 @@
   function diaRetosTema(s){
     var t=Number(s.tema_n)||0; if(!t) return null;
     var P=window.SG_RETO_PREMIO||{}, H=misHechos(), pl=planeta(t)||[];
-    var ids=(RET.REGULAR||[]).map(function(r){ return r[0]; }).filter(function(id){ return id!=='S7' && Number((P[id]||[])[2])===t; });   // (S7 es secreto)
+    var ids=catReto().map(function(r){ return r[0]; }).filter(function(id){ return id!=='S7' && Number((P[id]||[])[2])===t; });   // (S7 es secreto)
     if(!ids.length) return null;
     var donde=function(id){ return /^L/.test(id)?['clase','En clase · 15 min, o después, cuando tú quieras']:/^B/.test(id)?['casa','En casa']:/^X/.test(id)?['act','Al entregar la actividad']:['otro','Cuando quieras']; };
     var n=0, filas=ids.map(function(id){ var p=P[id]||[[],0], ins=(p[0]||[])[0], d=donde(id), w=semanaDeReto(id), hecho=H&&H.indexOf(id)>=0; if(hecho) n++;
@@ -3146,7 +3152,7 @@
    */
   function lcRetoDeLaPractica(d){
     var id=d&&d.reto; if(!id) return '';
-    var r=(RET.REGULAR||[]).filter(function(x){ return x[0]===id; })[0]; if(!r) return '';
+    var r=filaReto(id, true); if(!r) return '';   // (en un PUA, una práctica de un reto que no tiene es solo de clase)
     var t=tituloReto(r[1]), rel=/^L\d$/.test(id), act=/^X\d$/.test(id);
     var que=rel?'Esta práctica <b>es vuestro reto relámpago «'+esc(t)+'»</b>: se hace aquí, en clase, y se registra en la Nave con el enlace.'
       :act?'Esta práctica es el primer paso de la <b>'+esc(t.replace(/\s*entregada.*$/i,''))+'</b>: se termina y se entrega después.'

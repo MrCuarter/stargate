@@ -61,5 +61,14 @@ c(/var ra=enRampa\(\);\s*if\(ra\) return/.test(trozo("  function nebulaDice(", "
 ["rampa", "trozos"].forEach(f => c(H.indexOf("assets/js/" + f + ".js?v=") > 0 && H.indexOf("assets/js/" + f + ".js") < H.indexOf("assets/js/recluta.js"), "   " + f + ".js, antes que la Nave"));
 c(/\.rampa-pasos\{/.test(CSS) && /\.rs-trozo\{/.test(CSS), "   con su CSS");
 
+console.log("\n  · La clase, con los retos de su tipo de grupo");
+{ const S = L("assets/js/sesion.js"), i = S.indexOf("  function catReto(){"), j = S.indexOf("  /** En qué semana se lanza un reto", i);
+  const f = tipo => new Function("RET", "st", S.slice(i, j) + "; return {catReto, filaReto, nombreReto};")(RET, { tipo });
+  const P = f("PUA"), G = f("REGULAR"), n = (T, id) => (RET[T].find(r => r[0] === id) || [])[1];
+  c(P.nombreReto("B5") === n("PUA", "B5") && G.nombreReto("B5") === n("REGULAR", "B5") && n("PUA", "B5") !== n("REGULAR", "B5"), "🔴 cada grupo, el nombre de su reto", [P.nombreReto("B5"), G.nombreReto("B5")]);
+  c(P.filaReto("L2", true) === null && !!G.filaReto("L2", true), "🔴 en un PUA no se anuncia un reto que no tiene");
+  c(P.catReto().length === RET.PUA.length && G.catReto().length === RET.REGULAR.length, "   y la lista del tema es la suya");
+  c(/var ids=catReto\(\)\.map/.test(S) && /var r=filaReto\(id, true\); if\(!r\) return ''/.test(S), "   y las dos pantallas la usan"); }
+
 console.log("\n  Batería 174 · " + (ok + fallos.length) + " comprobaciones, " + fallos.length + " fallos");
 process.exit(fallos.length ? 1 : 0);

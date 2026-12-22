@@ -113,6 +113,7 @@ const trozo = (re) => (SES.match(re) || [""])[0];
 const codigo = [
   trozo(/function esc\(s\)\{[^\n]*\n/), trozo(/function fuerte\(t\)\{[^\n]*\n/), trozo(/function cronoRelampago\(min\)\{[\s\S]*?\n  \}/),
   trozo(/  function tituloReto\(txt\)\{[^\n]*\n/), trozo(/  function etiquetaReto\(txt\)\{[^\n]*\n/), trozo(/  function botonReto\(id, txt\)\{[^\n]*\n/),
+  trozo(/  function catReto\(\)\{[^\n]*\n/), trozo(/  function filaReto\(id, suyo\)\{[\s\S]*?\n  \}\n/),   // 22-dic · los retos de su tipo de grupo
   trozo(/var LC_ICONO=[^\n]*\n/), trozo(/var LC_CORTO=\{[\s\S]*?\};/), trozo(/function diasLeccion\(s, L\)\{[\s\S]*?\n  \}/),
   trozo(/  var LC_PRAC=[\s\S]*?\n  function montarPractica\(modo\)\{[\s\S]*?\n  \}\n/),
   trozo(/  var LC_MZV=[\s\S]*?\n  function montarMatrizVivo\(el\)\{[\s\S]*?\n  \}\n/),
