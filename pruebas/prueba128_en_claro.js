@@ -71,7 +71,7 @@ c(/el\.open = true; el\.classList\.add\("foco"\)/.test(JS), "   un #ancla (del b
 
 console.log("  Las dudas: cada una con su ancla y su botón");
 const ids = (H.match(/<details class="ec-duda" id="([a-z-]+)"/g) || []).map(x => x.match(/id="([a-z-]+)"/)[1]);
-const ANCLAS = ["mi-papel", "enlace-foro", "cuando-cuenta", "antes-de-clase", "en-clase", "no-suma", "a-mano", "cola-nota", "puntos", "subir-nota",
+const ANCLAS = ["mi-papel", "enlace-foro", "cuando-cuenta", "antes-de-clase", "en-clase", "no-suma", "a-mano", "cola-nota", "sin-entrar", "puntos", "subir-nota",
                 "mercado", "insignias", "nota", "escribir", "bloquea", "captura", "crear-grupo", "equipo", "calendario", "academia-equipo", "baja", "cerrar-curso"];
 c(ANCLAS.every(a => ids.indexOf(a) >= 0), "🔴 están todas las anclas que citan el buzón y la biblia (no se renombran)", ANCLAS.filter(a => ids.indexOf(a) < 0).join(", "));
 c(new Set(ids).size === ids.length, "   ninguna repetida");

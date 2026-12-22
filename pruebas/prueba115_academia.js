@@ -60,6 +60,14 @@ c(E.every(e => e.juego && e.juego.maquina && e.juego.n), "   cada parada tiene s
 const maq = E.map(e => e.juego.maquina), arcade = maq.filter(m => !/^ruta:/.test(m));
 c(JSON.stringify(arcade.slice().sort()) === JSON.stringify(["conquista", "descenso", "evacuacion", "laberinto", "ruta-azul"]) && new Set(maq).size === maq.length,
   "   un minijuego distinto en cada una: las cinco máquinas de Joran y la Ruta", maq.join(","));
+// 22-dic · los cambios de la pausa de Navidad, contados a los docentes nuevos (Norberto: «todo cambio, en la biblia y en la formación»)
+{ const plano = id => JSON.stringify(E.filter(e => e.id === id)[0].piezas);
+  c(/"bitacora\.html"/.test(plano("reliae")) && /un ejemplo terminado/.test(plano("reliae")), "🔴 la Academia enseña la Bitácora con su ejemplo terminado");
+  c(/antes de gastarlos en otra cosa, su web les avisa/.test(plano("liminar")), "   y que su web avisa antes de gastar los créditos");
+  const m = "/Users/nor/Claude/vibewebs/gamificapro/functions/mods/stargate.js";
+  const r = require("fs").existsSync(m) && (require("fs").readFileSync(m, "utf8").match(/hastaSemana: \d+,[\s\S]{0,900}?dias: (\d+), maxCorreos: (\d+)/) || []);
+  c(/una semana sin entrar/.test(plano("ludo")) && /dos veces como mucho/.test(plano("ludo")), "   y que a quien lleva una semana sin entrar le escribe NEBULA");
+  if (r) c(r[1] === "7" && r[2] === "2", "🔴 «una semana» y «dos veces» son las cifras del motor (si cambian: Academia, En claro y esta prueba)", r.slice(1).join(",")); }
 c(E.every(e => e.preguntas.length === 5), "   cinco preguntas por parada", E.map(e => e.preguntas.length).join(","));
 c(E.every(e => e.preguntas.every(q => q.p && q.o.length >= 3 && q.o.length <= 4 && q.ok === 0 && q.porque && new Set(q.o).size === q.o.length)),
   "   cada una con 3 o 4 opciones distintas (la Ruta no admite más), su buena y su porqué");

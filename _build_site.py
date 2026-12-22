@@ -5475,6 +5475,10 @@ EC_PREGUNTAS = [
       r="Ninguna nota cambia sola. Lo que pidan tus estudiantes te espera en <b>Cola de nota</b> (solo aparece cuando hay algo). "
         "«Conceder» o «Denegar y devolver»: si deniegas, recupera sus créditos.",
       btn=("Ver mis estudiantes", "consola.html?tab=alumnado", "hecho"), donde="Tu panel (Mi nave) → Estudiantes (Reclutas) → Cola de nota", buzon=True),
+ dict(id="sin-entrar", sec="semana", corta="Quien deja de entrar", q="¿Qué pasa si un estudiante deja de entrar?",
+      r="A la <b>semana sin entrar</b>, le llega un correo automático (de NEBULA) con un botón al reto de esos días. Dos como mucho en todo el curso, y "
+        "ninguno en vacaciones. No tienes que hacer nada; si quieres, escríbele tú también: tu mensaje pesa más.",
+      btn=("Ver mis estudiantes", "consola.html?tab=alumnado", "hecho"), donde="Quién lleva más tiempo sin entrar te llega en el correo del domingo"),
  dict(id="puntos", sec="gana", corta="Qué gana con cada reto", q="¿Qué gana un estudiante con cada reto?",
       r="Dos cosas: <b>XP</b>, que suben su nivel y nunca bajan, y <b>créditos (" + MONEDA + ")</b>, que gasta en la tienda.",
       tabla=_ec_tabla(["Reto", "XP", MONEDA], [("En clase (relámpago)", _EC_XP["L1"], CREDITOS["relampago"]),
@@ -5489,12 +5493,14 @@ EC_PREGUNTAS = [
       btn=("Ver mis estudiantes", "consola.html?tab=alumnado", "hecho"), donde="Lo pide en su web (Nave del recluta → Mercado); tú decides en Cola de nota", buzon=True),
  dict(id="mercado", sec="gana", corta="En qué gasta los créditos", q="¿En qué gasta los créditos?",
       r=f"En la tienda de su web (Mercado): {len(_EC_TIENDA)} cosas del juego (sobres de cartas, héroes, adornos) desde la semana "
-        f"{min(r[4] for r in _EC_TIENDA)}, y desde la {SEMANA_ARSENAL}, las {len(_EC_ARSENAL)} subidas de nota, lo único que toca la nota.",
+        f"{min(r[4] for r in _EC_TIENDA)}, y desde la {SEMANA_ARSENAL}, las {len(_EC_ARSENAL)} subidas de nota, lo único que toca la nota. "
+        "<b>Antes de cada compra, su web les avisa</b> de que los créditos también valen nota y de cuántos les quedan.",
       btn=None, donde="Su web (Nave del recluta) → Mercado"),
  dict(id="portfolio", sec="gana", corta="¿El portfolio es obligatorio?", q="¿El portfolio es obligatorio?",
       r=f"Técnicamente no, pero cuenta mucho: es el <b>{_EC_PESO_EP} % de cada actividad</b>. Sin él se pierden hasta <b>{_ec_n(_EC_EP_CONT)} puntos</b> "
         f"de 10 en la evaluación continua ({' + '.join(_ec_n(x) for x in _EC_EP_ACT)}), unos <b>{_ec_n(_EC_EP_FINAL)} de la nota final</b> "
-        f"(PUA: {_ec_n(_EC_EP_CONT)}). Además, casi todos los retos se demuestran con una entrada en el portfolio: quien lo lleva al día suma retos.",
+        f"(PUA: {_ec_n(_EC_EP_CONT)}). Además, casi todos los retos se demuestran con una entrada en el portfolio: quien lo lleva al día suma retos. "
+        "Qué lleva, con un ejemplo terminado para tus estudiantes: <a href=\"bitacora.html\" target=\"_blank\" rel=\"noopener\">la Bitácora ↗</a>.",
       btn=("Ver la evaluación", "actividades.html", "notas"), donde="Guía → Actividades y evaluación (rúbricas oficiales)", buzon=True),
  dict(id="insignias", sec="gana", corta="Cuántas insignias hay", q="¿Cuántas insignias puede ganar?",
       r=f"<b>{_EC_INSIGNIAS}</b>: {N_INSIGNIAS_MISION} del curso (por los retos, los temas y los hitos) y {len(SERIES_ALBUM)} por completar las colecciones de cartas.",
