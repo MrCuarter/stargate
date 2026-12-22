@@ -74,8 +74,15 @@ const NOMBRE = LAB ? "LAB · CLASE DE PRUEBA" : DEMO ? "STARGATE · DEMO" : ESCU
              : CUSTOM ? (arg("nombre") || A_ID) : "PRUEBA HUMANA · 20 reclutas";
 // Semana 10 hoy: la semana 1 empezó hace 9 semanas justas. Con --semana=N, la semana 1 es el lunes de hace N-1 semanas.
 const LUNES = (() => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
-const INICIO = CUSTOM ? new Date(LUNES - (A_SEMANA - 1) * 7 * 864e5).toISOString().slice(0, 10)
-                      : new Date(Date.now() - 9 * 7 * 864e5).toISOString().slice(0, 10);
+// 22-dic · Y CON LAS SEMANAS FESTIVAS: el grupo nace con las de la UNIR como pausas (paquete.js) y esas no cuentan, así que en
+// Navidad y Semana Santa «hace 9 semanas» era la semana 9 o la 8, y el laboratorio daba una docena de rojos que no eran de la
+// web. Se retrocede hasta que hoy sea de verdad la semana pedida (dentro de una pausa sigue contando la anterior).
+const INICIO = (() => {
+  const SEM = require("./semanas.js"), n = CUSTOM ? A_SEMANA : 10, base = CUSTOM ? LUNES : Date.now();
+  const hace = k => new Date(base - k * 7 * 864e5).toISOString().slice(0, 10);
+  for (let k = n - 1; k < n + 8; k++) if (SEM.semanaDelCurso(hace(k), SEM.festivosUNIR(hace(k), 16, 0)) === n) return hace(k);
+  return hace(n - 1);
+})();
 
 /**
  * 🔴 Norberto figura DOS VECES en espíritu: `rol: referente` **e** `imparte: true`. Es el caso que

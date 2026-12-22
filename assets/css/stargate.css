@@ -8163,7 +8163,8 @@ body.embed .bz-nueva h2,body.embed .bz-lista h2{font-size:1.05rem}
    es del motor desde el 6-oct (tarde), para todos los proyectos: GamificaPro sdk/tarjetas.js, copiada en
    assets/js/tarjetas.js y con su estilo propio. Aquí, solo la piel de STARGATE. La ventana va por debajo de los avisos
    (.modal-backdrop, 100): «Lo he hecho» puede sacar los suyos encima. */
-.retos-semana .rs-grid{--gpt-ancho:760px;--gpt-arriba:24px;--gpt-capa:60;--gpt-velo:rgba(4,8,14,.78);
+/* (22-dic · también la misión única de la rampa, que no va dentro de .retos-semana: salía con la × blanca del motor) */
+.retos-semana .rs-grid,.rampa .rs-grid{--gpt-ancho:760px;--gpt-arriba:24px;--gpt-capa:60;--gpt-velo:rgba(4,8,14,.78);
   --gpt-cerrar-fondo:#101a28;--gpt-cerrar-borde:#3a5578;--gpt-cerrar-tinta:var(--ink);--gpt-acento:var(--teal)}
 .rs-celda>.reto-sem:not([open])>summary{gap:8px}
 .rs-celda .rs-abrir{margin:0;font-size:.88rem;font-weight:700;color:var(--teal)}
@@ -9020,3 +9021,10 @@ section.hs{padding:0;margin:0;border:0;background:none}
 #hs-dif-caja .sgsel-b{width:100%;min-height:44px}
 .dif-fila input{flex:1 1 180px;width:auto;min-width:0;max-width:360px;min-height:44px;box-sizing:border-box;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;text-align:left;text-transform:none}
 .dif-fila .btn{min-height:44px}
+
+/* 22-dic · «REDUCIR MOVIMIENTO», TAMBIÉN DONDE NADIE LO PUSO. Cada pieza trae su regla, pero una decena no la tenía (el pulso del
+   recorrido guiado, los halos, las celebraciones…). Quien lo pide en su móvil ve el resultado, sin el movimiento: la animación acaba al
+   momento y no se repite. Las que ya tienen `animation:none` siguen igual. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+}

@@ -3693,6 +3693,8 @@
     if(st.fuera){ try{ st.fuera(); }catch(e){} st.fuera=null; }
     rastroAcademia();
 
+    // 🔴 22-dic · si llegan datos con «Herramientas» abierto, sigue abierto (antes se cerraba solo, en plena clase)
+    var aulaAntes=root.querySelector('#ses-aula'), aulaOn=!!(aulaAntes&&!aulaAntes.hidden);
     root.innerHTML=(EMBED||PRES ? '' : st.aviso+prep(s)+tira())
       +'<div class="mazo" id="mazo" tabindex="0" aria-live="polite">'
       +'<div class="lienzo">'+st.slides[st.i].html+'</div>'
@@ -3729,6 +3731,7 @@
       // (ahora `.ses-aula[hidden]{display:none}`). Y se cierra también con Escape
       var cerrarAula=function(){ aa.hidden=true; ab.classList.remove('on'); };
       aa.querySelector('#ses-aula-x').onclick=cerrarAula;
+      if(aulaOn) ab.onclick();
       if(!SEG.escAula){ SEG.escAula=true; document.addEventListener('keydown',function(e){
         var a=document.getElementById('ses-aula'), b=document.getElementById('ses-aula-b');
         if(e.key==='Escape'&&a&&!a.hidden){ a.hidden=true; if(b) b.classList.remove('on'); } }); }

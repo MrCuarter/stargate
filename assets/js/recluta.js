@@ -1547,10 +1547,15 @@
    * no todo lo atrasado. La cuenta es del motor (GP.rampa.tardia); desde qué semana y cuáles, VIA_RAPIDA en _site_data.py. Las que
    * completan el trío son los retos de clase y de casa ya explicados (ni eventos, ni el examen, ni el secreto).
    */
+  function semanaDeAlta(){
+    var S=window.SGSEMANAS; if(!S||!st.yo||!st.yo.alta||!st.d||!st.d.inicio) return 0;
+    return S.semanaDelCurso(st.d.inicio, st.d.pausas, Number(st.yo.alta))||0;
+  }
+  function llegoTarde(){ var V=(window.SG_VIA_RAPIDA||{})[esPUA()?'PUA':'REGULAR'], a=semanaDeAlta(); return !!(V&&a&&a>=V.desde); }
   function viaRapida(){
-    var G=window.GP&&GP.rampa, V=(window.SG_VIA_RAPIDA||{})[esPUA()?'PUA':'REGULAR'], S=window.SGSEMANAS;
-    if(!G||!G.tardia||!V||!S||!st.yo||!st.yo.alta||!st.d||!st.d.inicio) return null;
-    var alta=S.semanaDelCurso(st.d.inicio, st.d.pausas, Number(st.yo.alta)); if(!alta) return null;
+    var G=window.GP&&GP.rampa, V=(window.SG_VIA_RAPIDA||{})[esPUA()?'PUA':'REGULAR'];
+    if(!G||!G.tardia||!V) return null;
+    var alta=semanaDeAlta(); if(!alta) return null;
     var resto=((window.SG_RETOS||{})[st.d.tipo||'REGULAR']||[]).map(function(t){ return t[0]; }).filter(function(id){ return /^[LB]\d/.test(id); })
       .sort(function(a,b){ return (a.charAt(0)==='L'?0:1)-(b.charAt(0)==='L'?0:1); }), lanza={};
     V.elige.concat(resto).forEach(function(id){ lanza[id]=semanaDeLanzamiento(id); });
@@ -4411,7 +4416,15 @@
    * docente lo ve en «Alumnado».
    */
   function pasosCap1(){
-    var p=PASOS.slice(0).concat([pasoTabs()]);
+    // 22-dic · con la Nave recogida (las primeras semanas de un PUA y la vía rápida) no están ni los vídeos ni «los retos de esta
+    // semana»: NEBULA se saltaba esos dos pasos (del 1 / 6 al 4 / 6) y nadie contaba cómo se registra un reto. Ahora señala la misión.
+    var ra=enRampa(), base=PASOS.slice(0);
+    if(ra) base=[Object.assign({},PASOS[0],{x:PASOS[0].x.replace('la orden de esta semana','lo que te toca ahora')}),
+      {t:'Una sola cosa cada vez',foco:'.rampa',
+       x:'Esta es <b>tu misión</b>: púlsala, hazla y márcala con <b>«Lo he hecho»</b>. Te da <b>experiencia</b>, que sube de nivel a tu personaje y nunca baja, y <b>créditos ◈</b>, que se gastan. Donde hay algo que entregar te pido el <b>enlace</b>: sin él no se registra.<br><br>'
+         +'Con <b>'+ra.de+' misiones hechas</b> se abre tu Nave entera, con los vídeos de la historia. ¿La quieres ver ya? <b>«Ver toda mi Nave»</b>.'},
+      PASOS[3]];
+    var p=base.concat([pasoTabs()]);
     p.push(abierto('mercado')?PASO_ESTRENATE:{t:'Y ahora, estrénate',foco:'.nb-t[data-tab="botin"]',
       x:'Cuando tu docente toque <b>llamada a filas</b> en clase, te saldrá aquí arriba: pulsa <b>«Presente»</b> y te llevas créditos y un <b>sobre de cromos</b>. Las cartas, en Mi botín.<br><br>Haz tus retos de la semana y márcalos. Corto y cierro.'});
     return p;
@@ -4497,7 +4510,9 @@
   function capsPendientes(){
     // 22-dic · en la vía rápida, solo el primero: diez capítulos seguidos el día que llegas son otra forma de enseñar todo lo atrasado
     var v=capsVistos(), ra=enRampa(), solo=ra&&ra.tardia;
-    return capsAbiertos().filter(function(c){ return !solo||c.clave==='c1'; }).filter(function(c){ return (c.clave==='c1'||PASOS_CAP[c.clave]) && !v[c.clave]; });
+    var L=capsAbiertos().filter(function(c){ return !solo||c.clave==='c1'; }).filter(function(c){ return (c.clave==='c1'||PASOS_CAP[c.clave]) && !v[c.clave]; });
+    // 22-dic (noche) · y cuando sale de la vía rápida, UNO POR VISITA: si no, le caían los nueve que faltan de golpe al hacer su tercera misión
+    return llegoTarde()?L.slice(0,1):L;
   }
   function marcarCap(c, estado){
     if(SIMULACRO) return;
@@ -6119,12 +6134,17 @@
     // 15-sep (noche) · y lo que va escrito en una reflexión (o en un comentario) no se pierde al repintar
     e.textos={}; [].slice.call(root.querySelectorAll('textarea[data-rf],textarea[data-rfh]')).forEach(function(x){ e.textos[x.id]=x.value; });
     e.coms={}; [].slice.call(root.querySelectorAll('[data-rfform] input')).forEach(function(x){ if(x.value) e.coms[x.parentNode.getAttribute('data-rfform')]=x.value; });
+    // 22-dic · y lo que está en rojo sigue en rojo: si llegaban datos justo después de pulsar «Lo he hecho» sin enlace, el campo
+    // volvía a su color y parecía que el botón no hacía nada
+    e.faltas=[].slice.call(root.querySelectorAll('[data-ev].falta,[data-ev2].falta,[data-rf].falta')).map(selFalta);
     var a=document.activeElement;
     if(a && root.contains(a) && a.getAttribute && a.getAttribute('data-ev')){
       e.foco=a.getAttribute('data-ev')+'|'+a.className.split(' ')[0]; try{ e.ini=a.selectionStart; e.fin=a.selectionEnd; }catch(_){}
     }
     return e;
   }
+  function selFalta(x){ var k=['data-ev','data-ev2','data-rf'].filter(function(n){ return x.hasAttribute(n); })[0];
+    return x.tagName.toLowerCase()+'['+k+'="'+x.getAttribute(k)+'"].'+x.className.split(' ')[0]; }
   function restaurarEstado(e){
     if(!e||!root||e.tab!==st.tab) return;
     if(e.abiertos.length) [].slice.call(root.querySelectorAll('details')).forEach(function(d,i){ if(e.abiertos.indexOf(claveDetalle(d,i))>=0) d.open=true; });
@@ -6134,6 +6154,7 @@
     Object.keys(e.coms||{}).forEach(function(k){ var f=root.querySelector('[data-rfform="'+k+'"] input'); if(f) f.value=e.coms[k]; });
     Object.keys(e.segundos||{}).forEach(function(k){ var p=k.split('|'), x=root.querySelector('input[data-ev2="'+p[0]+'"].'+p[1]);
       if(x){ x.hidden=false; if(!x.value) x.value=e.segundos[k]; var b=x.parentNode&&x.parentNode.querySelector('[data-evmas]'); if(b) b.hidden=true; } });
+    (e.faltas||[]).forEach(function(q){ [].slice.call(root.querySelectorAll(q)).forEach(function(x){ x.classList.add('falta'); }); });
     if(e.foco){ var p=e.foco.split('|'), x=root.querySelector('input[data-ev="'+p[0]+'"].'+p[1]);
       if(x){ try{ x.focus({preventScroll:true}); if(e.ini!=null) x.setSelectionRange(e.ini,e.fin); }catch(_){} } }
     if(Math.abs((window.pageYOffset||0)-e.y)>2){ try{ window.scrollTo(0,e.y); }catch(_){} }

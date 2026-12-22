@@ -16,6 +16,25 @@ const SOLO = (process.argv.find(a => a.indexOf("--solo=") === 0) || "").split("=
 const FOTOS = "/tmp/lab-fotos"; require("fs").mkdirSync(FOTOS, { recursive: true });
 const hacer = n => !SOLO || SOLO.split(",").indexOf(String(n)) >= 0;
 const REG = {};   // cifras que se apuntan para el informe
+/**
+ * 22-dic · CADA SECCIÓN, POR SU CUENTA. Antes, si una reventaba (un botón que no está), el guion se acababa ahí y las que venían
+ * detrás no se probaban: un solo rojo tapaba cuarenta secciones. Ahora se apunta con su número y se sigue con la siguiente.
+ */
+/**
+ * 22-dic · Desde la VÍA RÁPIDA (quien se alista con el curso en marcha ve tres misiones y no la Nave entera), en el laboratorio
+ * todo el mundo «llega tarde»: se alistan hoy y lab-clase va por la semana 10. Estas personas son las de siempre, las que están
+ * desde el principio; la vía rápida se prueba aparte, en la 14.
+ */
+const desdeElPrincipio = async () => {
+  const A = admin(), limite = Date.now() - 60 * 864e5, fs = A.firestore();
+  const q = await fs.collection("student_profiles").where("projectId", "==", "lab-clase").get();
+  for (const d of q.docs) { const x = d.data().createdAt, ms = x && x.toMillis ? x.toMillis() : Number(x) || 0;
+    if (ms > limite) await d.ref.update({ createdAt: A.firestore.Timestamp.fromMillis(Date.now() - 80 * 864e5) }); }
+};
+const seccion = async (n, f) => {
+  if (!hacer(n)) return;
+  try { await desdeElPrincipio(); await f(); } catch (e) { c("la sección " + n + " no puede reventar", false, e.message); }
+};
 
 (async () => {
   if (!(await L.emuladoresVivos())) {
@@ -128,11 +147,13 @@ const REG = {};   // cifras que se apuntan para el informe
       document.querySelector('#a-apellidos').value='Prueba'; document.querySelector('#a-alias').value=${JSON.stringify(alias)};
       var r=document.querySelectorAll('input[name=cmd]')[${cmd || 0}]; if(r) r.checked=true; return 1; })()`);
     await p.js("(function(){var a=document.querySelector('#a-acepto');if(a&&!a.checked){a.checked=true;if(a.onchange)a.onchange();}})(); document.querySelector('#a-enviar').click(); 1");
-    return p.hasta("!document.querySelector('#a-enviar')", 25);
+    const ok = await p.hasta("!document.querySelector('#a-enviar')", 25);
+    await desdeElPrincipio();
+    return ok;
   };
   try {
     // ============================================================ 1 · LOS TRES DOCENTES
-    if (hacer(1)) {
+    await seccion(1, async () => {
       const casos = [
         // 13-sep · +1: «El Zoco» (el registro de trueques y «Deshacer»), para todo el profesorado;
         // y +1 para quien lleva el grupo: «Calendario» (congelar semanas, abrir capítulos antes)
@@ -178,10 +199,10 @@ const REG = {};   // cifras que se apuntan para el informe
         c("docentes · «Reclutas» del " + quien + " no revienta", p.errores.length === 0, p.errores[0]);
         await p.foto(FOTOS + "/1-" + quien.replace(/\W+/g, "-") + ".png");
       }
-    }
+    });
 
     // ============================================================ 2 · UNA ALUMNA NUEVA, DE PRINCIPIO A FIN
-    if (hacer(2)) {
+    await seccion(2, async () => {
       const ana = await nueva("Ana, alumna nueva");
       await ana.entrarPorLaPuerta("ana@lab.test", "Ana Nueva");
       const pide = await ana.hasta("!!document.querySelector('#e-cod')", 20);
@@ -234,10 +255,10 @@ const REG = {};   // cifras que se apuntan para el informe
       await ana.js("document.getElementById('e-seguir') && document.getElementById('e-seguir').click(); 1");
       const reencauza = await ana.hasta("/per=lab-clase/.test(location.search)", 20);
       c("alumna · la Nave SIN grupo ya no es un callejón: la reencauza a la suya", reencauza, await ana.js("location.href"));
-    }
+    });
 
     // ============================================================ 3 · LA CUENTA DE NORBERTO: DOCENTE, SIN FICHA
-    if (hacer(3)) {
+    await seccion(3, async () => {
       const p = await nueva("referente sin ficha, por la baldosa de la Nave");
       await p.ir("recluta.html");                       // lo que hizo él: la Nave sin grupo…
       await p.entrarComo("rita@lab.test", "Rita Referente");   // …y entrar con su cuenta
@@ -248,7 +269,7 @@ const REG = {};   // cifras que se apuntan para el informe
       const fue = await p.hasta("location.pathname.indexOf('consola.html')>=0", 20);
       c("🔴 referente · la Nave sin grupo le lleva a SU PUESTO DE MANDO, no a «te falta el enlace»", fue,
         await p.js("location.href") + " · " + (await p.texto()).slice(0, 120));
-    }
+    });
 
     // ============================================================ 3bis · EL CASO EXACTO DEL 12-SEP
     /**
@@ -256,7 +277,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * persona que llega a la puerta queriendo entrar como docente. La puerta NO puede repartir con
      * la guardada sin decirlo: tiene que enseñar quién cree que eres y dejar cambiar.
      */
-    if (hacer(3)) {
+    await seccion(3, async () => {
       const p = await nueva("navegador con la sesión de otra cuenta guardada");
       await p.ir("entrar.html");
       await p.entrarComo("ana@lab.test", "Ana Nueva");     // la sesión vieja que había en el navegador
@@ -268,10 +289,10 @@ const REG = {};   // cifras que se apuntan para el informe
       c("   y dice con qué cuenta cree que estás", /ana@lab\.test/.test(dice), dice.slice(0, 160));
       c("   y ofrece usar otra, igual de visible", await p.js("!!document.getElementById('e-otra-cuenta')"));
       c("   y no se ha movido de la puerta", /entrar\.html/.test(await p.js("location.pathname")));
-    }
+    });
 
     // ============================================================ 4 · DOCENTE Y ALUMNA A LA VEZ
-    if (hacer(4)) {
+    await seccion(4, async () => {
       const p = await nueva("Dani: docente y además alumno");
       await p.ir("alistarse.html?per=lab-clase&codigo=" + CODIGO);
       await p.entrarComo("dani@lab.test", "Dani Docente");
@@ -292,14 +313,14 @@ const REG = {};   // cifras que se apuntan para el informe
         (caminos || []).some(x => /docente/i.test(x) && /consola/.test(x)) && (caminos || []).some(x => /recluta/i.test(x) && /per=lab-clase/.test(x)),
         JSON.stringify(caminos));
       await p.foto(FOTOS + "/4-como-entras.png");
-    }
+    });
     // ============================================================ 5 · UNA CLASE ENTERA
     /**
      * Norberto: «simula una clase: el docente lanza la asistencia, varios estudiantes se apuntan,
      * los que se han alistado aparecen en la ventana del docente, el docente reparte algún premio…».
      * Todo contra el motor de verdad: si algo se lo niegan las reglas o el servidor, aquí se ve.
      */
-    if (hacer(5)) {
+    await seccion(5, async () => {
       const beto = await nueva("Beto"), carla = await nueva("Carla"), ana = await nueva("Ana (otra vez)");
       c("clase · Beto se alista", await alistar(beto, "beto@lab.test", "Beto Prueba", "Bólido", 0));
       c("clase · Carla se alista (con el otro Comandante)", await alistar(carla, "carla@lab.test", "Carla Prueba", "Cometa", 1));
@@ -321,7 +342,10 @@ const REG = {};   // cifras que se apuntan para el informe
       await rita.ir("llamada.html?per=lab-clase");
       const lista = await rita.hasta("!!document.getElementById('ll-tocar')", 25);
       c("clase · la referente ve el botón de tocar la llamada", lista, (await rita.texto()).slice(0, 200));
-      await rita.js("var r=document.getElementById('ll-sobre'); if(r) r.checked=true; document.getElementById('ll-tocar').click(); 1");
+      // 22-dic · el regalo que viene marcado es la cápsula (2-dic); aquí se elige el sobre, que es lo que mide esta sección
+      const marcado = await rita.js("(document.querySelector('.ll-regalos input:checked')||{}).value");
+      c("clase · el regalo que viene marcado es la cápsula al azar", marcado === "capsula", String(marcado));
+      await rita.js("document.querySelector('.ll-regalos input[value=\"sobre\"]').click(); document.getElementById('ll-tocar').click(); 1");
       const abierta = await rita.hasta("!!document.getElementById('ll-lista')", 20);
       c("clase · la llamada queda abierta, con cuenta atrás", abierta, (await rita.texto()).slice(0, 200));
       const sesiones = await consultar("attendance_sessions", "projectId", "lab-clase");
@@ -473,11 +497,11 @@ const REG = {};   // cifras que se apuntan para el informe
       // un estudiante no puede regalarse nada
       const trampa = await ana.js(`window.SG.MOTOR.llamar("stargateRegalar",{projectId:"lab-clase",fichas:[${JSON.stringify(a3._id)}],regalo:{tipo:"heroe"}}).then(function(){return "PASÓ"},function(e){return e.message})`);
       c("🔴 premiar · un estudiante que llama a mano a «regalar» recibe un no del servidor", /equipo docente/i.test(trampa), trampa);
-    }
+    });
 
     // ============================================================ 6 · LOS PREMIOS POR ENLACE: TOPES Y CÓDIGO SECRETO
     // 17-sep · con la pantalla nueva: se crean con la ventana visual, se guardan solos y el enlace lleva su código.
-    if (hacer(6)) {
+    await seccion(6, async () => {
       const rita = await nueva("Rita configura los premios por enlace");
       await rita.entrarPorLaPuerta("rita@lab.test", "Rita Referente");
       await rita.hasta("location.pathname.indexOf('consola.html')>=0", 20);
@@ -554,10 +578,10 @@ const REG = {};   // cifras que se apuntan para el informe
         const est = await rita.hasta(tarjeta(B.id, "return /1 lo ha reclamado/.test(f.querySelector('.h-estado').textContent);"), 20);
         c("premios · la tarjeta cuenta lo que dice el servidor («🙋 1 lo ha reclamado»)", est, await rita.js(tarjeta(B.id, "return f.querySelector('.h-estado').textContent;")));
       }
-    }
+    });
 
     // ============================================================ 7 · DESHACER, Y EL TRAMPOSO
-    if (hacer(7)) {
+    await seccion(7, async () => {
       const ana = await nueva("Ana registra y deshace");
       await ana.ir("entrar.html"); await ana.entrarComo("ana@lab.test", "Ana Nueva");
       await ana.ir("recluta.html?per=lab-clase#retos");
@@ -585,14 +609,16 @@ const REG = {};   // cifras que se apuntan para el informe
       c("deshacer · y queda escrito quién lo deshizo", aud.some(x => x.por === "recluta"), JSON.stringify(aud.map(x => x.por)));
       if (L.nueva("stargate_anulaciones"))
         c("🔴 deshacer · el registro está en " + L.sitio("stargate_anulaciones") + " con su mod y sin lo del espejo", aud.length > 0 && aud.every(x => x.mod === "stargate" && !("espejoDe" in x)), JSON.stringify(aud.map(x => x.mod)));
-    }
+    });
     // ============================================================ 8 · ABRIR UN SOBRE, CARTA A CARTA
-    if (hacer(8)) {
+    await seccion(8, async () => {
       const ana = await nueva("Ana abre un sobre");
       await ana.ir("entrar.html"); await ana.entrarComo("ana@lab.test", "Ana Nueva");
       await ana.ir("recluta.html?per=lab-clase#mercado");
       await ana.hasta("!!document.querySelector('button[data-canje]')", 25);
       const antes = await fichaDe("ana@lab.test", "lab-clase");
+      // 22-dic · el precio, el que ENSEÑA el Mercado (2-dic: de 15 a 25; con el 15 escrito a mano, rojo falso)
+      const precio = await ana.js(`Number((([].slice.call(document.querySelectorAll('button[data-canje]')).filter(function(x){return /Sobre de cromos/.test(x.getAttribute('data-nombre')||'') && !/^oferta/.test(x.getAttribute('data-tipo')||'')})[0])||{getAttribute:function(){return 0}}).getAttribute('data-coste'))`);
       await ana.js(`(function(){ var b=[].slice.call(document.querySelectorAll('button[data-canje]')).filter(function(x){return /Sobre de cromos/.test(x.getAttribute('data-nombre')||'') && !/^oferta/.test(x.getAttribute('data-tipo')||'')})[0]; b.click(); return 1; })()`);
       await ana.hasta("!!document.querySelector('.neb-capa')", 8);
       await ana.js("(function(){ var c=document.querySelector('.neb-capa'); var b=[].slice.call(c.querySelectorAll('button')).filter(function(x){return /canjear/i.test(x.textContent)})[0]; if(b) b.click(); return 1; })()");
@@ -619,12 +645,12 @@ const REG = {};   // cifras que se apuntan para el informe
       await dormir(600);
       c("sobre · y «Seguir» cierra y vuelve a la Nave", !(await ana.js("!!document.querySelector('.sb-capa')")));
       const desp = await fichaDe("ana@lab.test", "lab-clase");
-      c("sobre · el servidor cobró 15 ◈ y dio 3 cartas", antes.coins - desp.coins === 15 &&
+      c("sobre · el servidor cobró lo que decía el Mercado (" + precio + " ◈) y dio 3 cartas", precio > 0 && antes.coins - desp.coins === precio &&
         (desp.inventory || []).filter(x => /__cromo_/.test(x)).length - (antes.inventory || []).filter(x => /__cromo_/.test(x)).length === 3,
         "◈ " + antes.coins + "→" + desp.coins);
       c("sobre · sin 404 ni errores", !ana.rotos.filter(u => !/youtube|genially|gstatic/.test(u)).length && !ana.errores.filter(x => !/Failed to load/.test(x)).length,
         (ana.rotos[0] || "") + " " + (ana.errores[0] || ""));
-    }
+    });
     // ============================================================ 9 · N REPETIDAS POR UN SOBRE
     /**
      * Inventario CONTROLADO: N+1 copias de Bran y nada más repetido (N repetidas justas). Así
@@ -634,7 +660,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * lab-clase nace en la versión de su GamificaPro, y con el 3 escrito a mano la sección daba tres rojos
      * (y un verde falso: sin botón no había cambio, y Bran seguía con 4).
      */
-    if (hacer(9)) {
+    await seccion(9, async () => {
       const A = admin(), fs = A.firestore();
       const f0 = await fichaDe("ana@lab.test", "lab-clase");
       const B = "lab-clase__cromo_P1_bran";
@@ -648,30 +674,18 @@ const REG = {};   // cifras que se apuntan para el informe
       c("repetidas · el número sale del grupo (versión " + L.version() + " → " + N + ")",
         Number.isInteger(N) && (L.version() >= 3 ? N > 3 : N === 3), "N = " + N);
       await fs.collection("student_profiles").doc(f0._id).update({ inventory: Array(N + 1).fill(B), consumableUses: {} });
+      // 2-dic · RETIRADA («Retirarlo», TIENDA_RETIRADA): con repetidas de sobra, la tienda no ofrece el cambio (se venden o se funden)
       // (la misma dirección con su # no recarga: ir() se quedaría con la página vieja; se recarga de verdad)
       try { await ana.js("window.__sgVieja=1; setTimeout(function(){ location.reload(); }, 0); 1", 3000); } catch (e) {}
-      await ana.hasta("!window.__sgVieja && document.readyState==='complete' && !!(window.SG && SG.MOTOR)", 30);
-      const hay = await ana.hasta("[].slice.call(document.querySelectorAll('button[data-canje]')).some(function(b){return b.getAttribute('data-tipo')==='cromo_repes'})", 20);
-      c("repetidas · con " + N + " repetidas justas, el botón «Cambiar» aparece", hay, hay ? "" : await ana.js(
-        "(function(){ var t=[].slice.call(document.querySelectorAll('.rec-card')).map(function(x){return x.textContent.replace(/\\s+/g,' ').trim()}).filter(function(s){return /repetid/i.test(s)}); return (t[0]||'sin tarjeta de repetidas').slice(0,220); })()"));
-      await ana.js("(function(){ var b=[].slice.call(document.querySelectorAll('button[data-canje]')).filter(function(b){return b.getAttribute('data-tipo')==='cromo_repes'})[0]; if(b) b.click(); return 1; })()");
-      await ana.hasta("!!document.querySelector('.neb-capa')", 8);
-      await ana.js("var c=document.querySelector('.neb-capa'); var b=c&&[].slice.call(c.querySelectorAll('button')).filter(function(x){return !/Ahora no/i.test(x.textContent)})[0]; if(b) b.click(); 1");
-      const sobre = await ana.hasta("!!document.querySelector('.sb-capa')", 25);
-      c("repetidas · el cambio abre un SOBRE, carta a carta", sobre);
-      await dormir(1500);
-      const f1 = await fichaDe("ana@lab.test", "lab-clase");
-      const inv = f1.inventory || [];
-      const bran = inv.filter(x => x === B).length;
-      const cartas = inv.filter(x => /__cromo_/.test(x)).length;
-      c("🔴 repetidas · retira " + N + " copias y deja la última (Bran: " + (N + 1) + " → 1, más las que traiga el sobre)", bran >= 1 && bran <= 4 && cartas === 4,
-        "Bran " + bran + " · cartas en total " + cartas + " (" + (N + 1) + " − " + N + " + 3)");
+      await ana.hasta("!window.__sgVieja && document.readyState==='complete' && !!(window.SG && SG.MOTOR) && document.querySelectorAll('button[data-canje]').length>1", 30);
+      c("repetidas · con " + N + " de sobra, el Bazar ya no ofrece «Cambiar repetidas por un sobre» (retirado el 2-dic)",
+        await ana.js("document.querySelectorAll('button[data-canje]').length>1 && !document.querySelector('button[data-tipo=\"cromo_repes\"]')"));
       // y sin repetidas suficientes, el servidor dice que no aunque se llame a mano
       await fs.collection("student_profiles").doc(f0._id).update({ inventory: [B, B, "lab-clase__cromo_P2_tomas"] });
       const r = await ana.js("window.SG.MOTOR.llamar('stargateCambiarRepes', {projectId:'lab-clase'}).then(function(){return 'LO DEJÓ'}).catch(function(e){return e.message})");
       c("🔴 repetidas · con menos de " + N + ", el SERVIDOR lo rechaza aunque se llame a mano (y pide las mismas que la web)",
         new RegExp("Necesitas " + N + "\\b").test(r), r);
-    }
+    });
 
     // ============================================================ 10 · EL TRAMPOSO
     /**
@@ -679,7 +693,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * evidencia, gasta sus créditos y el docente deshace todos los cambios. ¿Qué pasa? ¿Qué
      * deberíamos hacer?». Aquí se hace de verdad y se apuntan las cifras para el informe.
      */
-    if (hacer(10)) {
+    await seccion(10, async () => {
       const beto = await nueva("Beto hace trampa");
       await beto.ir("entrar.html"); await beto.entrarComo("beto@lab.test", "Beto Prueba");
       const f0 = await fichaDe("beto@lab.test", "lab-clase");
@@ -780,9 +794,9 @@ const REG = {};   // cifras que se apuntan para el informe
         JSON.stringify((res || []).filter(x => x && x.error)));
       c("tramposo · el servidor le dice a la docente cuánto no pudo retirar", noRet > 0, noRet + " ◈ que ya se había gastado");
       console.error("   · TRAMPOSO: " + JSON.stringify(REG.tramposo));
-    }
+    });
     // ============================================================ 11 · EL ENLACE OBLIGATORIO Y LO QUE VE EL DOCENTE
-    if (hacer(11)) {
+    await seccion(11, async () => {
       const carla = await nueva("Carla y los enlaces");
       await carla.ir("entrar.html"); await carla.entrarComo("carla@lab.test", "Carla Prueba");
       await sinBienvenidas(carla);   // esto no va de NEBULA: si no, a mitad de la prueba sale el capítulo 1 y repinta
@@ -832,7 +846,7 @@ const REG = {};   // cifras que se apuntan para el informe
         await rita.js("((document.querySelector('#c-modal .sgp-caja')||{}).innerText||'no se desplegó').slice(0,200)"));
       await rita.foto(FOTOS + "/11-ficha-evidencias.png");
       await rita.js("var n=document.querySelector('#c-modal .sgp-caja [data-sgp-no]'); if(n) n.click(); 1");
-    }
+    });
     // ============================================================ 12 · PREMIOS POR ENLACE, INCRUSTADOS EN OTRA WEB
     /**
      * Norberto: «¿un docente referente podría crear una recompensa de xp, dinero o material y
@@ -840,7 +854,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * pulsarla ganan 3 cromos. Hazlo y testéalo». Aquí la crea Rita desde su pantalla y la cobran
      * los alumnos DESDE DENTRO de una página de otro sitio, como una presentación.
      */
-    if (hacer(12)) {
+    await seccion(12, async () => {
       const rita = await nueva("Rita crea premios");
       await rita.ir("entrar.html"); await rita.entrarComo("rita@lab.test", "Rita Referente");
       await aPremiosDe(rita, "lab-clase");
@@ -946,12 +960,12 @@ const REG = {};   // cifras que se apuntan para el informe
       c("validar embebido · con enlace, B2 queda registrado Y su enlace guardado para el docente",
         (a1.completedMissionIds || []).indexOf("lab-clase__B2") >= 0 && ev && /ana-videotutorial/.test(ev.enlace), JSON.stringify(ev));
       await ana.foto(FOTOS + "/12-validar-embebido.png");
-    }
+    });
     // ============================================================ 13 · LA PUERTA DEL MATERIAL, SIN CLIC DE MÁS
     // Una docente con la sesión de Google abierta pero SIN la marca del navegador (la borró, o entró
     // por otra puerta) abría «Proyectar la clase» y se encontraba la caja «Iniciar sesión con Google».
     // Ahora la puerta pregunta sola y se abre. Y al alumnado, con su sesión, se le queda cerrada.
-    if (hacer(13)) {
+    await seccion(13, async () => {
       const rita = await nueva("rita-sin-marca");
       await rita.ir("entrar.html"); await rita.entrarComo("rita@lab.test", "Rita Referente");
       await rita.js("localStorage.removeItem('sgEsDocente'); 1");
@@ -964,11 +978,11 @@ const REG = {};   // cifras que se apuntan para el informe
       await ana.ir("sesion.html?per=lab-clase"); await dormir(5000);
       c("puerta · a una alumna con sesión NO se le abre el material del profesorado",
         await ana.js("!!document.getElementById('puerta')"));
-    }
+    });
     // ============================================================ 14 · LAS BIENVENIDAS (SIN AUDIO)
     // NEBULA para el alumnado, el Capitán para el docente. Cada paso tiene que señalar algo que
     // EXISTE en pantalla, en el orden que toca, y no volver a salir una vez vista.
-    if (hacer(14)) {
+    await seccion(14, async () => {
       // 14a · una alumna recién alistada: NEBULA, un solo acto, ya dentro
       const leo = await nueva("Leo, recién alistada");
       await leo.entrarPorLaPuerta("leo@lab.test", "Leo Nueva");
@@ -988,20 +1002,47 @@ const REG = {};   // cifras que se apuntan para el informe
         return {n:o.querySelector('.tour-step').textContent, t:o.querySelector('h3').textContent, x:o.querySelector('p').textContent, foco:f?f.className:''};})()`);
       const p0 = await paso();
       c("🔴 bienvenida · a la alumna recién alistada le sale NEBULA en su primera visita, ya dentro", sale && p0 && /1 \/ 6/.test(p0.n), JSON.stringify(p0));
-      c("🔴 capítulos · llega en la semana 10: le tocan los capítulos 1 a 10, EN ORDEN («Capítulo 1 de 10»; 24-sep: el del Simulador es de la 10)", p0 && /Capítulo 1 de 10/.test(p0.n), p0 && p0.n);
+      // 🔴 22-dic · LA VÍA RÁPIDA: quien se alista con el curso en marcha solo ve el capítulo 1 al llegar, no los diez seguidos
+      c("🔴 vía rápida · llega en la semana 10: solo el capítulo 1 («Capítulo 1», sin «de 10»)", p0 && /^Capítulo 1 · /.test(p0.n), p0 && p0.n);
       c("bienvenida · y NO le pide «escribe tu correo» (esa puerta ya no existe)", p0 && !/correo/i.test(p0.x), p0 && p0.x.slice(0, 120));
-      const focos = [p0 && p0.foco];
-      for (let k = 0; k < 5; k++) { await leo.js("document.querySelector('#nave-onboard .tour-next').click(); 1"); await dormir(700); const pk = await paso(); focos.push(pk ? pk.foco : "—"); }
+      const seguir = () => leo.js("(function(){var b=document.querySelector('#nave-onboard.open .tour-next'); if(b) b.click(); return !!b;})()");
       const esperados = ["nave-ficha", "cine", "retos-semana", "nb-fin", "nb-tabs", "nb-t"];   // 23-sep · la ficha, a todo el ancho
+      const enCorto = [p0 && p0.foco];
+      for (let k = 0; k < 6; k++) { await seguir(); await dormir(700); const pk = await paso(); if (pk) enCorto.push(pk.t + " → " + pk.foco); }
+      c("🔴 vía rápida · con la Nave recogida, cada paso señala algo que está en pantalla", enCorto.length > 1 && enCorto.every(f => f && !/→ $/.test(f)), JSON.stringify(enCorto));
+      await dormir(900);
+      c("🔴 vía rápida · al acabar el capítulo 1 no encadena ninguno más", !(await paso()), JSON.stringify(await paso()));
+      // tres misiones hechas: sale de la vía rápida. NEBULA le cuenta lo atrasado A UN CAPÍTULO POR VISITA
+      const fsL = admin().firestore(), refLeo = fsL.collection("student_profiles").doc((await fichaDe("leo@lab.test", "lab-clase"))._id);
+      await refLeo.update({ completedMissionIds: ["lab-clase__A0", "lab-clase__B1", "lab-clase__L1"] });
+      const porVisita = [];
+      for (let v = 0; v < 2; v++) {
+        await leo.ir("recluta.html?per=lab-clase"); await leo.hasta("!!document.querySelector('#nave-onboard.open')", 25);
+        const vistos = [];
+        for (let k = 0; k < 24; k++) { const pk = await paso(); if (!pk) break; const t = pk.n.split(" · ").slice(0, 2).join(" · "); if (vistos.indexOf(t) < 0) vistos.push(t); await seguir(); await dormir(700); }
+        await dormir(900); if (await paso()) vistos.push("OTRO MÁS");
+        porVisita.push(vistos);
+      }
+      c("🔴 vía rápida · acabada, un capítulo por visita: el Mercado en la primera y la Rebelión en la siguiente",
+        porVisita[0].length === 1 && /Mercado/.test(porVisita[0][0]) && porVisita[1].length === 1 && /Rebeli/.test(porVisita[1][0]), JSON.stringify(porVisita));
+      // y quien se alistó al empezar pero no había entrado: los diez, seguidos y en orden (como siempre)
+      const Adm = admin();
+      await refLeo.update({ completedMissionIds: [], stargateCapitulos: Adm.firestore.FieldValue.delete(), createdAt: Adm.firestore.Timestamp.fromMillis(Date.now() - 80 * 864e5) });
+      await leo.js("Object.keys(localStorage).filter(function(k){return /^sgCap_|^sgNaveOnboard_/.test(k)}).forEach(function(k){localStorage.removeItem(k)}); 1");
+      await leo.ir("recluta.html?per=lab-clase"); await leo.hasta("!!document.querySelector('#nave-onboard.open')", 25);
+      const p1 = await paso();
+      c("🔴 capítulos · alistada al empezar y en la semana 10: los capítulos 1 a 10, EN ORDEN («Capítulo 1 de 10»; 24-sep: el del Simulador es de la 10)", p1 && /Capítulo 1 de 10/.test(p1.n), p1 && p1.n);
+      const focos = [p1 && p1.foco];
+      for (let k = 0; k < 5; k++) { await seguir(); await dormir(700); const pk = await paso(); focos.push(pk ? pk.foco : "—"); }
       c("bienvenida · cada paso señala lo suyo: ficha, vídeos, retos, marcadores, pestañas y mercado",
         esperados.every((e, k) => (focos[k] || "").split(/\s+/).indexOf(e) >= 0), JSON.stringify(focos));
       // al acabar el 1, sigue el 2, el 3, el 4 y el 5, cada uno con lo suyo
       const titulos = [];
-      await leo.js("document.querySelector('#nave-onboard .tour-next').click(); 1"); await dormir(900);
+      await seguir(); await dormir(900);
       for (let k = 0; k < 24; k++) {
         const pk = await paso(); if (!pk) break;
         if (titulos.indexOf(pk.n.split(" · ").slice(0, 2).join(" · ")) < 0) titulos.push(pk.n.split(" · ").slice(0, 2).join(" · "));
-        await leo.js("document.querySelector('#nave-onboard .tour-next').click(); 1"); await dormir(700);
+        await seguir(); await dormir(700);
       }
       c("🔴 capítulos · de menos a más: el Mercado, la Rebelión, los adornos, la oferta, el Sorteo, el Hangar, el Zoco, los logros y el Simulador, uno tras otro",
         titulos.length === 9 && /2 de 10/.test(titulos[0]) && /Mercado/.test(titulos[0]) && /Rebeli/.test(titulos[1]) && /insignia de mando/i.test(titulos[2]) && /oferta de la semana/.test(titulos[3])
@@ -1076,12 +1117,12 @@ const REG = {};   // cifras que se apuntan para el informe
         c("capitán · dentro del grupo ya no ofrece otra visita aparte (la Nave es el grupo) (" + nombre + ")", await p.js("!document.querySelector('.tour-invite .tour-aqui')"));
         c("capitán · y la visita general enseña las secciones del grupo (" + nombre + ")", recorrido.some(v => v.t === "Las secciones de tu grupo" && /cn-secs/.test(v.diana)), JSON.stringify(recorrido.map(v => v.t + "→" + v.diana)));
       }
-    }
+    });
     // ============================================================ 15 · LOS VITALICIOS CREAN GRUPOS
     // Norberto: «n.cuartero.10 y mutecdgami están flagueados como referente: deberían poder crear
     // grupos nuevos». Nunca se había probado de punta a punta: formulario → siembra en el motor de
     // verdad (con sus reglas) → el grupo aparece en Mis grupos con su código → alguien se alista.
-    if (hacer(15)) {
+    await seccion(15, async () => {
       const hoy = new Date().toISOString().slice(0, 10);
       for (const [correo, nombre, grupo] of [["n.cuartero.10@gmail.com", "Norberto Cuartero", "Prueba Vitalicio Uno"],
                                              ["mutecdgami@gmail.com", "Mando UNIR", "Prueba Vitalicio Dos"]]) {
@@ -1137,12 +1178,12 @@ const REG = {};   // cifras que se apuntan para el informe
       await dani.ir("crear.html");
       const no = await dani.hasta("/Esto lo hace tu profe referente/.test(document.body.innerText)", 20);
       c("crear · a un docente que no es referente se le dice con claridad que eso lo hace su referente", no, (await dani.texto()).slice(0, 160));
-    }
+    });
     // ============================================================ 16 · LO QUE ESTÁ A MEDIAS NO SE PIERDE
     // Visto con una cuenta real: la alumna pega su enlace en un reto, la Nave se repinta (llega una
     // llamada, se refresca la ficha…) y el enlace desaparece con la tarjeta cerrada. «Lo he hecho» no
     // hacía nada. Aquí la docente toca llamada a filas JUSTO mientras la alumna escribe.
-    if (hacer(16)) {
+    await seccion(16, async () => {
       const rita = await nueva("Rita, la llamada a media escritura");
       await rita.ir("entrar.html"); await rita.entrarComo("rita@lab.test", "Rita Referente");
       await rita.ir("llamada.html?per=lab-clase");
@@ -1172,11 +1213,11 @@ const REG = {};   // cifras que se apuntan para el informe
       c("🔴 a medias · su enlace SIGUE escrito y la tarjeta sigue abierta tras el repintado", o.valor === escrito && o.abierta, sigue);
       c("   y el cursor sigue en el campo, para seguir escribiendo", o.foco, sigue);
       await rita.js("var b=document.getElementById('ll-cerrar'); if(b) b.click(); 1");
-    }
+    });
     // ============================================================ 17 · LO QUE ENTREGASTE, A LA VISTA
     // Visto con una cuenta real: se entregaba un enlace con «Lo he hecho» y en «Mis retos» el campo
     // salía vacío. Y al cambiar de pestaña la página se quedaba a media altura de la nueva.
-    if (hacer(17)) {
+    await seccion(17, async () => {
       const leo = await nueva("Leo entrega y lo ve");
       await leo.ir("entrar.html"); await leo.entrarComo("leo@lab.test", "Leo Nueva");
       await sinBienvenidas(leo);
@@ -1199,7 +1240,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await leo.hasta("!!document.querySelector('.rh-ya')", 15);
       const ya = await leo.js("[].slice.call(document.querySelectorAll('.rh-ya a')).map(function(a){return a.getAttribute('href')})");
       c("🔴 entregado · en «Mis retos» ve SU enlace (no un campo vacío que invita a pegarlo otra vez)", (ya || []).indexOf(url) >= 0, JSON.stringify(ya));
-    }
+    });
 
     // ============================================================ 18 · UN HÉROE QUE ELIGES TÚ, CON FECHAS Y TOPE
     /**
@@ -1208,7 +1249,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * reclamarlo». Y: «si ya lo tiene, NEBULA le ofrece quedárselo repetido, 40 créditos o un sobre».
      * Y la mecánica nueva: dos héroes repetidos por uno al azar.
      */
-    if (hacer(18)) {
+    await seccion(18, async () => {
       const HE = "H03_xeno", HID = "lab-clase__heroe_" + HE;
       // cerrar la revelación: con varias cartas «Verlas todas» + «Seguir»; con una, darle la vuelta y «Guardarlo»
       const cerrarSobre = async p => {
@@ -1439,7 +1480,7 @@ const REG = {};   // cifras que se apuntan para el informe
       const otra = await hugo2.js(`window.SG.MOTOR.llamar("stargateCambiarHeroesRepes",{projectId:"lab-clase"}).then(function(){return "PASÓ"},function(e){return e.message})`);
       const repesQuedan = heroesDe(h1).length - new Set(heroesDe(h1)).size;
       c("héroes repetidos · sin dos repetidos, el servidor no deja cambiar", repesQuedan >= 2 || /Necesitas 2/.test(otra), repesQuedan + " · " + otra);
-    }
+    });
 
     // ============================================================ 19 · LA NAVE POR CAPÍTULOS, SEMANA A SEMANA
     /**
@@ -1448,7 +1489,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * de la semana 1, 2 y 3 en ese orden». La Nave acepta ?semana=N (como la sesión), así que se
      * recorre el calendario con la misma alumna.
      */
-    if (hacer(19)) {
+    await seccion(19, async () => {
       const nora = await nueva("Nora recorre las semanas");
       c("semanas · Nora se alista", await alistar(nora, "nora@lab.test", "Nora Prueba", "Nora Nébula", 0));
       // 28-sep · la barra enseña TODAS las pestañas; las cerradas, apagadas (.bloq): aquí cuentan las abiertas
@@ -1496,8 +1537,9 @@ const REG = {};   // cifras que se apuntan para el informe
       // (6-oct · cada tarjeta lleva otro h3 en su ventana «Leer más…»: solo el de la tarjeta)
       const merc = await nora3.js("[].slice.call(document.querySelectorAll('.nave-rec .rec-card .rec-cuerpo > h3')).map(function(h){return h.textContent})");
       const prox = await nora3.js("(document.querySelector('.rec-prox')||{}).textContent||''");
-      c("🔴 semana 3 · el Mercado enseña sobre, cambio de repetidas y la cápsula de rescate; nada «clasificado»",
-        merc.length === 3 && merc.some(x => /Cápsula de rescate/.test(x)) && !merc.some(x => /clasificada/i.test(x)), JSON.stringify(merc));
+      // 2-dic · el cambio de repetidas se retiró del Bazar (las repetidas se venden o se funden en el álbum)
+      c("🔴 semana 3 · el Mercado enseña el sobre y la cápsula de rescate, y ya no el cambio de repetidas; nada «clasificado»",
+        merc.length === 2 && merc.some(x => /Sobre de cromos/.test(x)) && !merc.some(x => /repetid/i.test(x)) && merc.some(x => /Cápsula de rescate/.test(x)) && !merc.some(x => /clasificada/i.test(x)), JSON.stringify(merc));
       c("semana 3 · y una línea con lo que llega: adornos (semana 4) y el Arsenal (semana 15)", /insignia de mando.*semana 4/.test(prox) && /Arsenal.*semana 15/.test(prox), prox);
       await nora3.foto(FOTOS + "/19-semana3-mercado.png");
       // lo apunta en segundo plano: se espera a que llegue (como mucho, diez segundos)
@@ -1546,7 +1588,7 @@ const REG = {};   // cifras que se apuntan para el informe
       const des = JSON.parse(await nora10.js("JSON.stringify({juega:!!document.querySelector('.archivo [data-video=\"7z3cAg-7Kow\"]'), tapas:[].slice.call(document.querySelectorAll('.archivo .ar-sem:last-of-type .frag-tapa')).map(function(t){return t.textContent})})"));
       c("🔴 desenlace · en la semana 15, «La batalla de la Ciudadela Gris» sale con candado: se abre tras la batalla",
         !des.juega && des.tapas.some(t => /Ciudadela Gris/.test(t) && /después de la batalla/.test(t)), JSON.stringify(des));
-    }
+    });
 
     // ============================================================ 20 · LA NAVE DEL COMANDANTE (simulacro)
     /**
@@ -1554,7 +1596,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * interactuar… que el propio Comandante tenga su avatar dentro del juego». La Nave de verdad, con
      * el Comandante de recluta, y NADA se guarda: se comprueba en la base de datos.
      */
-    if (hacer(20)) {
+    await seccion(20, async () => {
       const A = admin(), fs = A.firestore();
       const foto0 = async () => {
         const perf = await fs.collection("student_profiles").where("projectId", "==", "lab-clase").get();
@@ -1575,6 +1617,7 @@ const REG = {};   // cifras que se apuntan para el informe
       const cr0 = Number(await rita.js("(document.querySelector('#nb-cr b')||{}).textContent||0"));
       // compra un sobre
       await rita.js("document.querySelector('.nb-t[data-tab=\"mercado\"]').click(); 1"); await dormir(1200);
+      const pvp = Number(await rita.js("([].slice.call(document.querySelectorAll('[data-canje]')).filter(function(x){return x.getAttribute('data-tipo')==='cromo'})[0]).getAttribute('data-coste')"));   // el que enseña el Mercado
       await rita.js("var b=[].slice.call(document.querySelectorAll('[data-canje]')).filter(function(x){return x.getAttribute('data-tipo')==='cromo'})[0]; b.click(); 1");
       await rita.hasta("!!document.querySelector('.neb-capa .btn.primary')", 10);
       await rita.js("document.querySelector('.neb-capa .btn.primary').click(); 1");
@@ -1582,7 +1625,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await rita.js("var s=document.querySelector('.sb-saltar'); if(s) s.click(); 1"); await dormir(500);
       await rita.js("var x=document.querySelector('.sb-fin'); if(x) x.click(); 1"); await dormir(1500);
       const cr1 = Number(await rita.js("(document.querySelector('#nb-cr b')||{}).textContent||0"));
-      c("🔴 simulacro · comprar un sobre: se abre carta a carta y bajan 15 ◈ (de mentira)", sobre && cr0 - cr1 === 15, cr0 + " → " + cr1);
+      c("🔴 simulacro · comprar un sobre: se abre carta a carta y bajan los " + pvp + " ◈ que cuesta (de mentira)", sobre && pvp > 0 && cr0 - cr1 === pvp, cr0 + " → " + cr1);
       await rita.foto(FOTOS + "/20-simulacro-sobre.png");
       // llamada a filas de mentira
       await rita.js("document.getElementById('sim-ll').click(); 1");
@@ -1614,10 +1657,10 @@ const REG = {};   // cifras que se apuntan para el informe
       c("🔴 simulacro · NADA llega a la base de datos: mismas fichas, mismos créditos, ni un fichaje", JSON.stringify(antes) === JSON.stringify(despues),
         JSON.stringify({ antes: antes.n + "/" + antes.asis, despues: despues.n + "/" + despues.asis }));
       c("simulacro · sin errores en la página", !rita.errores.filter(x => !/Failed to load resource/.test(x)).length, rita.errores[0] || "");
-    }
+    });
 
     // ============================================================ 21 · LA SESIÓN QUE SE PROYECTA: LO NUEVO DE LA SEMANA
-    if (hacer(21)) {
+    await seccion(21, async () => {
       // 🔴 5-oct · «La Nave de ejemplo» (Enséñalo) y «El mensaje» salen APAGADAS de serie (la sesión, más ligera): Rita las
       // enciende en su rueda, como haría un docente («+clave» en stargate.sesiones[su nombre]), y al acabar se deja como estaba
       const A21 = admin(), ref21 = A21.firestore().doc("projects/lab-clase");
@@ -1633,7 +1676,8 @@ const REG = {};   // cifras que se apuntan para el informe
       const rot = await rita.js("[].slice.call(document.querySelectorAll('.barra-pasos .p')).map(function(b){return b.getAttribute('title')})");
       // (14-sep · «El plan de hoy» ya no va aparte: Norberto eligió juntarlo con las misiones)
       c("🔴 sesión · la semana 2 lleva «Lo nuevo» y «Enséñalo», justo antes de las misiones de hoy",
-        rot.indexOf("Novedades") > 1 && rot.indexOf("Enséñalo") === rot.indexOf("Novedades") + 1 && rot.indexOf("Misión 1") > rot.indexOf("Enséñalo"), JSON.stringify(rot));
+        rot.indexOf("Novedades") > 1 && rot.indexOf("Enséñalo") === rot.lastIndexOf("Novedades") + 1   // (puede haber además una novedad con fecha: NOVEDADES_SESION)
+         && rot.indexOf("Misión 1") > rot.indexOf("Enséñalo"), JSON.stringify(rot));
       /**
        * 🔴 21-sep · LA MISIÓN MAYOR. Norberto: «en las sesiones en vivo de los temas 1 y 3 añade un par de diapositivas
        * explicando la actividad que toca… es importante que aparezcan los retos relacionados para que vean que los
@@ -1711,14 +1755,16 @@ const REG = {};   // cifras que se apuntan para el informe
       // (16-sep · de la 1 a la 9 cada semana abre algo; 24-sep · y la 10 abre el Simulador: la que no abre nada es la 11)
       await rita.ir("sesion.html?per=lab-clase&sem=11"); await rita.hasta("document.querySelectorAll('.barra-pasos .p').length>0", 25);
       const rot6 = await rita.js("[].slice.call(document.querySelectorAll('.barra-pasos .p')).map(function(b){return b.getAttribute('title')})");
-      c("sesión · una semana que no abre nada no lleva esas diapositivas (la 11)", rot6.indexOf("Novedades") < 0, JSON.stringify(rot6));
+      // (22-dic · las novedades con fecha, NOVEDADES_SESION, salen en cualquier semana mientras duran: se descuentan)
+      const conFecha = await rita.js("(function(){ var h=new Date(), d=function(n){return (n<10?'0':'')+n}; h=h.getFullYear()+'-'+d(h.getMonth()+1)+'-'+d(h.getDate()); return (window.SG_NOVEDADES_SESION||[]).filter(function(n){ return n.desde<=h && h<=n.hasta && !n.mision; }).length; })()");
+      c("sesión · una semana que no abre nada no lleva esas diapositivas (la 11)", rot6.filter(x => x === "Novedades").length === conFecha, JSON.stringify(rot6));
       // y sin encenderlas, de serie: ni la Nave de ejemplo ni el mensaje
       await ref21.update(ruta21, A21.firestore.FieldValue.delete());
       await rita.ir("sesion.html?per=lab-clase&sem=2"); await rita.hasta("document.querySelectorAll('.barra-pasos .p').length>0", 25);
       const rot0 = await rita.js("[].slice.call(document.querySelectorAll('.barra-pasos .p')).map(function(b){return b.getAttribute('title')})");
       c("🔴 sesión · de serie, sin «Enséñalo» ni «El mensaje» (se encienden en la rueda)", rot0.indexOf("Enséñalo") < 0 && rot0.indexOf("El mensaje") < 0 && rot0.indexOf("Novedades") > 0, JSON.stringify(rot0));
       if (antes21[nomRita]) await ref21.update(ruta21, antes21[nomRita]);
-    }
+    });
 
     // ============================================================ 22 · EL ZOCO ESTELAR, TODAS LAS COMBINACIONES
     /**
@@ -1732,7 +1778,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * escena se suman los créditos y las piezas de los cuatro (más lo apartado en tratos abiertos) y
      * tiene que salir EXACTAMENTE lo mismo que al principio. Si algo se duplica o se pierde, salta.
      */
-    if (hacer(22)) {
+    await seccion(22, async () => {
       const A = admin(), fs = A.firestore();
       const P = "lab-clase", pz = k => P + "__" + k;
       const HX = pz("heroe_H03_xeno"), HT = pz("heroe_H07_tejedor"), HE = pz("heroe_H05_eco"),
@@ -2389,7 +2435,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await pref.update({ stargate: sg0 });
       await cerrarTodas(o22);
       await cuadra("22 · final");
-    }
+    });
     // ============================================================ 23 · EL CALENDARIO DEL REFERENTE
     /**
      * Norberto: «algo fácil para ajustar fechas: en Navidad se retrasa una semana, o Semana Santa…
@@ -2398,7 +2444,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * datos que se ha movido TODO lo que cuelga de la semana (y nada de lo de antes). Luego lo deshace
      * y todo tiene que volver a sus fechas exactas.
      */
-    if (hacer(23)) {
+    await seccion(23, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase", SS = require("../motor/semanas.js");
       const pref = fs.collection("projects").doc(P);
       const foto = async () => {
@@ -2426,7 +2472,7 @@ const REG = {};   // cifras que se apuntan para el informe
       const noLect0 = (S0.pausas || []).length;
       c("calendario · Rita ve las semanas del curso, una por fila (15 + la de canje + las no lectivas)", filas === 16 + noLect0, String(filas));
       const filaHoy = await rita.js("(function(){var f=document.querySelector('.cal-fila.actual'); return f ? f.querySelector('.cal-et').textContent+' | '+f.innerText : '';})()");
-      c("calendario · marca la de hoy («hoy»), que es la semana en la que va el grupo", new RegExp("^S" + semHoy + " ").test(filaHoy) && /hoy/i.test(filaHoy), filaHoy);
+      c("calendario · marca la de hoy («hoy»), que es la semana en la que va el grupo", (SS.pausaDe(S0.inicio, S0.pausas || []) ? /no hay clase|No lectiva/.test(filaHoy) : new RegExp("^S" + semHoy + " ").test(filaHoy)) && /hoy/i.test(filaHoy), filaHoy.replace(/\s+/g, " "));   // (22-dic · en una semana no lectiva, la fila de hoy no lleva número)
       c("calendario · y dice qué se abre cada semana (planetas, capítulos, último día de retos y de canje)",
         /Planeta/.test(await rita.texto()) && /Último día para registrar retos/.test(await rita.texto()) && /Último día para canjear/.test(await rita.texto()));
       c("calendario · lo pasado no se toca: ni la semana de hoy ni las de antes se pueden marcar",
@@ -2530,7 +2576,7 @@ const REG = {};   // cifras que se apuntan para el informe
       // 15-sep · el calendario lo ve todo el equipo («la versión vista, sin edición, la debería poder ver el docente raso»)
       c("calendario · un docente que solo imparte ve el «Calendario», pero no lo toca", await dani.js("!!document.querySelector('.pest[data-tab=\"calendario\"]')"));
       await dani.cerrar();
-    }
+    });
     // ============================================================ 24 · EMPEZAR DE CERO: BORRAR UN GRUPO DE PRUEBA
     /**
      * Norberto: «elimina entonces todo lo viejo, empezamos de cero». Borrar datos de producción lo
@@ -2538,7 +2584,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * un grupo, se llena (un alumno con su alias, restos del Zoco) y se borra; y se comprueba que no
      * queda NADA suyo… y que el resto de grupos sigue intacto.
      */
-    if (hacer(24)) {
+    await seccion(24, async () => {
       const A = admin(), fs = A.firestore();
       const cuenta = async (col, per) => (await fs.collection(col).where("projectId", "==", per).get()).size;
       // (8-oct · desde la tanda 2a, el alias, el Zoco y los tratos de STARGATE, en mod_*)
@@ -2601,7 +2647,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await fs.collection("projects").doc("demo-lab").delete();
       c("borrar · sin errores en la consola", !nor.errores.filter(e => !/Failed to load resource/.test(e)).length, nor.errores[0] || "");
       await nor.cerrar(); await dani.cerrar();
-    }
+    });
     // ============================================================ 25 · EL GRAN SORTEO
     /**
      * Norberto: «quiero dar más poderes al profe referente para dinamizar las clases… el sorteo de dos
@@ -2610,7 +2656,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * Cuatro reclutas: una compra por la pantalla hasta el tope, otro compra dos, la docente regala en
      * clase, un enlace da participaciones; la referente lo proyecta y lo sortea el SERVIDOR.
      */
-    if (hacer(25)) {
+    await seccion(25, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase";
       const T = P + "__sorteo1", PREMIO = P + "__premio_sorteo1";
       const GENTE = { sara: ["sara@lab.test", "Sara Prueba", "Sara Saturno", 0], iker: ["iker@lab.test", "Iker Prueba", "Íker Ícaro", 1],
@@ -2838,7 +2884,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("sorteo · y sale en el Mercado de su alumnado", await l1.hasta("[].slice.call(document.querySelectorAll('.rec-card.sorteo')).some(function(x){return /juegos de mesa/.test(x.innerText)})", 20));
       c("sorteo · sin errores en las páginas", [rita, l1].every(x => !x.errores.filter(e => !/Failed to load resource/.test(e)).length), [rita, l1].map(x => x.errores[0] || "").join(" | "));
       await l1.cerrar(); await rita.cerrar();
-    }
+    });
     // ============================================================ 26 · LA SESIÓN, DENTRO DEL GENIALLY
     /**
      * Norberto: «el referente les va a dar los Geniallys hechos… que en ese embed pida iniciar sesión
@@ -2846,7 +2892,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * presentación que toca. El mismo embed para todos». Y: «esto no se embebe… ¡debe poderse embeber!»
      * (el botón copiaba una dirección suelta, y Genially necesita el código).
      */
-    if (hacer(26)) {
+    await seccion(26, async () => {
       await enciendeEnSuRueda("rita@lab.test", ["+mensaje"]);   // (el mensaje va apagado de serie desde el 5-oct)
       const A = admin(), fs = A.firestore(), P = "lab-clase", P2 = "lab-clase-dos";
       const base = (await fs.collection("projects").doc(P).get()).data();
@@ -2996,13 +3042,13 @@ const REG = {};   // cifras que se apuntan para el informe
       }
       await fs.collection("projects").doc(P2).delete();
 
-    }
+    });
     // ============================================================ 27 · CONGELAR, DAR DE BAJA… Y EL LEGENDARIO EN EL ZOCO
     /**
      * Norberto (14-sep): «los legendarios deben poder venderse en el Zoco» y «el referente tiene poder
      * de eliminar o congelar (puede acceder, pero no puede hacer nada, bloqueado)».
      */
-    if (hacer(27)) {
+    await seccion(27, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase";
       const GENTE = { gelida: ["gelida@lab.test", "Gélida Prueba", "Gélida"], brasa: ["brasa@lab.test", "Brasa Prueba", "Brasa"] };
       for (const k of Object.keys(GENTE)) {
@@ -3150,14 +3196,14 @@ const REG = {};   // cifras que se apuntan para el informe
       c("baja · y lo suyo del Zoco, retirado", (await consultar("mod_zoco", "projectId", P)).filter(a => a._id === puestoB)[0].estado === "retirado");
       c("congelar · sin errores en la consola", !rita.errores.filter(e => !/Failed to load resource/.test(e)).length, rita.errores[0] || "");
       await rita.cerrar();
-    }
+    });
     // ============================================================ 28 · SOBRES Y CÁPSULAS (COMO LOS COFRES DEL CLASH ROYALE)
     /**
      * Norberto (14-sep): «diferentes tipos de sobres… sobres con mayor probabilidad de mejores cartas…
      * para la 10 todo descubierto»; y para los héroes, «un cofre legendario donde siempre toca un avatar
      * legendario… quiero poder ocultarlos en Genially o darlos de recompensa».
      */
-    if (hacer(28)) {
+    await seccion(28, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase";
       const G = ["cofre@lab.test", "Cofre Prueba", "Cofrecillo"];
       for (let i = 0; i < 2 && !(await fichaDe(G[0], P)); i++) { const a = await nueva("Alta Cofre"); await alistar(a, G[0], G[1], G[2], 0); await a.cerrar(); }
@@ -3194,7 +3240,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await q.foto(FOTOS + "/28-sobre-grande.png");
       await q.js("var x=document.querySelector('.sb-fin'); if(x) x.click(); 1"); await dormir(1500);
       const tras = (await fichaDe(G[0], P)).inventory || [];
-      c("cofres · …y las cinco están en su álbum (y le han cobrado 25 ◈)", tras.filter(x => /__cromo_/.test(x)).length - antes.filter(x => /__cromo_/.test(x)).length === 5 && (await fichaDe(G[0], P)).coins === 1975,
+      c("cofres · …y las cinco están en su álbum (y le han cobrado 40 ◈)", tras.filter(x => /__cromo_/.test(x)).length - antes.filter(x => /__cromo_/.test(x)).length === 5 && (await fichaDe(G[0], P)).coins === 1960,
         (tras.length - antes.length) + " · " + (await fichaDe(G[0], P)).coins);
       // el épico y la legendaria, por la misma puerta que usa la Nave
       const canje = (t, usos) => q.js(`new Promise(function(ok){ window.SG.FUENTE.accion({accion:'canje',per:'${P}',recompensa:'${R(t)._id}',abrir:true,usos:${usos},tipo:'${t}'}).then(function(d){ ok(JSON.stringify(d)); },function(e){ ok('ERROR '+e.message); }); })`, 90000);
@@ -3203,7 +3249,7 @@ const REG = {};   // cifras que se apuntan para el informe
       const leg = JSON.parse(await canje("capsula_legendaria", 1));
       const idLeg = leg.botines && leg.botines[0] && (leg.botines[0].id || leg.botines[0]);
       c("🔴 cofres · la cápsula legendaria trae SIEMPRE un Mito", rz(idLeg) === "legendaria" && ((await fichaDe(G[0], P)).inventory || []).includes(idLeg), String(idLeg));
-      c("cofres · y cuesta lo que dice (2000 − 25 − 60 − 320)", (await fichaDe(G[0], P)).coins === 1595, String((await fichaDe(G[0], P)).coins));
+      c("cofres · y cuesta lo que dice (2000 − 40 − 95 − 320)", (await fichaDe(G[0], P)).coins === 1545, String((await fichaDe(G[0], P)).coins));
       await q.cerrar();
       // de premio en clase, y escondida en un enlace
       const rita = await nueva("Rita regala una cápsula legendaria");
@@ -3237,7 +3283,7 @@ const REG = {};   // cifras que se apuntan para el informe
       const loN = await ses.js("(function(){ var t=''; [].slice.call(document.querySelectorAll('.barra-pasos .p')).forEach(function(b){ if(b.getAttribute('title')==='Novedades'){ b.click(); var d=document.querySelector('.lienzo .dia.nuevo-nave'); t+=(d?d.textContent:'')+' | '; } }); return t; })()");
       c("cofres · la sesión de la semana 7 presenta «El Hangar de las Leyendas»", /Hangar de las Leyendas/.test(loN), loN.slice(0, 160));
       await ses.cerrar();
-    }
+    });
     // ============================================================ 29 · LA OFERTA DE LA SEMANA
     /**
      * Norberto (14-sep): «ofertas temporales: un ítem que aparece aleatoriamente… rebajado… stock
@@ -3245,7 +3291,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * referente tiene el poder siempre de extender el tiempo, cancelar, editar unidades o elegir y
      * configurar lo que se vende».
      */
-    if (hacer(29)) {
+    await seccion(29, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase";
       const G = ["ofer@lab.test", "Ofer Prueba", "Oferton"];
       for (let i = 0; i < 2 && !(await fichaDe(G[0], P)); i++) { const a = await nueva("Alta Ofer"); await alistar(a, G[0], G[1], G[2], 0); await a.cerrar(); }
@@ -3263,10 +3309,13 @@ const REG = {};   // cifras que se apuntan para el informe
       const F = { "común": null, "rara": 0.5, "épica": 0.25, "legendaria": 0.1 }, FH = { "rara": null, "épica": 0.3, "legendaria": 0.1 };
       const so = auto.stargateOferta, fac = so.que.tipo === "heroe" ? FH[so.rareza] : F[so.rareza];
       const esperadas = fac == null ? null : Math.max(1, Math.ceil(inscritos * fac));
+      // (22-dic · «la semana» llega hasta la siguiente lectiva: si detrás hay pausas —Navidad—, la oferta sigue puesta esos días)
+      const pOf = ((((await leerDoc("projects/" + P)) || {}).stargate || {}).pausas) || [];
+      let dura = 7; for (let d = so.desde + 7 * 864e5 + 6 * 36e5; pOf.includes(new Date(d).toISOString().slice(0, 10)); d += 7 * 864e5) dura += 7;
       c("🔴 ofertas · rebajada un 20-40 %, dura la semana y con unidades según los inscritos y la rareza",
         auto.flashOffer.discountPercent >= 20 && auto.flashOffer.discountPercent <= 40 && so.semana === 10 && so.unidades === esperadas
-        && auto.flashOffer.endsAt - so.desde > 6.9 * 864e5 && auto.flashOffer.endsAt - so.desde < 7.1 * 864e5,
-        JSON.stringify({ que: so.que, rz: so.rareza, uds: so.unidades, esperadas, inscritos, pct: auto.flashOffer.discountPercent }));
+        && Math.abs((auto.flashOffer.endsAt - so.desde) / 864e5 - dura) < 0.1,
+        JSON.stringify({ que: so.que, rz: so.rareza, uds: so.unidades, esperadas, inscritos, pct: auto.flashOffer.discountPercent, semana: so.semana, dias: (auto.flashOffer.endsAt - so.desde) / 864e5, dura }));
       await q1.js("document.querySelector('.nb-t[data-tab=\"mercado\"]').click(); 1");
       c("🔴 ofertas · y en el Mercado, arriba: «⚡ Oferta de la semana» con el precio tachado y cuándo termina",
         await q1.hasta("!!document.querySelector('.oferta-card') && /Oferta de la semana/i.test(document.querySelector('.oferta-card').innerText) && /Termina en/.test(document.querySelector('.oferta-card').innerText)", 25),
@@ -3352,7 +3401,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await fs.collection("projects").doc(P).update({ "stargate.ofertasAuto": true });
       c("ofertas · sin errores en la consola", !rita.errores.filter(e => !/Failed to load resource/.test(e)).length, rita.errores[0] || "");
       await rita.cerrar();
-    }
+    });
 
     // ============================================================ 30 · EL SORTEO SE RESUELVE SOLO (SEMANA 16)
     /**
@@ -3360,7 +3409,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * automáticamente. Los estudiantes cuando entran esa semana les aparecerá "ver resultado del
      * sorteo" y aparecen los ganadores. Importante guardar estos datos para dar las licencias».
      */
-    if (hacer(30)) {
+    await seccion(30, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase", T = P + "__sorteoauto", PR = P + "__premio_sorteoauto", T0 = P + "__sorteovacio", PR0 = P + "__premio_sorteovacio";
       const GENTE = { gana: ["gana@lab.test", "Gana Prueba", "Fortuna"], pierde: ["pierde@lab.test", "Pierde Prueba", "Revés"], hielo: ["hielo@lab.test", "Hielo Prueba", "Escarcha"] };
       for (const k of Object.keys(GENTE)) { const [correo, nombre, alias] = GENTE[k];
@@ -3417,14 +3466,14 @@ const REG = {};   // cifras que se apuntan para el informe
         await rita.js("window.__copiado||''"));
       await rita.foto(FOTOS + "/30-consola-ganadores.png");
       await rita.cerrar();
-    }
+    });
     // ============================================================ 31 · EL RETO SECRETO S7 → EL ESCAPE UNI (15-sep, tarde)
     /**
      * Norberto: «es el enlace de Escape UNI… se valida pulsando el enlace al final del escape (me lo tienes que dar)».
      * El botón del final lleva a validar.html?reto=S7&llave=… (la llave, fuera del repositorio). La palabra de antes
      * (la del Fragmento, que ya salía en las cartas) ya NO vale; y el enlace suelto sin llave tampoco regala S7.
      */
-    if (hacer(31)) {
+    await seccion(31, async () => {
       const P = "lab-clase";
       const S7 = (await consultar("missions", "projectId", P)).filter(m => m.stargateId === "S7")[0];
       c("secreto · el grupo tiene su reto S7", !!S7);
@@ -3510,14 +3559,14 @@ const REG = {};   // cifras que se apuntan para el informe
       c("secreto · consola → Ajustes → «Para los Geniallys»: el enlace escondido del reto secreto (fragmento.html)",
         await rita.hasta("[].slice.call(document.querySelectorAll('[data-copiar]')).some(function(b){return /fragmento\\.html$/.test(b.getAttribute('data-copiar'))})", 15));
       await rita.cerrar();
-    }
+    });
     // ============================================================ 32 · EL EQUIPO DOCENTE, POR EL SERVIDOR
     /**
      * Norberto (15-sep): «sí, pásalo al servidor». Añadir a alguien al equipo lo hace `stargateEquipo`,
      * solo para el referente; y las reglas ya no dejan que un codocente toque el mando del grupo
      * (los correos con acceso, el dueño, la lista de roles). Rita es referente pero NO dueña del grupo.
      */
-    if (hacer(32)) {
+    await seccion(32, async () => {
       const P = "lab-clase";
       const rita = await nueva("Rita añade a alguien al equipo");
       await rita.ir("entrar.html"); await rita.entrarComo("rita@lab.test", "Rita Referente");
@@ -3582,7 +3631,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await dn.js(`window.SG.MOTOR.cambiarMiNombre(${JSON.stringify(viejo || "Dani")}).then(function(){return 1},function(e){return e.message})`, 60000);
       c("   y vuelve a su nombre de siempre", (((await leerDoc("projects/" + P + "/privado/stargate")).docentes || []).filter(d => d.correo === "dani@lab.test")[0] || {}).nombre === viejo);
       await dn.cerrar();
-    }
+    });
     // ============================================================ 33 · EL BUZÓN DEL MANDO («📡 Frecuencia de mando»)
     /**
      * Norberto (15-sep): «una página sencilla donde los docentes pongan problemas o recomendaciones, y
@@ -3590,7 +3639,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * el Capitán le ofrece la solución al instante; envía; el Mando responde; Dani lo ve, contesta y
      * lo cierra. Rita no ve lo de Dani. Y una idea («interfaz rosa») no recibe soluciones inventadas.
      */
-    if (hacer(33)) {
+    await seccion(33, async () => {
       const P = "lab-clase";
       const dani = await nueva("Dani escribe al Mando");
       await dani.ir("entrar.html"); await dani.entrarComo("dani@lab.test", "Dani Docente");
@@ -3666,7 +3715,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("buzón · y lo da por resuelto él mismo", (await leerDoc("mod_buzon/" + m1._id)).estado === "resuelto");
       c("buzón · sin errores en la página", !dani2.errores.filter(e => !/Failed to load resource/.test(e)).length, dani2.errores[0] || "");
       await dani2.cerrar();
-    }
+    });
 
     // ============================================================ 34 · LA CLASE DEL 15-SEP: MENSAJE, FICHAS, ENTREGAS, SIMULACRO…
     /**
@@ -3676,7 +3725,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * estudiante que entre por ahí vaya a su Nave (y quien no es nadie, a «ningún comandante»). Y de paso:
      * el temporizador del aula, las dudas del Capitán, las insignias por temas y el «+» del segundo enlace.
      */
-    if (hacer(34)) {
+    await seccion(34, async () => {
       const P = "lab-clase", A = admin(), fs = A.firestore();
       await enciendeEnSuRueda("dani@lab.test", ["+mensaje", "+naveejemplo"]);   // (el mensaje y la Nave de ejemplo van apagados de serie desde el 5-oct)
       const dani = await nueva("Dani proyecta la sesión");
@@ -3810,10 +3859,10 @@ const REG = {};   // cifras que se apuntan para el informe
         await bz.js("!!document.querySelector('.bz-sol a[href*=\"tab=mios\"]')"));
       c("buzón · sin errores en la página", !bz.errores.filter(e => !/Failed to load resource/.test(e)).length, bz.errores[0] || "");
       await bz.cerrar();
-    }
+    });
 
     // ============================================================ 35 · LOS PROFES REFERENTES: INVITACIÓN, PROFESORES Y MODO DOCENTE
-    if (hacer(35)) {
+    await seccion(35, async () => {
       const P = "lab-clase";
       // el Mando invita a Anita (sin saber su correo)
       const nor = await nueva("El Mando invita");
@@ -3904,14 +3953,14 @@ const REG = {};   // cifras que se apuntan para el informe
       c("modo · y vuelve con «★ Modo referente»", (await ri.js("document.querySelectorAll('.pest').length")) === antes);
       c("profes · sin errores en las páginas", !ri.errores.filter(e => !/Failed to load resource/.test(e)).length, ri.errores[0] || "");
       await ri.cerrar();
-    }
+    });
     // ============================================================ 36 · LA CONSOLA DEL GRUPO, REPENSADA (15-sep, tarde)
     /**
      * Norberto: la Cola de nota solo si hay algo, la fecha del Zoco, el equipo docente persona a persona, los
      * escuadrones que se abren, la ficha que SÍ se abre, el calendario como un calendario (y visible para el docente
      * raso) y el premio por enlace con su botón de Google. Aquí, de verdad, con el motor y las fotos para mirarlo.
      */
-    if (hacer(36)) {
+    await seccion(36, async () => {
       const P = "lab-clase";
       const A = admin(), fs = A.firestore();
       const rita = await nueva("Rita, la consola nueva");
@@ -4066,7 +4115,7 @@ const REG = {};   // cifras que se apuntan para el informe
         await nv.js("(function(){ var r=[].slice.call(document.querySelectorAll('details.reto-pl[open] .reto-sem')); return r.length>0 && r.every(function(x){ var a=x.querySelector('a.rs-ej, .rs-ej-ver a'); return a && /^ejemplo\\.html\\?reto=/.test(a.getAttribute('href')) && a.target==='_blank'; }); })()"));
       await nv.foto(FOTOS + "/36-nave-retos.png");
       await nv.cerrar();
-    }
+    });
 
     // ============================================================ 37 · LOS VEINTE RETOS: EN LA NAVE Y EN LA CLASE
     /**
@@ -4078,7 +4127,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * registra uno con su enlace; y Rita proyecta la semana 2: la abre la pregunta, con su comandante dudando; los retos,
      * con cara de desafío; y al final se despide saludando.
      */
-    if (hacer(37)) {
+    await seccion(37, async () => {
       const P = "lab-clase";
       const ROSA = ["rosa@lab.test", "Rosa Prueba", "Rosa Rumbo", 0];
       for (let i = 0; i < 2 && !(await fichaDe(ROSA[0], P)); i++) { const a = await nueva("Alta Rosa"); await alistar(a, ROSA[0], ROSA[1], ROSA[2], ROSA[3]); await a.cerrar(); }
@@ -4160,7 +4209,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("retos y sesión · sin errores en las páginas", ![rosa, rita].some(p => p.errores.filter(e => !/Failed to load resource/.test(e)).length),
         [rosa, rita].map(p => p.errores.filter(e => !/Failed to load resource/.test(e))[0]).filter(Boolean).join(" | "));
       for (const p of [rosa, rita]) await p.cerrar();
-    }
+    });
 
     // ============================================================ 38 · LOS LOGROS DE A BORDO Y EL CONTRAMAESTRE
     /**
@@ -4171,7 +4220,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * tiempo) y al volver completa las cinco cubiertas: cobra sus premios, UNA vez, y es Contramaestre (sus dos héroes y
      * la carta con su alias). El Contramaestre no entra en el Zoco; su referente lo ve en la ficha.
      */
-    if (hacer(38)) {
+    await seccion(38, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase";
       const LARA = ["lara@lab.test", "Lara Prueba", "Lara Lumen", 0];
       for (let i = 0; i < 2 && !(await fichaDe(LARA[0], P)); i++) { const a = await nueva("Alta Lara"); await alistar(a, LARA[0], LARA[1], LARA[2], LARA[3]); await a.cerrar(); }
@@ -4353,7 +4402,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("a bordo · sin errores en las páginas", ![lara, rita].some(p => p.errores.filter(e => !/Failed to load resource/.test(e)).length),
         [lara, rita].map(p => p.errores.filter(e => !/Failed to load resource/.test(e))[0]).filter(Boolean).join(" | "));
       for (const p of [lara, rita]) await p.cerrar();
-    }
+    });
 
     // ============================================================ 39 · EL SIMULADOR DE JORAN (juego de repaso)
     /**
@@ -4371,7 +4420,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * 🔴 23-sep · con los 20 retos el Simulador deja de ser el reto A6 (el relámpago de Ludo es «Encuentra el juego»):
      * ganarle abre el entrenamiento y no registra ningún reto ni da insignia. Eso es lo que se vigila ahora.
      */
-    if (hacer(39)) {
+    await seccion(39, async () => {
       const P = "lab-clase";
       const { BANCO } = await import("file:///Users/nor/Claude/vibewebs/gamificapro/functions/stargateBanco.js");
       const PREG = new Map(BANCO.map(q => [q.id, q]));
@@ -4507,7 +4556,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("batalla · sin errores en las páginas", ![nova, quim, dani].some(p => p.errores.filter(e => !/Failed to load resource/.test(e)).length),
         [nova, quim, dani].map(p => p.errores.filter(e => !/Failed to load resource/.test(e))[0]).filter(Boolean).join(" | "));
       for (const p of [nova, quim, dani]) await p.cerrar();
-    }
+    });
 
     // ============================================================ 40 · LAS VOTACIONES DEL AULA
     /**
@@ -4519,7 +4568,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * de verdad), no puede comprar más de los que se permiten, y al cerrarla la sesión proyecta la ganadora. Y lo que no
      * puede pasar: que un recluta se invente una votación o se cuente votos desde la consola del navegador.
      */
-    if (hacer(40)) {
+    await seccion(40, async () => {
       const P = "lab-clase", A = admin(), fs = A.firestore();
       const VERA = ["vera@lab.test", "Vera Prueba", "Vera Voto", 0];
       for (let i = 0; i < 2 && !(await fichaDe(VERA[0], P)); i++) { const a = await nueva("Alta Vera"); await alistar(a, VERA[0], VERA[1], VERA[2], VERA[3]); await a.cerrar(); }
@@ -4613,7 +4662,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("votación · sin errores en las páginas", ![rita, vera].some(p => p.errores.filter(e => !/Failed to load resource/.test(e)).length),
         [rita, vera].map(p => p.errores.filter(e => !/Failed to load resource/.test(e))[0]).filter(Boolean).join(" | "));
       for (const p of [rita, vera]) await p.cerrar();
-    }
+    });
 
     // ============================================================ 41 · EL DIPLOMA DE LA TRIPULACIÓN
     /**
@@ -4625,7 +4674,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * descarga (el mismo lienzo), que el nombre real sale de su ficha privada… y que en la Nave no aparece hasta que el
      * viaje se acaba (el grupo del laboratorio va por la semana 10: no debe verse).
      */
-    if (hacer(41)) {
+    await seccion(41, async () => {
       const P = "lab-clase";
       const DIP = ["dina@lab.test", "Dina Prueba", "Dina Diploma", 0];
       for (let i = 0; i < 2 && !(await fichaDe(DIP[0], P)); i++) { const a = await nueva("Alta Dina"); await alistar(a, DIP[0], DIP[1], DIP[2], DIP[3]); await a.cerrar(); }
@@ -4651,7 +4700,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("diploma · sin errores en la página", !dina.errores.filter(e => !/Failed to load resource/.test(e)).length,
         (dina.errores.filter(e => !/Failed to load resource/.test(e))[0] || ""));
       await dina.cerrar();
-    }
+    });
 
     // ============================================================ 42 · 🌐 SORTEOS Y OFERTAS PARA VARIOS GRUPOS
     /**
@@ -4660,7 +4709,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * dos desde «🌐 Para todos tus grupos», los cambia en los dos a la vez y quita el sorteo de uno. Al final se retira todo
      * (para no alterar lo que prueban las demás secciones).
      */
-    if (hacer(42)) {
+    await seccion(42, async () => {
       const A = admin(), fs = A.firestore(), P = "lab-clase", P2 = "lab-clase-dos";
       /**
        * 17-sep · UN GRUPO QUE LLEGA DESPUÉS. «🌐 Todos tus grupos» se resolvía al guardar: el grupo de enero no tenía los
@@ -4784,7 +4833,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("🌐 ofertas · dentro del grupo, la oferta dice «🌐 varios grupos»", await rg.hasta(`!!document.querySelector('[data-comun="${o1[0].stargateComun}"] .of-comun')`, 20));
       c("sin errores en las páginas (sorteos y ofertas comunes)", !rg.errores.filter(e => !/Failed to load resource/.test(e)).length, rg.errores[0] || "");
       await rg.cerrar();
-    }
+    });
     // ============================================================ 43 · NI UN CONTROL GRIS NI UNA LETRA DIMINUTA
     /**
      * 17-sep · Norberto: «no queremos menús grises en ningún sitio» (y, desde siempre, nada por debajo de 12 px).
@@ -4793,7 +4842,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * docente (todas las pestañas de la consola, las comunes y las salas) y en la Nave del alumnado.
      * Los botones blancos de «Iniciar sesión con Google» se quedan blancos: es la marca de Google.
      */
-    if (hacer(43)) {
+    await seccion(43, async () => {
       const SIN_GRISES = `(function(){
         var out=[];
         document.querySelectorAll('button, select, input, textarea').forEach(function(el){
@@ -4876,7 +4925,8 @@ const REG = {};   // cifras que se apuntan para el informe
       if (sinSesion) { console.log("      ⚠ el barrido dejó a Sara sin sesión (algún botón la cierra): vuelve a entrar"); await sb.ir("entrar.html"); await sb.entrarComo("sara@lab.test", "Sara Prueba"); }
       await sb.ir("recluta.html?per=lab-clase#retos"); await sb.hasta("document.querySelectorAll('a.rs-ej, .rs-ej-ver a').length>3", 40);
       c("ejemplos · en la Nave, «💡 Ver un ejemplo» abre su página en otra pestaña (y no se mete en la tarjeta)",
-        await sb.js("(function(){ var a=[].slice.call(document.querySelectorAll('a.rs-ej, .rs-ej-ver:not(.rs-pl) a')); return a.length>3 && a.every(function(x){ return /ejemplo\\.html\\?reto=/.test(x.getAttribute('href')) && x.target==='_blank'; }) && !document.querySelector('.rs-ej-caja, .ejv'); })()"),
+        // (.rs-bit es «Cómo queda en tu Bitácora», que va a bitacora.html a propósito)
+        await sb.js("(function(){ var a=[].slice.call(document.querySelectorAll('a.rs-ej, .rs-ej-ver:not(.rs-pl):not(.rs-bit) a')); return a.length>3 && a.every(function(x){ return /ejemplo\\.html\\?reto=/.test(x.getAttribute('href')) && x.target==='_blank'; }) && !document.querySelector('.rs-ej-caja, .ejv'); })()"),
         await sb.js("JSON.stringify({a:[].slice.call(document.querySelectorAll('a.rs-ej, .rs-ej-ver:not(.rs-pl) a')).map(function(x){return (x.getAttribute('href')||'').slice(0,40)+' '+x.target}).slice(0,6), caja:[].slice.call(document.querySelectorAll('.rs-ej-caja, .ejv')).map(function(e){return e.className}), url:location.href, retos:document.querySelectorAll('.reto-sem').length, ej:Object.keys(window.SG_EJEMPLOS||{}).length, txt:document.body.innerText.replace(/\\s+/g,' ').slice(0,160)})"));
       // 23-sep · con los 20 retos ya no hay autoevaluación con preguntas: L5 («Mide con método») es una rúbrica en tabla
       await sb.ir("ejemplo.html?reto=L5"); await sb.hasta("!!document.querySelector('.ej-tabla')", 20); await barrer(sb, "ejemplo L5");
@@ -4902,14 +4952,14 @@ const REG = {};   // cifras que se apuntan para el informe
         lista.filter(x => /^AYUDA-SIN-AYUDA/.test(x)).slice(0, 5).map(x => x + " ← " + [...new Set(hallado[x])].slice(0, 3).join(", ")).join(" ‖ "));
       c("🔴 sin letra diminuta · nada por debajo de 12 px", !lista.filter(x => /^LETRA/.test(x)).length,
         lista.filter(x => /^LETRA/.test(x)).slice(0, 6).map(x => x + " ← " + [...new Set(hallado[x])].slice(0, 3).join(", ")).join(" ‖ "));
-    }
+    });
     // ============================================================ 44 · EN VIVO: VOTACIÓN, PREGUNTA Y SESIÓN SINCRONIZADA
     /**
      * 17-sep · Norberto, en la prueba humana: «cuando inicio una votación, al estudiante no le aparece nada»; «lanzar pregunta
      * en directo, las respuestas aparecen en tiempo real con su alias y avatar»; «si el docente pasa de diapo, al estudiante
      * le pasa también». Con dos personas a la vez: Rita (aula y sesión) y Ana (su Nave y la sesión), SIN recargar.
      */
-    if (hacer(44)) {
+    await seccion(44, async () => {
       const P = "lab-clase";
       const rv = await nueva("Rita, en directo");
       await rv.ir("entrar.html"); await rv.entrarComo("rita@lab.test", "Rita Referente");
@@ -4981,7 +5031,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("en vivo · al apagar «En directo», la sesión deja de emitirse", ((await leerDoc("mod_envivo/" + P)) || {}).sesion.activa === false);
       c("en vivo · sin errores en las sesiones", !rv.errores.concat(al.errores).filter(e => !/Failed to load resource/.test(e)).length, rv.errores.concat(al.errores)[0] || "");
       await rv.cerrar(); await av.cerrar(); await al.cerrar();
-    }
+    });
     // ============================================================ 44p · EL MODO PRESENTADOR AL EMITIR
     /**
      * 17-oct · Norberto: «el modo presentador va también a STARGATE… al iniciar la sesión en directo, la misma pregunta; quien elija
@@ -4989,7 +5039,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * directo»: sale la pregunta con «simple» marcada; elige simple y lo recuerda; el directo sigue encendido y emitiendo, y la
      * próxima vez no se le pregunta.
      */
-    if (hacer("44p")) {
+    await seccion("44p", async () => {
       const P = "lab-clase";
       const rv = await nueva("Rita, presentador");
       await rv.ir("entrar.html"); await rv.entrarComo("rita@lab.test", "Rita Referente");
@@ -5012,14 +5062,14 @@ const REG = {};   // cifras que se apuntan para el informe
       c("   presentador · al apagar, la sesión deja de emitirse", (((await leerDoc("mod_envivo/" + P)) || {}).sesion || {}).activa === false);
       c("   presentador · sin errores en la sesión", !rv.errores.filter(e => !/Failed to load resource/.test(e)).length, rv.errores[0] || "");
       await rv.cerrar();
-    }
+    });
     // ============================================================ 45 · LA SESIÓN A MEDIDA DE CADA DOCENTE
     /**
      * 18-sep · Norberto: «que cada sección tenga un nombre propio… y que cada docente pueda marcar con una checkbox las
      * cosas que quiere usar en su presentación. Por defecto, todo completo». Rita quita «Clasificación» en Mis enlaces:
      * se guarda al tocar la casilla, su sesión deja de tenerla, y al volver a marcarla vuelve.
      */
-    if (hacer(45)) {
+    await seccion(45, async () => {
       const P = "lab-clase";
       // (10-oct · la rueda de Rita, de serie: otras secciones le encienden diapositivas apagadas, como «+mensaje» en la 34, y
       // con eso «todas menos las apagadas» sale con una de más. Al acabar se deja como estaba)
@@ -5092,7 +5142,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("sesión a medida · sin errores", !rs.errores.filter(e => !/Failed to load resource/.test(e)).length, rs.errores[0] || "");
       await rs.cerrar();
       await ref45.update(ruta45, antes45 ? antes45 : A45.firestore.FieldValue.delete());
-    }
+    });
 
     // ============================================================ 46 · LA PORTADA DEL GRUPO Y LO DEL 19-SEP
     /**
@@ -5101,7 +5151,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * su landing», «la rueda de configurar la sesión», «mandar un mensaje a los estudiantes» y «el botón de cerrar aula no
      * funciona». Todo contra el servidor (el emulador), como lo haría Rita.
      */
-    if (hacer(46)) {
+    await seccion(46, async () => {
       const P = "lab-clase";
       const rp = await nueva("Rita y la portada de su grupo");
       await rp.ir("entrar.html"); await rp.entrarComo("rita@lab.test", "Rita Referente");
@@ -5163,7 +5213,10 @@ const REG = {};   // cifras que se apuntan para el informe
       // la rueda
       await rp.js("document.querySelector('.gr-acc [data-cfg-sesion]').click(); 1");
       c("🔴 la rueda de al lado de «Proyectar la clase» abre «Configurar la sesión»", await rp.hasta("!!document.querySelector('.cfg-capa .m-sec input[data-sec=\"videos\"]')", 10));
-      c("   con la captura de cada diapositiva (y el icono de las que dependen de que haya algo)", await rp.js("document.querySelectorAll('.cfg-capa img.m-sec-img').length>=13 && document.querySelectorAll('.cfg-capa .m-sec-img.sin').length>=1"));
+      // (29-nov · abierta en la sesión, cada sección enseña su diapositiva DE VERDAD de esta clase, no la captura fija; la que esta semana no sale, su icono y por qué)
+      await dormir(1200);
+      const mi = JSON.parse(await rp.js("JSON.stringify((function(){var t=[].slice.call(document.querySelectorAll('.cfg-capa .m-sec-img')), s=t.filter(function(x){return x.classList.contains('sin')}); return {total:t.length, sin:s.length, vacias:t.filter(function(x){return x.tagName!=='IMG' && !x.children.length}).map(function(x){return x.getAttribute('data-mini-sec')}), secciones:(window.SG_SECCIONES_SESION||[]).length}})())"));
+      c("   con la diapositiva de cada sección (y el icono de las que dependen de que haya algo), sin huecos vacíos", mi.total === mi.secciones && mi.sin >= 1 && mi.total - mi.sin >= 5 && !mi.vacias.length, JSON.stringify(mi));
       await rp.foto(FOTOS + "/46-rueda.png");
       await rp.js("var x=document.querySelector('.cfg-capa .m-sec input[data-sec=\"videos\"]'); x.checked=false; x.dispatchEvent(new Event('change')); 1");
       const g1 = await rp.hasta("/Guardado/.test((document.querySelector('.cfg-capa #m-sec-msg')||{}).textContent||'')", 25);
@@ -5181,7 +5234,8 @@ const REG = {};   // cifras que se apuntan para el informe
       const filas = await rp.js("(function(){ var r=document.querySelector('.cfg-capa .m-secciones.m-ordena'); if(!r) return ''; return [].slice.call(r.children).map(function(f){ return f.getAttribute('data-ordena')||('#'+(f.getAttribute('data-fija')||'?')); }).join(','); })()");
       c("🔴 orden · la rueda va en el orden de la clase, con un asa ⠿ en cada sección; la portada y «En directo», quietas",
         /^#portada,unete,embarque,llamada,pregunta,ticket,mensaje,videos,/.test(filas) && /,ruta,#directo$/.test(filas)
-        && await rp.js("document.querySelectorAll('.cfg-capa [data-ordena] > button[data-ordena-asa]').length===23"), filas);
+        && await rp.js("document.querySelectorAll('.cfg-capa [data-ordena] > button[data-ordena-asa]').length===window.SG_SECCIONES_SESION.length-2")   // (todas menos las dos quietas)
+        , filas);
       // con el teclado: la llamada, un puesto abajo (detrás de la pregunta)
       await rp.js("var b=document.querySelector('.cfg-capa [data-ordena=\"llamada\"] [data-ordena-asa]'); b.focus(); b.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true})); 1");
       const gO = await rp.hasta("/Guardado el orden/.test(((document.querySelector('.cfg-capa #m-sec-msg')||{}).textContent||''))", 25);
@@ -5291,14 +5345,14 @@ const REG = {};   // cifras que se apuntan para el informe
         + " · pieza: " + await rp.js("!!(window.GP&&window.GP.ordena)"));
       await admin().firestore().doc("projects/" + P).update({ "stargate.modOrdenSesion": {} });   // (y se deja como estaba)
       await rp.cerrar();
-    }
+    });
 
     // ============================================================ 47 · PILOTO AUTOMÁTICO / MANDO MANUAL Y «HOY TOCA»
     /**
      * 19-sep · Norberto: «el docente raso, modo simple o avanzado… por defecto, todos empiezan en modo simple» y «desarrolla
      * más "Hoy toca": las fichas de retos completas y la info del calendario». Dani (docente raso) entra por primera vez.
      */
-    if (hacer(47)) {
+    await seccion(47, async () => {
       const P = "lab-clase";
       const dn = await nueva("Dani y sus dos modos");
       await dn.ir("entrar.html"); await dn.entrarComo("dani@lab.test", "Dani Docente");
@@ -5347,11 +5401,11 @@ const REG = {};   // cifras que se apuntan para el informe
       await dn.js("document.querySelector('.modo-sel [data-modo=\"piloto\"]').click(); 1"); await dormir(1500);
       c("modos · sin errores", !dn.errores.filter(e => !/Failed to load resource/.test(e)).length, dn.errores[0] || "");
       await dn.cerrar();
-    }
+    });
     // 19-sep · LA NAVE DEL COMANDANTE Y «GESTIONAR GRUPOS». Norberto: «tenemos MUCHO AIRE», «no encuentro la manera de borrar
     // o archivar un grupo», «para gestionar grupos enteros (solo el referente) debería haber una página dedicada… no hace
     // falta meter ruido». La Nave a cuatro anchos (nada se sale, ni un hueco de aire) y la gestión, de verdad.
-    if (hacer(48)) {
+    await seccion(48, async () => {
       const AIRE = require("fs").readFileSync(path.join(__dirname, "medir_aire.js"), "utf8");
       const rg = await nueva("Rita: su Nave a cuatro anchos, y gestionar");
       await rg.ir("entrar.html"); await rg.entrarComo("rita@lab.test", "Rita Referente");
@@ -5457,14 +5511,14 @@ const REG = {};   // cifras que se apuntan para el informe
       await rs.ir("sesion.html?per=lab-clase&sem=3"); await rs.hasta("!!document.querySelector('[data-sec=\"portada\"]')", 60);
       c("   y en la semana 3 ya no sale", await rs.js("!document.querySelector('[data-sec=\"unete\"]')"));
       await rs.cerrar();
-    }
+    });
     /* ============================================================ 49 · EL TICKET POR TEMA Y LAS HERRAMIENTAS DE CLASE
      * 20-sep · Norberto: «al principio debe salir el resumen de respuestas del último ticket de salida (porcentajes,
      * valoraciones); en la siguiente diapositiva, las preguntas, dudas o comentarios; la última diapositiva es el
      * ticket embebido… se hace al acabar tema, no semana». Y de «El aula»: «un botón sencillo, que no tape otros
      * botones… lo que sobra es la llamada a filas, "para nombrar en voz alta" y "tu escuadrón"».
      */
-    if (hacer(49)) {
+    await seccion(49, async () => {
       const rt = await nueva("Rita cierra un tema y abre el siguiente");
       await rt.ir("entrar.html"); await rt.entrarComo("rita@lab.test", "Rita Referente");
       // la semana 2 CIERRA el tema 1: el ticket embebido es la última diapositiva
@@ -5525,7 +5579,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await rt.foto(FOTOS + "/49-herramientas.png");
       c("herramientas · sin errores", !rt.errores.filter(e => !/Failed to load resource/.test(e)).length, rt.errores[0] || "");
       await rt.cerrar();
-    }
+    });
 
     // ============================================================ 50 · LA NAVE ESCUELA (20-sep)
     /**
@@ -5538,7 +5592,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * que no se puede comprobar leyendo el código: que el selector de semana cambia de verdad lo que se ve, que los
      * tickets salen sin la hoja de Google, y que en la ficha está lo suyo.
      */
-    if (hacer(50)) {
+    await seccion(50, async () => {
       const { spawnSync } = require("child_process");
       const r = spawnSync(process.execPath, [path.join(L.RAIZ, "motor", "sembrar_prueba.js"), "--escuela"],
         { encoding: "utf8", env: Object.assign({}, process.env, { FIRESTORE_EMULATOR_HOST: "127.0.0.1:" + L.EMU.firestore }) });
@@ -5635,14 +5689,14 @@ const REG = {};   // cifras que se apuntan para el informe
       await ne.foto(FOTOS + "/50-escuela-recluta.png");
       c("escuela · sin errores", !ne.errores.filter(e => !/Failed to load resource/.test(e)).length, ne.errores[0] || "");
       await ne.cerrar();
-    }
+    });
     // ============================================================ 51 · EL ESCUADRÓN COMPARTIDO (28-sep)
     /**
      * Norberto: «¿has probado que Stargate ejecute lo que he decidido? Había puesto compartir, pero se traspasó». «Apoya a»
      * deja el escuadrón a quien lo lleva (su nombre y su alumnado) y suma a quien entra como segundo Comandante; y la tarjeta
      * de quien entra ya no invita a «Darle un escuadrón», que lo pasaba ENTERO.
      */
-    if (hacer(51)) {
+    await seccion(51, async () => {
       const P = "lab-clase", fsA = admin().firestore();
       const suyos = async n => (await fsA.collection("student_profiles").where("projectId", "==", P).where("stargateProfe", "==", n).get()).size;
       const rita = await nueva("Rita añade a Paula para apoyar un escuadrón");
@@ -5683,7 +5737,7 @@ const REG = {};   // cifras que se apuntan para el informe
         ban.indexOf(fAntes.name) >= 0 && ban.indexOf("compartido con " + de) >= 0, ban.slice(0, 220).replace(/\n/g, " · "));
       await pa.foto(FOTOS + "/51-nave-paula.png");
       await pa.cerrar();
-    }
+    });
     // ============================================================ 52 · LO QUE SE DESCUBRE PULSANDO (2-oct)
     /**
      * Norberto: «quiero en la sesión semanal de STARGATE las cartas que se voltean, lo que se descubre pulsando y las
@@ -5691,7 +5745,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * tripulante, el sello del relámpago, el recuerdo empañado, R, M, «reducir movimiento», el móvil, la letra con lo
      * escondido tapado y —con dos personas— que quien sigue al docente ve lo que se descubre (y en su pantalla no suena).
      */
-    if (hacer(52)) {
+    await seccion(52, async () => {
       const P = "lab-clase";
       const aDia = async (p, t) => { const ok = await p.js(`(function(){ var b=[].slice.call(document.querySelectorAll('.barra-pasos .p')).filter(function(x){return x.title===${JSON.stringify(t)}})[0]; if(b) b.click(); return !!b; })()`); await dormir(1100); return ok; };
       const tecla = (p, k) => p.js(`document.dispatchEvent(new KeyboardEvent('keydown',{key:${JSON.stringify(k)},bubbles:true})); 1`);
@@ -5798,10 +5852,11 @@ const REG = {};   // cifras que se apuntan para el informe
       await rita.env("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
       await rita.ir("sesion.html?per=" + P + "&sem=2"); await rita.hasta("!!document.querySelector('.barra-pasos .p')", 60);
       await aDia(rita, "¿Quién es?"); await dormir(500);
+      const cuales = await rita.js("JSON.stringify(document.getAnimations().filter(function(a){ return a.playState==='running'; }).map(function(a){ var e=a.effect&&a.effect.target; return (a.animationName||a.transitionProperty||'?')+' '+(e?e.tagName+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,40):''); }).slice(0,8))");
       const quietas = await rita.js("document.getAnimations().filter(function(a){ return a.playState==='running'; }).length");
       await rita.js("document.querySelector('.tp-carta').click(); 1"); await dormir(100);
       const tRed = await rita.js("({on:document.querySelector('.tp-carta').classList.contains('on'), t:getComputedStyle(document.querySelector('.tp-carta .carta-giro')).transitionDuration})");
-      c("🔴 descubrir · con «reducir movimiento»: cero animaciones y la carta se voltea igual (sin transición)", quietas === 0 && tRed.on && /^0s/.test(tRed.t), quietas + " · " + JSON.stringify(tRed));
+      c("🔴 descubrir · con «reducir movimiento»: cero animaciones y la carta se voltea igual (sin transición)", quietas === 0 && tRed.on && /^0s/.test(tRed.t), quietas + " · " + JSON.stringify(tRed) + " · " + cuales);
       await rita.env("Emulation.setEmulatedMedia", { features: [] });
 
       // 8 · en el móvil, tocar lo escondido lo descubre
@@ -5836,7 +5891,7 @@ const REG = {};   // cifras que se apuntan para el informe
       await rita.js("document.getElementById('ses-directo').click(); 1"); await dormir(1000);
       c("descubrir · sin errores con dos personas", !rita.errores.concat(ana.errores).filter(e => !/Failed to load resource/.test(e)).length, rita.errores.concat(ana.errores)[0] || "");
       await rita.cerrar(); await ana.cerrar();
-    }
+    });
     // ============================================================ 53 · LAS DOS VERSIONES: LO DE CADA DÍA (10-oct)
     /**
      * GamificaPro PLAN_CENTRALIZAR §1d (V8 de STARGATE): los grupos nuevos de STARGATE nacen en la versión definitiva
@@ -5845,7 +5900,7 @@ const REG = {};   // cifras que se apuntan para el informe
      * docente dé y anule un reto, un regalo en clase. Lo único que cambia, a propósito: en la 2 (`economiaSoloServidor`) el
      * docente ya no puede escribir la economía a mano (las reglas se lo niegan); en la 1, como siempre. El Zoco, en la 22.
      */
-    if (hacer(53)) {
+    await seccion(53, async () => {
       const P = "lab-clase", V = L.version(), A = admin(), fsA = A.firestore();
       const DORA = ["dora@lab.test", "Dora Prueba", "Dora Dual", 0];
       for (let i = 0; i < 2 && !(await fichaDe(DORA[0], P)); i++) { const a = await nueva("Alta Dora"); await alistar(a, DORA[0], DORA[1], DORA[2], DORA[3]); await dormir(800); await a.cerrar(); }
@@ -5905,12 +5960,12 @@ const REG = {};   // cifras que se apuntan para el informe
       if (aMano === "PASÓ") await fsA.collection("student_profiles").doc(fD._id).update({ coins: Number(fReg.coins || 0) });
       c("versiones (" + V + ") · sin errores en la página", !rita.errores.filter(e => !/Failed to load resource|permission/i.test(e)).length, rita.errores[0] || "");
       await rita.cerrar();
-    }
+    });
     // ============================================================ 54 · 🔴 11-nov · DOS COMANDANTES A LA VEZ EN EL MISMO GRUPO
     // GamificaPro docs/SALAS_POR_AULA.md. Norberto: «puede darse el caso de que dos profesores tengan clase a la misma hora». PER 16450:
     // Norberto (Los Porqués) y Caridad (Los Cartógrafos). Aquí Rita (escuadrón Alfa) y Caridad (Beta), cada una con su recluta, contra el
     // motor de verdad y desde las páginas (SG.MOTOR, con su aula sacada del grupo): lo proyectado, la pregunta y el juego del final.
-    if (hacer(54)) {
+    await seccion(54, async () => {
       const P = "lab-dos-cmd", A = admin(), fsA = A.firestore();
       const RITA = ["rita@lab.test", "Rita Referente"], CARI = ["caridad@lab.test", "Caridad Cartógrafa"];
       const UNO = ["uno-alfa@lab.test", "Uno Alfa"], DOS = ["dos-beta@lab.test", "Dos Beta"];
@@ -5970,7 +6025,8 @@ const REG = {};   // cifras que se apuntan para el informe
       const rD = await llama(dos, "M.responderPregunta(" + JSON.stringify(P) + ", " + JSON.stringify(pC) + ", " + JSON.stringify(P + "-esc_beta") + ", '', 'Mi entorno')");
       c("dos Comandantes · y los dos responden a la suya (la de Rita no estaba en la plana: la plana es la de Caridad)", !/^ERROR/.test(rU) && !/^ERROR/.test(rD), rU + " · " + rD);
       await llama(rita, "M.cerrarPregunta(" + JSON.stringify(P) + ")");
-      vUno = JSON.parse(await ve(uno)); vDos = JSON.parse(await ve(dos));
+      // (22-dic · lo primero que da la escucha puede ser lo que el móvil ya tenía guardado: se le dan unos segundos)
+      for (let i = 0; i < 12; i++) { vUno = JSON.parse(await ve(uno)); vDos = JSON.parse(await ve(dos)); if (vUno.p && vUno.p.abierta === false) break; await dormir(500); }
       c("🔴 dos Comandantes · Rita cierra la suya: la de Caridad sigue abierta", vUno.p && vUno.p.abierta === false && vDos.p && vDos.p.abierta === true, JSON.stringify([vUno.p, vDos.p]));
       // el juego del final: dos pantallas a la vez, cada una con los suyos
       const abrir = (p, docente) => p.js(`(async function(){ var M = window.SG.MOTOR, yo = ${docente ? "null" : "await M.directoYo(" + JSON.stringify(P) + ")"};
@@ -5996,7 +6052,7 @@ const REG = {};   // cifras que se apuntan para el informe
       c("dos Comandantes · sin errores en las páginas", [rita, cari, uno, dos].every((p) => !p.errores.filter((e) => !/Failed to load resource|permission/i.test(e)).length),
         [rita, cari, uno, dos].map((p) => p.errores[0] || "").join(" | "));
       for (const p of [rita, cari, uno, dos]) await p.cerrar();
-    }
+    });
   } catch (e) {
     c("la batería no puede reventar", false, e.message);
   } finally {

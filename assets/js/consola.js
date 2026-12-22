@@ -1300,8 +1300,39 @@
     if (pl) document.body.style.setProperty("--planeta", 'url("' + new URL("assets/img/planetas/" + pl.clave + ".png", document.baseURI).href + '")');
     else document.body.style.removeProperty("--planeta");
   }
+  /**
+   * 🔴 22-dic · LO QUE SE ESTÁ ESCRIBIENDO NO SE PIERDE AL REPINTAR. El Puente se repinta entero cuando llegan datos: si el docente
+   * tenía abierto «Editar» del foro, «Cambiar el enlace» o el mensaje a sus reclutas, se le cerraba y se iba lo escrito. Se apunta
+   * lo tocado antes de pintar y se pone después; al guardar, `limpio` lo da por hecho y no vuelve.
+   */
+  var ESCRIBIBLES = [["ht-foro-in", "ht-foro-caja", "ht-foro-ed"], ["pt-panel-in", "pt-panel-caja", "pt-panel-ed"], ["pt-msg-txt", "", ""]], PINTADO = "";
+  function loEscrito() {
+    return ESCRIBIBLES.map(function (x) {
+      var i = document.getElementById(x[0]), caja = x[1] && document.getElementById(x[1]); if (!i) return null;
+      var tocado = i.value !== i.defaultValue, abierta = !!caja && !caja.hidden, foco = document.activeElement === i;
+      return tocado || abierta || foco ? { x: x, v: tocado ? i.value : null, abierta: abierta, foco: foco, a: i.selectionStart, b: i.selectionEnd } : null;
+    }).filter(Boolean);
+  }
+  function ponerEscrito(L) {
+    L.forEach(function (e) {
+      var i = document.getElementById(e.x[0]); if (!i) return;
+      var caja = e.x[1] && document.getElementById(e.x[1]), bot = e.x[2] && document.getElementById(e.x[2]), det = i.closest("details");
+      if (e.v !== null) i.value = e.v;
+      if (caja && e.abierta) { caja.hidden = false; if (bot) bot.setAttribute("aria-expanded", "true"); }
+      if (det && (e.v !== null || e.foco)) det.open = true;
+      if (i.oninput) i.oninput();
+      if (e.foco) { i.focus({ preventScroll: true }); try { i.setSelectionRange(e.a, e.b); } catch (err) { /* sin selección */ } }
+    });
+  }
+  function limpio(id, caja) { var i = document.getElementById(id), c = document.getElementById(caja); if (i) { i.defaultValue = i.value; i.blur(); } if (c) c.hidden = true; }
   function pintar() {
     if (GESTION) return pintarGestion();
+    var escrito = PINTADO === PER + "|" + TAB ? loEscrito() : [];
+    pintarTodo();
+    PINTADO = PER + "|" + TAB;
+    if (escrito.length) ponerEscrito(escrito);
+  }
+  function pintarTodo() {
     var t = window.SG.TABLERO.tablero(DATOS, true);
     SEM_GRUPO = { sem: Number(t && t.semana) || 0, tipo: (t && t.tipo) === "PUA" ? "PUA" : "REGULAR" };
     atmosfera(t);
@@ -2372,8 +2403,8 @@
         if (m) m.textContent = "Guardando…";
         MOTOR.guardarForoModo(PER, gen).then(function (mapa) {
           if (FICHA) FICHA.modForoGenerico = mapa;
-          aviso(gen ? "Hecho: en este grupo tu alumnado ve el mensaje genérico." : "Hecho: en este grupo tu alumnado ve tus mensajes.", true);
           pintar();
+          aviso(gen ? "Hecho: en este grupo tu alumnado ve el mensaje genérico." : "Hecho: en este grupo tu alumnado ve tus mensajes.", true);
         }, function (e) { if (m) m.textContent = "No se ha podido guardar: " + (e.message || e); });
       };
     });
@@ -2383,8 +2414,9 @@
       msg.textContent = "Guardando…";
       MOTOR.guardarForo(sem, v).then(function (foros) {
         if (FICHA) FICHA.foros = foros;
+        limpio("ht-foro-in", "ht-foro-caja");
+        pintar();   // (22-dic · primero se pinta y luego se avisa: al revés, el «Guardado» se borraba al instante)
         aviso(v ? "Guardado: este mensaje es el tuyo en todos tus grupos." : "Quitado: vuelve el mensaje genérico.", true);
-        pintar();
       }, function (e) { msg.textContent = "No se ha podido guardar: " + (e.message || e); });
     };
     var ok = document.getElementById("ht-foro-ok"); if (ok) ok.onclick = function () { guarda(document.getElementById("ht-foro-in").value.trim()); };
@@ -2661,7 +2693,7 @@
         if (v && window.SG.rastroAcademia) window.SG.rastroAcademia({ panel: true });
         pMsg.textContent = v ? "✓ Anotado. En la consola de ensayo no se guarda: en tu grupo, tu alumnado abriría este panel." : "✓ Volverían al oficial."; return; }
       pMsg.textContent = "Guardando…";
-      try { await guardarMiParte("paneles", yoN, v); await refrescar();
+      try { await guardarMiParte("paneles", yoN, v); limpio("pt-panel-in", "pt-panel-caja"); await refrescar();
             if (ENSAYO && v && window.SG.rastroAcademia) window.SG.rastroAcademia({ panel: true });
             aviso(v ? "Guardado: tu alumnado abrirá tu panel." : "Quitado: tu alumnado vuelve al panel oficial.", true); }
       catch (e) { pMsg.textContent = "No se ha podido guardar: " + (e.message || e); }

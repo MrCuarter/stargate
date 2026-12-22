@@ -624,7 +624,7 @@ ACADEMIA = {
         "p": "Su web (Nave del recluta): su ficha, sus <b>retos</b>, lo que han ganado, la tienda y la clasificación.",
         "pasos": ["Ganan <b>XP</b> (su nivel, nunca baja) y <b>créditos</b> (su moneda).", "Cuando tienen una duda, preguntan a <b>NEBULA</b> en su web: contesta al momento o la pasa al buzón.",
                   "Si alguien lleva <b>una semana sin entrar</b>, NEBULA le escribe sola (dos veces como mucho; en vacaciones, no). Tú no tienes que hacer nada.",
-                  "Quien se apunta <b>con el curso en marcha</b> ve al entrar {{N_VIA}} retos elegidos, no todo lo atrasado. No le pidas que se ponga al día."],
+                  "Quien se apunta <b>con el curso en marcha</b> ve al entrar {{N_VIA}} retos elegidos y un capítulo de NEBULA en cada visita, no todo lo atrasado. No le pidas que se ponga al día."],
         "botones": [["Si alguien llega tarde", "en-claro.html#llega-tarde"], ["El examen, en los retos", "en-claro.html#examen-retos"]]},
        {"h": "Validar o quitar un reto", "pj": "capitan:tablet", "video": "validar-quitar-reto",
         "p": "En <b>Estudiantes</b> (Reclutas), pulsa su fila y, en su ficha, el reto.",
