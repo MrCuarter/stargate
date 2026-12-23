@@ -9078,4 +9078,9 @@ body.ses-presenta #mazo,#mazo.inf{--sg-lat:0px}
 body.sg-quieto #mazo{cursor:none}
 body.sg-quieto .mazo .nav,body.sg-quieto .ses-ctl>*:not(.ses-directo.on){opacity:0}
 body.sg-quieto .ses-aula-b,body.sg-quieto .ses-lat-b:not(:has([data-gplt-aviso]:not([hidden]))){opacity:.3}
+/* 23-dic · la barra de pasos, recogida al presentar (GP.barras; cuándo, en sesion.js → barRecoge): sale encima, con su fondo */
+#mazo{--gpba-capa:40;--gpba-fondo:rgba(8,14,24,.92);--gpba-tinta:#cfeff3;--gpba-linea:rgba(55,224,236,.4)}
+.barra-pasos.gpba-fija{background:#0a1320;box-shadow:0 -14px 34px rgba(0,0,0,.5)}
+.barra-pasos.gpba-fija .p{min-height:32px}
+body.sg-quieto .gpba-asa:not(.gpba-ve){opacity:.35}
 @media(prefers-reduced-motion:reduce){#mazo:not(.inf),.mazo .ses-ctl,.mazo .nav,.ses-al-fijo,.ses-aula,.mazo .ses-al,.ses-aula-b,.ses-lat-b,.ses-lat-f{transition:none!important}}

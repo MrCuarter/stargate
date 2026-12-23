@@ -252,6 +252,9 @@ GB.copiar_pieza(HERE, "lupa.js", os.path.join(HERE, "assets", "js", "lupa.js"), 
 # 23-dic · EL PANEL LATERAL QUE SE ESCONDE SOLO (GamificaPro sdk/lateral.js, `GP.lateral`, común con DPG): las «Herramientas» del
 # docente y las preguntas y votaciones del recluta, con su pestaña (sesion.js → ponerAula, ponerPanelAlumno)
 GB.copiar_pieza(HERE, "lateral.js", os.path.join(HERE, "assets", "js", "lateral.js"), decir=print)
+# 23-dic · LA BARRA QUE SE ESCONDE SOLA (GamificaPro sdk/barras.js, `GP.barras`, común con DPG): los pasos de la sesión, al presentar
+# (sesion.js → barPoner)
+GB.copiar_pieza(HERE, "barras.js", os.path.join(HERE, "assets", "js", "barras.js"), decir=print)
 # 2-dic · EL ZOCO, ORDENADO (GamificaPro sdk/escaparate.js, `GP.escaparate`): buscar, filtrar, ordenar y agrupar una lista. Norberto
 # (30-nov): «Hay mucho desorden! […] Permite filtrar o buscar de forma rápida. Filtrar por usuario, tipo, etc…». Aquí solo la
 # configuración y la tarjeta (recluta.js → confZoco, consola.js → confZocoDocente). La cargan recluta.html y consola.html (más abajo).
@@ -4508,6 +4511,7 @@ al pulsar <b>Proyectar</b> desaparecen y solo se ve la presentación.</p></heade
 <script src="assets/js/leccion.js" defer></script>
 <script src="assets/js/lupa.js" defer></script>
 <script src="assets/js/lateral.js" defer></script>
+<script src="assets/js/barras.js" defer></script>
 <script>window.SG_GUIONES={json.dumps(GUIONES_SG, ensure_ascii=False)};</script>
 <script src="assets/js/origen.js" defer></script>
 <script src="assets/js/origen-sg.js" defer></script>
@@ -5488,6 +5492,7 @@ EC_PREGUNTAS = [
       r="En la sesión, a la vista solo queda lo que usas con la clase delante. Tus <b>Herramientas</b> (al azar, pregunta, votación, premios y tiempo) están en la "
         "<b>pestaña del borde derecho</b>: púlsala o arrástrala a la izquierda para sacarlas, y a la derecha para esconderlas. La diapositiva crece sola. "
         "Las notas, el sonido, las dos pantallas y la ventana aparte, en <b>«Más»</b> (los tres puntos). "
+        "A pantalla completa y dentro del Genially, la <b>barra de pasos de abajo se esconde sola</b>: sale al llevar el ratón al borde de abajo, con su pestaña o con la tecla <b>B</b>. "
         "A tus estudiantes el panel <b>les sale solo cuando lanzas una pregunta o una votación</b>, y se esconde al contestar; también tienen su pestaña.",
       btn=("Abrir la sesión", "sesion.html", "envivo"), donde="La sesión → la pestaña «Herramientas», a la derecha"),
  dict(id="no-suma", sec="semana", corta="No le suma un reto", q="A un estudiante no le suma un reto",

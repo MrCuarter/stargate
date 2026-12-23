@@ -71,5 +71,14 @@ console.log("\n5 · Al repintar no se pierde lo que la persona ha cerrado");
 c(/var LAT=\{ aula:null, al:null \}/.test(S) && /if\(!P\)\{/.test(pa) && /if\(!A\)\{/.test(au), "🔴 los paneles se guardan y se recolocan, no se crean otra vez");
 c(/--sg-hueco/.test(CSS) && /prefers-reduced-motion/.test(CSS.slice(CSS.indexOf("EL PANEL LATERAL Y «MÁS»"))), "   la diapositiva se aparta y crece; sin movimiento para quien lo tiene quitado");
 
+console.log("\n6 · La barra de pasos se esconde al presentar");
+c(/copiar_pieza\([^)]*barras\.js/.test(B) && /assets\/js\/barras\.js\?v=/.test(SH) && /GP\.barras =/.test(L("assets/js/barras.js")), "🔴 la pieza es la del motor (sdk/barras.js), y la sesión la carga");
+const recoge = (o) => { const m = Object.assign({ PRES: false, PZ: { on: false }, EMBED: false, innerWidth: 1366, innerHeight: 768, st: { i: 3 }, pc: false, window: {} }, o); m.enPantalla = () => m.pc; vm.createContext(m); vm.runInContext(fn("barRecoge") + "\nthis.r=barRecoge();", m); return m.r; };
+c(recoge({ pc: true, st: { i: 0 } }) === true, "🔴 a pantalla completa, siempre");
+c(recoge({ EMBED: true }) === true && recoge({ EMBED: true, st: { i: 0 } }) === false, "🔴 dentro del Genially, desde la segunda diapositiva");
+c(recoge({}) === false && recoge({ pc: true, innerWidth: 390 }) === false && recoge({ EMBED: true, innerWidth: 800 }) === false, "   en la página normal y en pequeño, en su sitio");
+c(recoge({ pc: true, PZ: { on: true } }) === false && recoge({ pc: true, PRES: true }) === false && recoge({ pc: true, window: {}, SG: {} }) === true, "   con dos pantallas, también");
+c(/barPoner\(\)/.test(fn("pintar")) && /BAR\.quitar\(\)/.test(fn("barPoner")) && /gracia:BAR_ANTES\?0:1600/.test(fn("barPoner")), "   al repintar se pone de nuevo sin volver a asomarse");
+
 console.log(`\n  Batería 178 · ${ok + fallos.length} comprobaciones, ${fallos.length} fallos`);
 if (fallos.length) { fallos.forEach(f => console.log("   ✗ " + f)); process.exit(1); }

@@ -3565,7 +3565,32 @@
   function nodos(html){ var d=document.createElement('div'); d.innerHTML=html; return Array.prototype.slice.call(d.children); }
   /** El alto del mazo con la diapositiva entera: al abrir el panel, la diapositiva encoge a su lado y la página no da un salto. */
   function altoMazo(){ var m=root.querySelector('#mazo'); if(m&&m.clientWidth) document.body.style.setProperty('--sg-alto', Math.round(m.clientWidth*9/16)+'px');
-    var b=m&&m.querySelector('.barra-pasos'); if(b) document.body.style.setProperty('--sg-barra', b.offsetHeight+'px'); }   // (el rótulo y el tiempo, encima de la barra aunque tenga tres filas)
+    var b=m&&m.querySelector('.barra-pasos'); if(b) document.body.style.setProperty('--sg-barra', (b.classList.contains('gpba-fija')?0:b.offsetHeight)+'px'); }   // (el rótulo y el tiempo, encima de la barra aunque tenga tres filas)
+  /**
+   * 23-dic · LA BARRA DE PASOS SE ESCONDE AL PRESENTAR (GamificaPro sdk/barras.js, `GP.barras`, común con DPG). Norberto: «Que se oculte durante
+   * la presentación […] y aparezca cuando haya que usarse». Los mandos de arriba ya se iban solos (`despierta`); lo que quedaba fijo, quitándole
+   * alto a la diapositiva, era esta barra (con muchas diapositivas, dos o tres filas).
+   *   · Cuándo: a pantalla completa siempre; dentro del Genially o en su ventana, desde la segunda diapositiva y en un ordenador. En la página
+   *     normal, en el móvil en vertical (son rayitas), con dos pantallas y con la guía de NEBULA, en su sitio.
+   *   · Vuelve al llevar el ratón al borde de abajo, con su asa (que dice por dónde vas) o con la B.
+   * 🔴 `pintar()` rehace el mazo y la barra es otro nodo: se quita y se pone otra vez, y si ya estaba recogida no vuelve a asomarse (`gracia`).
+   */
+  var BAR=null, BAR_ANTES=false;
+  function barRecoge(){
+    if(PRES||PZ.on||innerWidth<=720||(window.SG&&SG.GUIA&&SG.GUIA.activa&&SG.GUIA.activa())) return false;
+    return enPantalla()||(EMBED&&st.i>0&&innerWidth>=900&&innerHeight>=500);
+  }
+  function barPoner(){
+    if(BAR){ BAR.quitar(); BAR=null; }
+    var mazo=root.querySelector('#mazo'), b=mazo&&mazo.querySelector('.barra-pasos');
+    if(!b||PRES||!window.GP||!GP.barras) return;
+    BAR=GP.barras.poner({ abajo:[b], raiz:mazo, gracia:BAR_ANTES?0:1600, cuando:barRecoge,
+      textos:{ abajo:{ mostrar:'Mostrar los pasos de la sesión (B)', ocultar:'Esconder los pasos (B)' } },
+      alCambiar:function(l,si){ BAR_ANTES=si; altoMazo(); escalarLeccion(); encajar(); } });
+    barAlDia();
+  }
+  function barAlDia(){ if(!BAR) return; BAR.alDia(); BAR.texto('abajo', (st.i+1)+' / '+st.slides.length); }
+  function barTecla(){ var e=BAR&&BAR.estado().abajo; if(!e||!e.recogida) return; if(e.vista) BAR.ocultar('abajo'); else BAR.mostrar('abajo', 6000); }
   function alMoverLateral(){
     altoMazo(); var fin=Date.now()+360;   // (la lección crece por zoom: se vuelve a medir mientras se desliza)
     (function paso(){ altoMazo(); escalarLeccion(); if(Date.now()<fin) requestAnimationFrame(paso); })();
@@ -3641,6 +3666,7 @@
     b.innerHTML=fs?IC_SALIR:IC_PANTALLA;
     b.title=fs?'Salir de pantalla completa (F)':'Pantalla completa (F)';
     b.setAttribute('aria-label', fs?'Salir de pantalla completa':'Pantalla completa');
+    barAlDia();
   }
   function pantallaCompleta(){
     var mazo=root.querySelector('#mazo'); if(!mazo) return;
@@ -3826,7 +3852,7 @@
       +controles()
       +'</div>';
     wire();
-    altoMazo(); ponerAula();   // (la pestaña y el panel de «Herramientas», los mismos nodos de antes)
+    altoMazo(); barPoner(); ponerAula();   // (la pestaña y el panel de «Herramientas», los mismos nodos de antes)
     montar();
     marcarTramo();
     // 17-sep · en directo: el docente que proyecta dentro de su Genially emite solo; el recluta, sigue
@@ -4091,7 +4117,7 @@
         b.className='p'+(k===i?' on':k<i?' past':'');
       });
       var c=root.querySelector('.cuenta'); if(c) c.textContent=(i+1)+' / '+n;
-      marcarTramo();
+      marcarTramo(); barAlDia();
     } else pintar();
     emitir(); publicarNotas(); if(PZ.on) pintaSiguiente();
   }
@@ -4426,6 +4452,7 @@
     if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){ e.preventDefault(); alternarRev(); return; }
     if((e.key==='m'||e.key==='M')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!st.alumno){ e.preventDefault(); alternarSon(); return; }
     if((e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){ e.preventDefault(); pantallaCompleta(); return; }
+    if((e.key==='b'||e.key==='B')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){ e.preventDefault(); barTecla(); return; }
     if(e.key==='Escape'&&document.body.classList.contains('proyectando')){ e.preventDefault(); pantallaCompleta(); return; }
     if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); avanzar(); }
     else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); retroceder(); }

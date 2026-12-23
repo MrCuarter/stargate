@@ -131,6 +131,41 @@ function motorDoble(quien) {
     await p.context().close();
   }
 
+  console.log("▶ La barra de pasos, que se esconde al presentar (GP.barras)");
+  const barra = (p) => p.evaluate(() => { const b = document.querySelector(".barra-pasos"), a = document.querySelector(".gpba-asa-abajo"), l = document.querySelector("#mazo .lienzo").getBoundingClientRect(), r = b.getBoundingClientRect();
+    return { fija: b.classList.contains("gpba-fija"), ida: b.classList.contains("gpba-ida"), y: r.y, h: r.height, asa: !!a && !a.hidden, letrero: a ? a.textContent : "", lienzo: l.height, abajo: l.bottom, alto: innerHeight, ancho: document.documentElement.scrollWidth - innerWidth, i: document.querySelector(".cuenta").textContent, asas: document.querySelectorAll(".gpba-asa").length }; });
+  const seVa = async (p) => { for (let i = 0; i < 30; i++) { const b = await barra(p); if (b.ida) return b; await dormir(200); } return barra(p); };
+  for (const [w, h, t] of TAM) {
+    const n = w + "×" + h, p = await abrir("docente", "sesion.html?per=g1&sem=2&embed=1", w, h, t), pc = w >= 900 && h >= 500;
+    const a = await barra(p); c(!a.fija && !a.asa, n + ": en la primera diapositiva, la barra en su sitio", a);
+    await p.evaluate(() => document.querySelector("#sig").click()); await dormir(300);
+    if (!pc) { const b = await barra(p); c(!b.fija, "   dentro del Genially y en pequeño, se queda", b); }
+    else {
+      const b = await seVa(p); await foto(p, "barra-" + w + "-ida");
+      c(b.fija && b.ida && b.asa && b.lienzo > a.lienzo + 20 && b.abajo <= b.alto + 1, "🔴 desde la segunda se recoge y la diapositiva gana " + Math.round(b.lienzo - a.lienzo) + " px de alto", { a, b });
+      c(b.letrero === b.i && b.asas === 1, "   el asa dice por dónde va: " + b.letrero, b);
+      await p.mouse.move(w / 2 - 200, h / 2); await p.mouse.move(w / 2 - 200, h - 2); await dormir(700); const d = await barra(p); await foto(p, "barra-" + w + "-vista");
+      c(!d.ida && d.y + d.h <= h + 1 && d.y > h / 2 && Math.abs(d.lienzo - b.lienzo) < 2 && d.ancho <= 0, "🔴 con el ratón en el borde sale encima, sin mover la diapositiva", d);
+      await p.locator(".barra-pasos .p").nth(3).click(); await dormir(300); c(/^4 \//.test((await barra(p)).i), "   se pulsa un paso y va", await barra(p));
+      await p.mouse.move(w / 2, h / 3); await p.mouse.move(w / 2, h / 3 + 5); c((await seVa(p)).ida, "   al apartarse, se va sola");
+      await p.keyboard.press("b"); await dormir(400); c(!(await barra(p)).ida, "   con la B, sale"); await p.keyboard.press("b"); await dormir(400); c((await barra(p)).ida, "   y con la B, se va");
+      await p.click("#ses-aula-b"); await dormir(450); await quieto(p); const z = await barra(p); c(z.ida && z.abajo <= h + 1 && z.ancho <= 0, "   con las Herramientas abiertas, sigue recogida y nada desborda", z);
+      await p.evaluate(() => document.querySelector("#ant").click()); await p.evaluate(() => document.querySelector("#ant").click()); await p.evaluate(() => document.querySelector("#ant").click()); await dormir(400);
+      c(!(await barra(p)).fija, "   de vuelta en la primera, en su sitio", await barra(p));
+    }
+    await p.context().close();
+  }
+  for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+    const n = w + "×" + h, p = await abrir("docente", "sesion.html?per=g1&sem=2", w, h);
+    await p.evaluate(() => document.querySelector("#sig").click()); await dormir(300); c(!(await barra(p)).fija, n + ": en la página normal, la barra se queda", await barra(p));
+    await p.click("#ses-pantalla"); await dormir(600); const b = await seVa(p); await foto(p, "barra-" + w + "-completa");
+    c(b.ida && b.asa && Math.abs(b.lienzo - b.alto) < 3, "🔴 a pantalla completa, la diapositiva llega de borde a borde", b);
+    await p.locator(".gpba-asa-abajo>span").click(); await dormir(400); c(!(await barra(p)).ida, "   el asa la saca");
+    await p.mouse.click(w / 2, h / 4); await dormir(400); c((await barra(p)).ida, "   y al pulsar fuera se va", await barra(p));
+    await p.evaluate(() => document.exitFullscreen()); await dormir(700); const d = await barra(p); c(!d.fija && !d.asa, "   al salir, vuelve a su sitio", d);
+    await p.context().close();
+  }
+
   console.log("▶ El recluta");
   const ses = (x) => ({ sesion: Object.assign({ activa: true, sem: 2, k: "", n: 0, i: 0, t: Date.now() }, x || {}) });
   for (const [w, h, t] of TAM) {
