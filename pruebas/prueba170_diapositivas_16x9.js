@@ -34,7 +34,7 @@ c(!!E && /if\(!d\|\|d\.classList\.contains\('leccion'\)\) return;/.test(E), "la 
 c(/getComputedStyle\(l\)\.containerType!=='size'\) return;/.test(E), "   sin caja 16:9 (móvil), nada");
 c(/Math\.max\(0\.7, /.test(E) && /setProperty\('--sg-z', String\(nz\)\)/.test(E) && /d\.style\.zoom=String\(nz\)/.test(E), "🔴 encoge el contenido hasta el 70 % como mucho, sin encoger la caja (--sg-z)");
 c(/escalarLeccion\(\); encajar\(\); encajarLuego\(\);/.test(fn("montar")), "   al montar cada diapositiva, y otra vez cuando llega lo que se pinta después");
-c(/addEventListener\('resize', encajarLuego\)/.test(S) && /fullscreenchange', function\(\)\{ setTimeout\(escalarLeccion, 60\); encajarLuego\(\); \}/.test(S), "   y al cambiar el tamaño o la pantalla completa");
+c(/addEventListener\('resize', encajarLuego\)/.test(S) && /fullscreenchange', function\(\)\{ setTimeout\(function\(\)\{ altoMazo\(\); escalarLeccion\(\); \}, 60\); encajarLuego\(\); \}/.test(S), "   y al cambiar el tamaño o la pantalla completa");
 
 console.log("\n  · La lección mide la caja");
 c(/L\.escala\(w, h, \[1280,720\]\)/.test(fn("escalarLeccion")) && /r\.height\*16\/9/.test(fn("escalarLeccion")), "crece desde 1280×720 midiendo la caja 16:9, no el lienzo entero");

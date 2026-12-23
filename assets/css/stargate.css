@@ -1224,7 +1224,7 @@ ol.pasos-num li b{color:var(--ink)}
 .mazo .ses-ctl{position:absolute;top:8px;right:10px;z-index:6;display:flex;align-items:center;gap:6px}
 .mazo .ses-ctl .cuenta{position:static;margin-left:2px}
 .ses-ic{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);
-  background:rgba(8,12,20,.72);color:#e9f0f6;cursor:pointer;opacity:.5;transition:opacity .15s,border-color .15s}
+  background:rgba(8,12,20,.72);color:#e9f0f6;cursor:pointer;opacity:.75;transition:opacity .15s,border-color .15s}
 .ses-ic:hover,.ses-ic:focus-visible{opacity:1;border-color:var(--teal,#37e0ec)}
 .ses-ic:focus-visible{outline:2px solid var(--teal,#37e0ec);outline-offset:2px}
 /* si el navegador no deja pantalla completa (un Genially que no la permite), el mazo ocupa todo lo que tiene */
@@ -2270,8 +2270,6 @@ td.who img.av{width:44px;height:44px;aspect-ratio:1}
 .ses-tramos .tr.on{color:#0a1118;background:var(--teal,#37e0ec);border-color:transparent}
 .ses-tramos .tr.fuera{opacity:.5;font-weight:500}
 @media(max-width:720px){.ses-tramos{display:none}}
-/* 23-sep · por debajo de 900, «Herramientas» se queda en su icono (16-nov · los tramos ya no van arriba: abren la barra de pasos) */
-@media(max-width:900px){.ses-aula-b span{display:none}.ses-aula-b{padding:5px 8px}}
 
 .dia.puente{display:grid;place-items:center;text-align:center}
 .dia.puente .pu-caja{max-width:640px}
@@ -3269,8 +3267,8 @@ body.embed .mazo .lienzo{flex:1;min-height:0;overflow:hidden}
 /* 16-nov · en el móvil, la diapositiva que sigue el recluta no cabe en una pantalla: se recortaba (los últimos pasos de «Manos a la obra»
    no se veían). Ahí crece con lo que lleva y la página se baja con el dedo, con el cuadro de responder debajo (solo el recluta que sigue:
    el Genially del docente incrustado en un hueco pequeño se queda como estaba) */
-@media(max-width:720px),(max-height:500px){body.embed .mazo:has(> .ses-al:not(:empty)){height:auto;min-height:100vh;min-height:100dvh}
-  body.embed .mazo:has(> .ses-al:not(:empty)) .lienzo{flex:1 0 auto;overflow:visible}}
+@media(max-width:720px),(max-height:500px){body.embed .mazo:has(> .ses-al:not(.vacio),> .ses-al-fijo:not(:empty)){height:auto;min-height:100vh;min-height:100dvh}
+  body.embed .mazo:has(> .ses-al:not(.vacio),> .ses-al-fijo:not(:empty)) .lienzo{flex:1 0 auto;overflow:visible}}
 body.embed .mazo .dia{padding:3.5vh 6vw}
 body.embed .mazo .dia h1{font-size:clamp(2rem,5.6vw,4.6rem)}
 body.embed .mazo .dia h2{font-size:clamp(1.6rem,4.2vw,3.2rem)}
@@ -4786,11 +4784,16 @@ body.embed.embed-caja .hv-fig img{box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .ses-directo{font:inherit;font-size:.8rem;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid #3a4a60;background:rgba(0,0,0,.35);color:#cfe0ec;cursor:pointer}
 .ses-directo.on{border-color:#ff7d7d;color:#ffd0d0;background:rgba(255,93,93,.14)}
 .ses-directo.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5d5d;margin-right:6px;vertical-align:1px}
-.ses-al{position:absolute;right:14px;bottom:62px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(420px,70%)}
-/* 16-nov · en el móvil (y en el marco de la Nave) el cuadro tapaba la mitad de la diapositiva, p. ej. los pasos de «Manos a la obra»:
-   ahí va debajo de ella, a lo ancho, y se lee la diapositiva entera antes de responder */
-@media(max-width:720px),(max-height:500px){.mazo .ses-al{position:static;max-width:none;align-items:stretch;padding:10px 12px 12px;border-top:1px solid var(--line)}
-  .mazo .ses-al .ses-al-sigo,.mazo .ses-al .ses-al-volver{align-self:flex-start}.mazo .ses-al:empty{display:none}}
+/* 23-dic · dos cajas: `.ses-al-fijo` (a quién sigue y el tiempo), siempre a la vista sobre la diapositiva; y `.ses-al`, el panel lateral con lo
+   que se contesta, que sale y se esconde (al final de este fichero, «EL PANEL LATERAL»). En el móvil en vertical, las dos debajo de la
+   diapositiva (16-nov: encima tapaban los pasos de «Manos a la obra»). */
+.ses-al-fijo{position:absolute;right:calc(14px + var(--sg-hueco,0px));bottom:calc(var(--sg-barra,50px) + 12px);z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(420px,70%)}
+.ses-al-fijo:empty{display:none}
+.ses-al{display:flex;flex-direction:column;gap:10px}
+.ses-al-nada{margin:0;color:var(--muted);font-size:.92rem;line-height:1.45}
+@media(max-width:720px){.mazo .ses-al-fijo{position:static;max-width:none;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line)}
+  .mazo .ses-al-fijo+.ses-al{border-top:0;padding-top:0}
+  .mazo .ses-al{padding:10px 12px 12px;border-top:1px solid var(--line)}.mazo .ses-al.vacio{display:none}}
 .ses-al-sigo,.ses-al-volver{font:inherit;font-size:.8rem;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid rgba(55,224,236,.4);background:rgba(4,12,20,.8);color:#bff5f9}
 .ses-al-volver{cursor:pointer;border-color:#f5b043;color:#ffe3a1}
 /* 16-oct · el directo nunca falla en silencio: el botón del docente dice «Sin señal» y el recluta que no tiene la diapositiva, dónde está su Comandante */
@@ -4809,19 +4812,13 @@ body.embed.embed-caja .hv-fig img{box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .ses-al-vt{background:rgba(6,14,24,.94);border:1px solid rgba(62,214,200,.5);border-radius:14px;padding:10px 12px;color:#e8f3fa;width:100%}
 .ses-al-vt b{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--teal2)}
 .ses-al-vt p{margin:4px 0 8px;font-weight:700}
-/* 18-sep · las herramientas de clase, dentro de la presentación: un botón y un panel lateral.
-   🔴 20-sep · el botón flotaba abajo a la izquierda y TAPABA la barra de pasos («un botón sencillo, que no
-   tape otros botones»). Ahora va en la fila de mandos de arriba (`.ses-ctl`), donde no se come nada. */
-.ses-aula-b{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
-  border:1px solid rgba(62,214,200,.45);background:rgba(0,0,0,.35);color:#cfe0ec;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
-.ses-aula-b img{opacity:.9}
-.ses-aula-b:hover,.ses-aula-b.on{border-color:var(--teal);background:rgba(14,40,48,.95);color:#e8f3fa}
-@media (max-width:640px){ .ses-aula-b span{display:none} .ses-aula-b{padding:5px 8px} }
-.ses-aula{position:absolute;top:0;right:0;bottom:0;z-index:8;width:min(460px,100%);display:flex;flex-direction:column;
-  background:#0b1119;border-left:1px solid var(--line);box-shadow:-18px 0 40px rgba(0,0,0,.45)}
+/* 18-sep · las herramientas de clase, dentro de la presentación: un panel lateral.
+   🔴 20-sep · el botón flotaba abajo a la izquierda y TAPABA la barra de pasos («un botón sencillo, que no tape otros botones»).
+   23-dic · ahora es la pestaña del borde derecho, bajo los mandos y por encima de la flecha («EL PANEL LATERAL», al final). */
+.ses-aula{display:flex;flex-direction:column;background:#0b1119}
 .ses-aula-cab{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .ses-aula iframe{flex:1;width:100%;border:0;background:#0b1119}
-.ses-aula[hidden]{display:none}   /* 🔴 19-sep · sin esto, el display:flex de arriba le ganaba a hidden y «Cerrar» no cerraba */
+.ses-aula[hidden]{display:none}.ses-al[hidden],.ses-lat-b[hidden],.ses-aula-b[hidden],.ses-mas-m[hidden]{display:none}   /* 🔴 19-sep · sin esto, el display:flex de arriba le ganaba a hidden y «Cerrar» no cerraba */
 /* 19-sep · el aula en el panel de la presentación: compacta y sin lo que ya da el contexto */
 body.au-panel .wrap{padding:10px 12px}
 body.au-panel .au-barra{margin:0 0 10px;padding:0 0 10px;gap:8px}
@@ -8489,7 +8486,7 @@ body.notas-docente>.nav,body.notas-docente>footer{display:none}
 /* ══ 17-oct · EL MODO PRESENTADOR (sesion.js → presIniciar; la pieza, GamificaPro sdk/presentador.js) */
 /* la presentación: solo la diapositiva, a toda la ventana */
 body.ses-presenta .ses-ctl,body.ses-presenta .mazo .nav,body.ses-presenta .barra-pasos,body.ses-presenta .ses-tramos,body.ses-presenta .ses-aula,
-body.ses-presenta .ses-al,body.ses-presenta .ses-mando,body.ses-presenta #sg-guia,body.ses-presenta .gp-cab{display:none!important}
+body.ses-presenta .ses-al,body.ses-presenta .ses-al-fijo,body.ses-presenta .ses-lat-b,body.ses-presenta .ses-aula-b,body.ses-presenta .ses-mando,body.ses-presenta #sg-guia,body.ses-presenta .gp-cab{display:none!important}
 body.ses-presenta .mazo .lienzo{pointer-events:none}
 body.ses-presenta .mazo .lienzo .yt.on,body.ses-presenta .mazo .lienzo iframe{pointer-events:auto}
 /* 16-nov · en la vista de la clase también se pulsan los enlaces y los ejemplos (Norberto: «poder hacer clic a esos enlaces en la vista
@@ -9030,3 +9027,55 @@ section.hs{padding:0;margin:0;border:0;background:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
 }
+
+/* ════════ 23-dic · EL PANEL LATERAL Y «MÁS» (sesion.js → ponerAula, ponerPanelAlumno, controles; la pieza, GamificaPro sdk/lateral.js) ════════
+   Norberto: «las clases en directo tienen muchos botones, podrías ocultarlos […] que se vea más grande la presentación […] que se desplace
+   hacia la derecha para cerrar y hacia la izquierda para mostrarse». La pieza pone en <body> cuánto está abierto (--gplt-p, de 0 a 1) y lo
+   que mide (--gplt-ancho). En el ordenador el panel va AL LADO: la diapositiva se aparta (--sg-hueco) y no se tapa nada. En pantallas
+   menores va encima. */
+#mazo{--sg-lat:calc(var(--gplt-p,0) * var(--gplt-ancho,0px));--sg-hueco:0px}
+body.ses-presenta #mazo,#mazo.inf{--sg-lat:0px}
+.ses-aula,.mazo .ses-al{box-sizing:border-box}
+.ses-aula{position:absolute;top:0;right:0;bottom:0;z-index:8;width:min(460px,calc(100% - 44px));border-left:1px solid var(--line);
+  transform:translateX(calc((1 - var(--gplt-p,0)) * 105%));transition:transform .32s cubic-bezier(.3,.8,.3,1)}
+.ses-aula-b,.ses-lat-b{position:absolute;right:var(--sg-lat);top:54px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;
+  width:34px;padding:12px 0;border:1px solid rgba(62,214,200,.45);border-right:0;border-radius:12px 0 0 12px;background:rgba(8,18,28,.92);
+  color:#dff3f6;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;transition:right .32s cubic-bezier(.3,.8,.3,1),opacity .2s}
+.ses-aula-b>span,.ses-lat-t{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;letter-spacing:.02em}
+.ses-aula-b:hover,.ses-lat-b:hover,.gplt-abierto .ses-aula-b,.gplt-abierto .ses-lat-b{border-color:var(--teal);background:rgb(14,40,48)}
+.ses-aula-b:focus-visible,.ses-lat-b:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.ses-lat-f{transition:transform .32s}.gplt-abierto .ses-lat-f{transform:rotate(180deg)}
+/* con algo por contestar y el panel cerrado, la pestaña lo dice */
+.ses-lat-b [data-gplt-aviso]{writing-mode:vertical-rl;transform:rotate(180deg);font-style:normal;font-size:.78rem;font-weight:800;padding:8px 3px;border-radius:999px;background:var(--amber);color:#1b1203}
+.ses-lat-b [data-gplt-aviso][hidden],.gplt-abierto .ses-lat-b [data-gplt-aviso]{display:none}
+@media(max-width:720px){.ses-lat-b{display:none}}
+@media(min-width:721px){
+  .mazo .ses-al{position:absolute;top:0;right:0;bottom:0;z-index:8;width:clamp(300px,34%,400px);padding:14px;overflow:hidden auto;overscroll-behavior:contain;
+    background:#0b1119;border-left:1px solid var(--line);transform:translateX(calc((1 - var(--gplt-p,0)) * 105%));transition:transform .32s cubic-bezier(.3,.8,.3,1)}
+}
+/* el móvil tumbado: la diapositiva puede medir más que la pantalla, así que el panel y su pestaña se quedan quietos en ella */
+@media(min-width:721px) and (max-height:500px){.mazo .ses-al,.ses-lat-b{position:fixed}}
+@media(max-width:899px),(max-height:499px){.ses-aula-b>span,.ses-lat-t{display:none}
+  .ses-aula,.mazo .ses-al{box-shadow:none}.gplt-abierto .ses-aula,.gplt-abierto .mazo .ses-al{box-shadow:-18px 0 40px rgba(0,0,0,.45)}}
+@media(min-width:900px) and (min-height:500px){
+  #mazo:not(.inf){--sg-hueco:var(--sg-lat);padding-right:var(--sg-hueco);transition:padding-right .32s cubic-bezier(.3,.8,.3,1)}
+  #mazo:not(.inf) .lienzo{aspect-ratio:auto;height:var(--sg-alto,56vw)}   /* (el alto no cambia al abrirlo: la página no da un salto; sesion.js → altoMazo) */
+  .ses-aula{width:clamp(340px,36%,460px)}
+  .mazo .ses-ctl,.mazo .nav,.ses-al-fijo{transition:right .32s cubic-bezier(.3,.8,.3,1),opacity .2s}
+  .mazo .ses-ctl,.mazo .nav.sig{right:calc(10px + var(--sg-hueco,0px))}
+}
+.gplt-arrastra #mazo,.gplt-arrastra .mazo .ses-ctl,.gplt-arrastra .mazo .nav,.gplt-arrastra .ses-al-fijo,.gplt-arrastra .ses-aula,.gplt-arrastra .mazo .ses-al,.gplt-arrastra .ses-aula-b,.gplt-arrastra .ses-lat-b,
+.gplt-ya #mazo,.gplt-ya .mazo .ses-ctl,.gplt-ya .mazo .nav,.gplt-ya .ses-al-fijo,.gplt-ya .ses-aula,.gplt-ya .mazo .ses-al,.gplt-ya .ses-aula-b,.gplt-ya .ses-lat-b{transition:none!important}
+/* «Más»: lo que se pulsa una vez, con su nombre */
+.ses-ctl>.ses-ic>span{display:none}
+.ses-mas{position:relative}
+#ses-mas-b.on{opacity:1;border-color:var(--teal)}
+.ses-mas-m{position:absolute;top:calc(100% + 6px);right:0;display:grid;gap:2px;padding:6px;min-width:228px;border:1px solid var(--line);border-radius:14px;background:#0b1522;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.ses-mas-m .ses-ic{width:100%;height:auto;min-height:40px;display:flex;align-items:center;gap:10px;padding:6px 10px;border:0;background:none;opacity:1;font:inherit;font-size:.92rem;text-align:left}
+.ses-mas-m .ses-ic:hover,.ses-mas-m .ses-ic:focus-visible{background:rgba(55,224,236,.12)}
+.ses-mas-m .ses-ic svg,.ses-mas-m .ses-ic img{flex:0 0 20px}
+/* a pantalla completa, sin mover el ratón: solo la diapositiva (queda «En directo», si se emite, y la pestaña, tenue) */
+body.sg-quieto #mazo{cursor:none}
+body.sg-quieto .mazo .nav,body.sg-quieto .ses-ctl>*:not(.ses-directo.on){opacity:0}
+body.sg-quieto .ses-aula-b,body.sg-quieto .ses-lat-b:not(:has([data-gplt-aviso]:not([hidden]))){opacity:.3}
+@media(prefers-reduced-motion:reduce){#mazo:not(.inf),.mazo .ses-ctl,.mazo .nav,.ses-al-fijo,.ses-aula,.mazo .ses-al,.ses-aula-b,.ses-lat-b,.ses-lat-f{transition:none!important}}

@@ -5350,7 +5350,7 @@ const seccion = async (n, f) => {
       const d0 = await rp.js("getComputedStyle(document.getElementById('ses-aula')).display");
       await rp.js("document.getElementById('ses-aula-b').click(); 1"); await dormir(600);
       const d1 = await rp.js("getComputedStyle(document.getElementById('ses-aula')).display");
-      await rp.js("document.getElementById('ses-aula-x').click(); 1"); await dormir(300);
+      await rp.js("document.getElementById('ses-aula-x').click(); 1"); await dormir(800);
       const d2 = await rp.js("getComputedStyle(document.getElementById('ses-aula')).display");
       c("🔴 el aula de la presentación: sale cerrada, se abre y «Cerrar» la cierra de verdad", d0 === "none" && d1 !== "none" && d2 === "none", [d0, d1, d2].join(" → "));
       c("   y dentro, sin cabecera de más: el aula sabe que va en el panel", /panel=1/.test(await rp.js("document.querySelector('#ses-aula iframe').src")));
@@ -5573,7 +5573,7 @@ const seccion = async (n, f) => {
       const tapa = await rt.js(`(function(){ var b=document.getElementById('ses-aula-b').getBoundingClientRect();
         return [].slice.call(document.querySelectorAll('.barra-pasos .p')).some(function(p){ var r=p.getBoundingClientRect();
           return r.width && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom; }); })()`);
-      c("🔴 herramientas · el botón está arriba y NO tapa ni un paso de la barra", !tapa && /Herramientas/.test(await rt.js("document.getElementById('ses-aula-b').textContent")));
+      c("🔴 herramientas · la pestaña del borde NO tapa ni un paso de la barra", !tapa && /Herramientas/.test(await rt.js("document.getElementById('ses-aula-b').textContent")));
       // el enlace para el chat, en la portada
       // (23-sep · la clase la abre la pregunta: la portada se busca por su nombre, no por ser la primera)
       await rt.js("(function(){ var b=[].slice.call(document.querySelectorAll('.barra-pasos .p')).filter(function(b){ return b.title==='Portada'; })[0]; if(b) b.click(); return 1; })()"); await dormir(400);

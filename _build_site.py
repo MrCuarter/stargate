@@ -249,6 +249,9 @@ GB.copiar_pieza(HERE, "leccion.js", os.path.join(HERE, "assets", "js", "leccion.
 # pequeño y no se podía ampliar». Pulsar un bloque con texto lo abre grande; la lupa amplía la diapositiva donde se pulse; pellizco y
 # Ctrl + rueda, también. En el mando, sale igual en la presentación (por el canal del presentador). La carga sesion.html.
 GB.copiar_pieza(HERE, "lupa.js", os.path.join(HERE, "assets", "js", "lupa.js"), decir=print)
+# 23-dic · EL PANEL LATERAL QUE SE ESCONDE SOLO (GamificaPro sdk/lateral.js, `GP.lateral`, común con DPG): las «Herramientas» del
+# docente y las preguntas y votaciones del recluta, con su pestaña (sesion.js → ponerAula, ponerPanelAlumno)
+GB.copiar_pieza(HERE, "lateral.js", os.path.join(HERE, "assets", "js", "lateral.js"), decir=print)
 # 2-dic · EL ZOCO, ORDENADO (GamificaPro sdk/escaparate.js, `GP.escaparate`): buscar, filtrar, ordenar y agrupar una lista. Norberto
 # (30-nov): «Hay mucho desorden! […] Permite filtrar o buscar de forma rápida. Filtrar por usuario, tipo, etc…». Aquí solo la
 # configuración y la tarjeta (recluta.js → confZoco, consola.js → confZocoDocente). La cargan recluta.html y consola.html (más abajo).
@@ -4504,6 +4507,7 @@ al pulsar <b>Proyectar</b> desaparecen y solo se ve la presentación.</p></heade
 <script src="assets/js/mazo.js" defer></script>
 <script src="assets/js/leccion.js" defer></script>
 <script src="assets/js/lupa.js" defer></script>
+<script src="assets/js/lateral.js" defer></script>
 <script>window.SG_GUIONES={json.dumps(GUIONES_SG, ensure_ascii=False)};</script>
 <script src="assets/js/origen.js" defer></script>
 <script src="assets/js/origen-sg.js" defer></script>
@@ -5480,6 +5484,12 @@ EC_PREGUNTAS = [
  dict(id="en-clase", sec="semana", corta="Qué uso en la sesión en directo", q="¿Qué uso en la sesión en directo?",
       r="«Empezar la clase» proyecta la sesión de la semana. Desde ahí pasas lista y ves quién ha hecho cada reto.",
       btn=("Empezar la clase", "sesion.html", "envivo"), donde="Tu panel (Mi nave) → Empezar la clase"),
+ dict(id="panel-lateral", sec="semana", corta="La pestaña del lateral y «Más»", q="¿Cómo hago más grande la diapositiva y dónde están los botones?",
+      r="En la sesión, a la vista solo queda lo que usas con la clase delante. Tus <b>Herramientas</b> (al azar, pregunta, votación, premios y tiempo) están en la "
+        "<b>pestaña del borde derecho</b>: púlsala o arrástrala a la izquierda para sacarlas, y a la derecha para esconderlas. La diapositiva crece sola. "
+        "Las notas, el sonido, las dos pantallas y la ventana aparte, en <b>«Más»</b> (los tres puntos). "
+        "A tus estudiantes el panel <b>les sale solo cuando lanzas una pregunta o una votación</b>, y se esconde al contestar; también tienen su pestaña.",
+      btn=("Abrir la sesión", "sesion.html", "envivo"), donde="La sesión → la pestaña «Herramientas», a la derecha"),
  dict(id="no-suma", sec="semana", corta="No le suma un reto", q="A un estudiante no le suma un reto",
       r="Casi siempre es una de tres: <b>el grupo aún no ha empezado</b>; <b>falta el enlace</b> a lo que hizo (casi todos los retos lo piden); "
         "o es algo de nota y <b>espera tu visto bueno</b>. Si lo viste hacer, dáselo a mano.",

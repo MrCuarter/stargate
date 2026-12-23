@@ -20,7 +20,7 @@ console.log("Batería 156 · Volver a una pantalla");
 // 1 · el icono
 const ctl = linea(/\n[^\n]*presBoton\(\):''\)/);
 c(/\(!EMBED\|\|VENTANA\|\|PZ\.on\)/.test(ctl), "🔴 el icono de una/dos pantallas sale también en la ventana aparte y, presentando, en cualquier embed", ctl.trim());
-c(/function presOn\(on\)\{[\s\S]{0,700}ctl\.insertAdjacentHTML\('beforeend', presBoton\(\)\)/.test(S), "   al empezar a presentar, si la barra no lo tenía, se le pone");
+c(/function presOn\(on\)\{[\s\S]{0,900}\(mm\|\|ctl\)\.insertAdjacentHTML\('beforeend', presBoton\(\)\)/.test(S), "   al empezar a presentar, si la barra no lo tenía, se le pone");
 // 2 · el botón del mando = el icono
 c(/data-ses-mando-cerrar>Volver a una pantalla</.test(S), "   el botón del mando dice «Volver a una pantalla»");
 c(/\[data-ses-mando-cerrar\]'\)\.onclick=presUna;/.test(S), "🔴 el botón del mando hace lo mismo que el icono (presUna)");

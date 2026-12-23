@@ -352,7 +352,7 @@
   var IC_MUDO='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function pintarSon(){
     var b=root.querySelector('#ses-son'); if(!b) return; var on=suenaSesion();
-    b.innerHTML=on?IC_SON:IC_MUDO; b.classList.toggle('mudo', !on);
+    b.innerHTML=(on?IC_SON:IC_MUDO)+'<span>'+(on?'Quitar el sonido':'Poner el sonido')+'</span>'; b.classList.toggle('mudo', !on);
     b.title=on?'Quitar el sonido (M)':'Poner el sonido (M)'; b.setAttribute('aria-label', b.title);
   }
   function alternarSon(){
@@ -3428,7 +3428,7 @@
     document.body.classList.toggle('ses-mando-on', PZ.on);
     // 11-nov · en la sesión abierta en «ventana aparte» (embed) el icono no se pintaba: presentando, no había cómo volver a una pantalla
     var ctl=root.querySelector('.ses-ctl');
-    if(PZ.on&&ctl&&!ctl.querySelector('[data-ses-presentar]')){ var cu=ctl.querySelector('.cuenta'); ctl.insertAdjacentHTML('beforeend', presBoton()); if(cu) ctl.appendChild(cu); }
+    if(PZ.on&&ctl&&!ctl.querySelector('[data-ses-presentar]')){ var cu=ctl.querySelector('.cuenta'), mm=ctl.querySelector('#ses-mas-m'); (mm||ctl).insertAdjacentHTML('beforeend', presBoton()); if(cu&&!mm) ctl.appendChild(cu); }
     Array.prototype.forEach.call(document.querySelectorAll('[data-ses-presentar]'),function(b){ b.classList.toggle('on', PZ.on); });
     var p=document.getElementById('ses-mando');
     if(PZ.on&&!p){
@@ -3478,7 +3478,7 @@
       setTimeout(function(){ try{ window.close(); }catch(e){} }, 200); return; }
     presCerrar();
   }
-  function presBoton(){ return '<button type="button" class="ses-ic ses-pres'+(PZ.on?' on':'')+'" data-ses-presentar title="Una o dos pantallas: la presentación en una ventana aparte (la que compartes) y esta como tu mando" aria-label="Presentar en otra ventana">'+IC_DOS+'</button>'; }
+  function presBoton(){ return '<button type="button" class="ses-ic ses-pres'+(PZ.on?' on':'')+'" data-ses-presentar title="Una o dos pantallas: la presentación en una ventana aparte (la que compartes) y esta como tu mando" aria-label="Presentar en otra ventana">'+IC_DOS+'<span>Una o dos pantallas</span></button>'; }
   function presAyuda(){
     GPP.ayuda({ nombre:'Presentación · STARGATE', nota:'El mando va en esta ventana: comparte solo la de la presentación.', alAbrir:presAbrir });
   }
@@ -3498,26 +3498,142 @@
     if(PZ.on) presUna(); else presElegir('presentador');
   });
   function enPantalla(){ return !!(document.fullscreenElement||document.webkitFullscreenElement)||document.body.classList.contains('proyectando'); }
+  /**
+   * 🔴 23-dic · MENOS BOTONES (Norberto: «las clases en directo tienen muchos botones, podrías ocultarlos»). A la vista, lo que se usa
+   * con la clase delante: emitir, la lupa y la pantalla completa. Lo que se pulsa una vez (ventana aparte, dos pantallas, notas, sonido y
+   * la guía de NEBULA), en «Más», con su nombre. Las «Herramientas» viven en su pestaña del borde derecho (`ponerAula`). Y a pantalla
+   * completa los mandos se van solos a los tres segundos y medio sin mover el ratón (`despierta`).
+   */
+  var MAS=false, IC_MAS='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2.1" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><circle cx="19" cy="12" r="2.1" fill="currentColor"/></svg>';
   function controles(){
     var fs=enPantalla();
-    return '<div class="ses-ctl">'
-      +(!EMBED?'<button type="button" class="ses-ic" data-ses-ventana title="Abrir la sesión en una ventana aparte, solo con la presentación" aria-label="Abrir en una ventana aparte">'+IC_VENTANA+'</button>':'')
-      +(!st.alumno&&st.per&&st.yo?'<button type="button" class="ses-directo'+(DIRECTO.on?' on':'')+'" id="ses-directo">'+(DIRECTO.on?'En directo':'Emitir<span class="sd-mas"> en directo</span>')+'</button>':'')
-      /**
-       * 🔴 20-sep · LAS HERRAMIENTAS DE CLASE, ARRIBA. Norberto: «quería un botón sencillo, que no tape otros
-       * botones (ahora tapa)». Flotando abajo a la derecha se comía la barra de pasos; aquí vive con los demás
-       * mandos del docente y no tapa nada.
-       */
-      +(!st.alumno&&st.per&&st.yo?'<button type="button" class="ses-aula-b" id="ses-aula-b" title="Herramientas de clase: quién ha fichado, al azar, pregunta, votación, premios y el tiempo">'
-        +'<img src="assets/img/nave/iconos/clase.png" alt="" width="18" height="18"><span>Herramientas</span></button>':'')
+    var ventana=(!EMBED?'<button type="button" class="ses-ic" data-ses-ventana title="Abrir la sesión en una ventana aparte, solo con la presentación" aria-label="Abrir en una ventana aparte">'+IC_VENTANA+'<span>En una ventana aparte</span></button>':'');
+    var mas=st.alumno?'':ventana
+      +((!EMBED||VENTANA||PZ.on)&&window.GP&&window.GP.presentador?presBoton():'')
+      +(window.GP&&window.GP.notas?'<button type="button" class="ses-ic ses-notas" data-notas-ventana title="Notas en otra ventana (la que no compartes)" aria-label="Notas en otra ventana">'+IC_NOTAS+'<span>Notas en otra ventana</span></button>':'')
+      +'<button type="button" class="ses-ic ses-son'+(suenaSesion()?'':' mudo')+'" id="ses-son" title="'+(suenaSesion()?'Quitar el sonido (M)':'Poner el sonido (M)')+'" aria-label="'+(suenaSesion()?'Quitar el sonido':'Poner el sonido')+'">'+(suenaSesion()?IC_SON:IC_MUDO)+'<span>'+(suenaSesion()?'Quitar el sonido':'Poner el sonido')+'</span></button>'
       // 28-sep · NEBULA, otra vez: repite la guía de lo que hay en pantalla (la primera vez sale sola)
-      +(!st.alumno&&st.per&&st.yo&&window.SG&&SG.GUIA?'<button type="button" class="ses-ic ses-guia" id="ses-guia" title="Guíame otra vez (NEBULA)" aria-label="Guíame otra vez"><img src="assets/img/personajes/nebula.png" alt="" width="20" height="20" style="object-fit:contain"></button>':'')
-      +(!st.alumno?'<button type="button" class="ses-ic ses-son'+(suenaSesion()?'':' mudo')+'" id="ses-son" title="'+(suenaSesion()?'Quitar el sonido (M)':'Poner el sonido (M)')+'" aria-label="'+(suenaSesion()?'Quitar el sonido':'Poner el sonido')+'">'+(suenaSesion()?IC_SON:IC_MUDO)+'</button>':'')
-      +(!st.alumno&&(!EMBED||VENTANA||PZ.on)&&window.GP&&window.GP.presentador?presBoton():'')
-      +(!st.alumno&&window.GP&&window.GP.notas?'<button type="button" class="ses-ic ses-notas" data-notas-ventana title="Notas en otra ventana (la que no compartes)" aria-label="Notas en otra ventana">'+IC_NOTAS+'</button>':'')
+      +(st.per&&st.yo&&window.SG&&SG.GUIA?'<button type="button" class="ses-ic ses-guia" id="ses-guia" title="Guíame otra vez (NEBULA)" aria-label="Guíame otra vez"><img src="assets/img/personajes/nebula.png" alt="" width="20" height="20" style="object-fit:contain"><span>Guíame otra vez</span></button>':'');
+    return '<div class="ses-ctl">'
+      +(!st.alumno&&st.per&&st.yo?'<button type="button" class="ses-directo'+(DIRECTO.on?' on':'')+'" id="ses-directo">'+(DIRECTO.on?'En directo':'Emitir<span class="sd-mas"> en directo</span>')+'</button>':'')
+      +(st.alumno?ventana:'')
       +(window.GP&&window.GP.lupa?window.GP.lupa.botonHTML({ icono:LUPA_ICO, clase:'ses-ic ses-lupa', textos:{ lupa:'Lupa: pulsa donde quieras ampliar (Esc o 0 vuelven). Sin lupa, pulsar un texto lo abre grande' } }):'')
       +'<button type="button" class="ses-ic" id="ses-pantalla" title="'+(fs?'Salir de pantalla completa (F)':'Pantalla completa (F)')+'" aria-label="'+(fs?'Salir de pantalla completa':'Pantalla completa')+'">'+(fs?IC_SALIR:IC_PANTALLA)+'</button>'
+      +(mas?'<div class="ses-mas"><button type="button" class="ses-ic'+(MAS?' on':'')+'" id="ses-mas-b" aria-expanded="'+MAS+'" aria-controls="ses-mas-m" title="Más opciones" aria-label="Más opciones">'+IC_MAS+'</button>'
+        +'<div class="ses-mas-m" id="ses-mas-m"'+(MAS?'':' hidden')+'>'+mas+'</div></div>':'')
       +'<div class="cuenta">'+(st.i+1)+' / '+st.slides.length+'</div></div>';
+  }
+  function abrirMas(si){
+    MAS=!!si; var b=root.querySelector('#ses-mas-b'), m=root.querySelector('#ses-mas-m'); if(!b||!m) return;
+    m.hidden=!MAS; b.classList.toggle('on', MAS); b.setAttribute('aria-expanded', String(MAS));
+  }
+  document.addEventListener('click', function(ev){
+    var t=ev.target; if(!t.closest) return;
+    if(t.closest('#ses-mas-b')){ abrirMas(!MAS); return; }
+    if(MAS&&!t.closest('#ses-son')) abrirMas(false);   // (al elegir o al pulsar fuera; el sonido se queda, para ver que ha cambiado)
+  }, true);   // (en captura: al pulsar el sonido su icono se repinta, y ya no se sabría de qué botón era)
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&MAS){ abrirMas(false); var b=root.querySelector('#ses-mas-b'); if(b) b.focus(); } });
+  /** A pantalla completa, los mandos se van solos; vuelven al mover el ratón, tocar o llegar con el tabulador. */
+  var QUIETO=0;
+  var RATON='';
+  function despierta(ev){
+    // (el navegador manda «movimientos» sin que el ratón se mueva cuando cambia lo de debajo: esos no cuentan)
+    if(ev&&ev.type==='pointermove'){ var xy=ev.screenX+','+ev.screenY; if(xy===RATON) return; RATON=xy; }
+    clearTimeout(QUIETO); document.body.classList.remove('sg-quieto');
+    if(enPantalla()) QUIETO=setTimeout(function(){ if(enPantalla()&&!MAS&&!(window.SG&&SG.GUIA&&SG.GUIA.activa&&SG.GUIA.activa())) document.body.classList.add('sg-quieto'); }, 3500);
+  }
+  ['pointermove','pointerdown','focusin','fullscreenchange','webkitfullscreenchange'].forEach(function(t){ document.addEventListener(t, despierta, true); });
+
+  /**
+   * 🔴 23-dic · EL PANEL LATERAL QUE SE ESCONDE SOLO (GamificaPro sdk/lateral.js, `GP.lateral`, común con DPG). Norberto: «la barra lateral
+   * para responder podría ocultarse cuando no se necesite […] y salir automáticamente cuando haya que responder […] que se vea más grande
+   * la presentación […] que los estudiantes, incluso el docente, pueda con una pestaña ocultarla o desocultarla».
+   *   · Recluta: `.ses-al` (preguntas, tablero, votación). Sale con algo por contestar y se esconde al contestar (`panelAlumno`).
+   *   · Docente: `.ses-aula` (Herramientas). Solo con su pestaña: que no le encoja la diapositiva sin haberlo pedido.
+   * En el ordenador la diapositiva se aparta y crece al cerrarlo; en pantallas menores va encima; en el móvil en vertical, el del recluta
+   * sigue debajo de la diapositiva. 🔴 `pintar()` rehace el mazo entero: los nodos del panel se GUARDAN (LAT) y se vuelven a colocar; si se
+   * crearan otra vez, la pieza empezaría de cero y reabriría lo que la persona acaba de cerrar.
+   */
+  var LAT={ aula:null, al:null }, IC_LAT='<svg class="ses-lat-f" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function lateral(o){
+    var L=window.GP&&window.GP.lateral, nada=function(){};
+    if(L) return L.poner(o);
+    var x={ necesita:nada, aviso:nada, quitar:nada, estado:function(){ return { abierto:!o.panel.hidden }; }, cerrar:function(){ o.panel.hidden=true; },
+      abrir:function(){ o.panel.hidden=false; if(o.alCambiar) o.alCambiar(true); }, alternar:function(){ x[o.panel.hidden?'abrir':'cerrar'](); } };
+    o.panel.hidden=o.fuera!=='abierto'; o.pestana.onclick=x.alternar; return x;
+  }
+  function nodos(html){ var d=document.createElement('div'); d.innerHTML=html; return Array.prototype.slice.call(d.children); }
+  /** El alto del mazo con la diapositiva entera: al abrir el panel, la diapositiva encoge a su lado y la página no da un salto. */
+  function altoMazo(){ var m=root.querySelector('#mazo'); if(m&&m.clientWidth) document.body.style.setProperty('--sg-alto', Math.round(m.clientWidth*9/16)+'px');
+    var b=m&&m.querySelector('.barra-pasos'); if(b) document.body.style.setProperty('--sg-barra', b.offsetHeight+'px'); }   // (el rótulo y el tiempo, encima de la barra aunque tenga tres filas)
+  function alMoverLateral(){
+    altoMazo(); var fin=Date.now()+360;   // (la lección crece por zoom: se vuelve a medir mientras se desliza)
+    (function paso(){ altoMazo(); escalarLeccion(); if(Date.now()<fin) requestAnimationFrame(paso); })();
+  }
+  function ponerAula(){
+    var mazo=root.querySelector('#mazo'), es=!st.alumno&&st.per&&st.yo, A=LAT.aula;
+    if(A&&(!es||A.per!==st.per)){ A.lat.quitar(); A=LAT.aula=null; }
+    if(!mazo||!es) return;
+    /**
+     * 18-sep · LAS HERRAMIENTAS DE CLASE, DENTRO DE LA PRESENTACIÓN. Norberto: «un botón en todas las páginas de la
+     * presentación con el aula organizado: estudiantes conectados, selector aleatorio, temporizadores, dar premios,
+     * iniciar pregunta o votación. Solo aparecería si detecta que eres docente». Son las de siempre (aula.html) en un
+     * panel lateral: no hay dos que mantener. Lo que lances desde ahí se pinta en la sesión de quien te sigue.
+     * (20-sep · arriba, porque abajo tapaba la barra de pasos; 23-dic · una pestaña en el borde derecho, bajo los mandos.)
+     */
+    if(!A){
+      var n=nodos('<aside class="ses-aula" id="ses-aula" aria-label="Herramientas de clase"><div class="ses-aula-cab"><b>Herramientas de clase</b>'
+        +'<button type="button" class="btn min" id="ses-aula-x">Cerrar</button></div>'
+        +'<iframe title="Herramientas de clase" data-src="aula.html?per='+encodeURIComponent(st.per)+'&embed=1&panel=1"></iframe></aside>'
+        +'<button type="button" class="ses-aula-b" id="ses-aula-b">'+IC_LAT
+        +'<img src="assets/img/nave/iconos/clase.png" alt="" width="18" height="18" draggable="false"><span>Herramientas</span></button>');
+      A=LAT.aula={ per:st.per, panel:n[0], pest:n[1] };
+      mazo.appendChild(A.panel); mazo.appendChild(A.pest);
+      var marco=A.panel.querySelector('iframe');
+      A.lat=lateral({ panel:A.panel, pestana:A.pest, asas:[A.panel.querySelector('.ses-aula-cab')],
+        textos:{ abrir:'Herramientas de clase: quién ha fichado, al azar, pregunta, votación, premios y el tiempo', cerrar:'Esconder las herramientas' },
+        alCambiar:function(si){ if(si&&!marco.getAttribute('src')) marco.src=marco.getAttribute('data-src'); alMoverLateral(); },
+        alAcabar:function(){ altoMazo(); escalarLeccion(); encajar(); } });
+      A.panel.querySelector('#ses-aula-x').onclick=function(){ A.lat.cerrar(); };
+    } else {
+      // 🔴 22-dic · si llegan datos con «Herramientas» abierto, sigue abierto (antes se cerraba solo, en plena clase)
+      if(!A.lat.estado().abierto) A.panel.querySelector('iframe').removeAttribute('src');   // (cerrado, no se recarga por detrás)
+      mazo.appendChild(A.panel); mazo.appendChild(A.pest);
+    }
+    if(!SEG.escAula){ SEG.escAula=true; document.addEventListener('keydown',function(e){
+      var a=document.getElementById('ses-aula');
+      if(e.key==='Escape'&&a&&!a.hidden&&LAT.aula) LAT.aula.lat.cerrar(); }); }
+  }
+  /** El panel del recluta y lo que va siempre a la vista (el rótulo de a quién sigue y el tiempo): justo detrás de la diapositiva. */
+  function ponerPanelAlumno(mazo){
+    var P=LAT.al, lz=mazo.querySelector('.lienzo');
+    if(!P){
+      var n=nodos('<div class="ses-al-fijo"></div><div class="ses-al vacio" id="ses-al" role="region" aria-label="Participa"></div>'
+        +'<button type="button" class="ses-lat-b" id="ses-al-b">'+IC_LAT+'<span class="ses-lat-t">Participa</span><i data-gplt-aviso hidden></i></button>');
+      P=LAT.al={ fijo:n[0], panel:n[1], pest:n[2] };
+    }
+    if(P.panel.parentNode!==mazo) [P.pest,P.panel,P.fijo].forEach(function(x){ mazo.insertBefore(x, lz?lz.nextSibling:null); });
+    if(!P.lat) P.lat=lateral({ panel:P.panel, pestana:P.pest, cuando:'(min-width:721px)', fuera:'abierto',
+      textos:{ abrir:'Mostrar el panel para participar', cerrar:'Esconder el panel' },
+      alCambiar:alMoverLateral, alAcabar:function(){ altoMazo(); escalarLeccion(); encajar(); } });
+    return P;
+  }
+  /** ¿Hay algo por contestar? Con eso el panel sale solo; al contestar se ve un momento que ha llegado y se esconde. */
+  function panelAlumno(P, vivo){
+    var p=SEG.d.pregunta, vt=SEG.voto, preg=!!(p&&p.abierta&&p.id), falta=[];
+    // (hasta saber si ya contestó, no se abre: al recargar salía y se iba)
+    if(preg&&!SEG.mia&&SEG.miaSabe===p.id) falta.push('p:'+p.id);
+    var votar=!!(vt&&!SEG.yaVote&&SEG.votoSabe===vt.id), luego=votar&&vt.stargateModo==='diferido';
+    if(votar&&!luego) falta.push('v:'+vt.id);   // (la que dura días no interrumpe la clase: solo lo dice la pestaña)
+    if(vivo&&SEG.perdido) falta.push('x:'+(SEG.perdido.rot||''));
+    var hay=preg||!!vt||!!(vivo&&SEG.perdido), eP=preg&&SEG.mia&&esPractica(p)?estadoPractica(SEG.mia.texto):null;
+    P.panel.classList.toggle('vacio', !hay); P.pest.hidden=!hay&&!vivo;
+    P.lat.aviso(falta.length?'Responde':luego?'Vota':eP&&eP.k!=='enlace'?'Tu enlace':'');
+    clearTimeout(P.t);
+    if(!falta.length&&hay&&P.falta){ P.t=setTimeout(function(){ P.falta=false; P.lat.necesita(false); }, 1800); return; }
+    P.falta=!!falta.length; P.lat.necesita(P.falta, falta.join('|'));
+    if(!P.falta) P.t=setTimeout(function(){ if(!P.falta) P.lat.necesita(false); }, 600);   // (si estaba escribiendo cuando se cerró la pregunta, la caja ya no está)
+    if(P.pest.hidden&&P.lat.estado().abierto&&P.lat.estado().plegable) P.lat.cerrar();
   }
   function marcarPantalla(){
     var b=root.querySelector('#ses-pantalla'); if(!b) return;
@@ -3693,8 +3809,6 @@
     if(st.fuera){ try{ st.fuera(); }catch(e){} st.fuera=null; }
     rastroAcademia();
 
-    // 🔴 22-dic · si llegan datos con «Herramientas» abierto, sigue abierto (antes se cerraba solo, en plena clase)
-    var aulaAntes=root.querySelector('#ses-aula'), aulaOn=!!(aulaAntes&&!aulaAntes.hidden);
     root.innerHTML=(EMBED||PRES ? '' : st.aviso+prep(s)+tira())
       +'<div class="mazo" id="mazo" tabindex="0" aria-live="polite">'
       +'<div class="lienzo">'+st.slides[st.i].html+'</div>'
@@ -3710,32 +3824,9 @@
           return '<button type="button" class="p'+(i===st.i?' on':'')+(i<st.i?' past':'')+'" data-i="'+i+'" data-sec="'+esc(secDe(d))+'" title="'+esc(d.rot)+'"><span>'+esc(d.rot)+'</span></button>';
         }).join('')+'</div>'
       +controles()
-      /**
-       * 18-sep · LAS HERRAMIENTAS DE CLASE, DENTRO DE LA PRESENTACIÓN. Norberto: «un botón en todas las páginas de la
-       * presentación con el aula organizado: estudiantes conectados, selector aleatorio, temporizadores, dar premios,
-       * iniciar pregunta o votación. Solo aparecería si detecta que eres docente». Son las de siempre (aula.html) en un
-       * panel lateral: no hay dos que mantener. Lo que lances desde ahí se pinta en la sesión de quien te sigue.
-       * (20-sep · el botón que lo abre vive arriba, con los demás mandos: ver `controles()`.)
-       */
-      +(!st.alumno && st.per && st.yo
-        ? '<aside class="ses-aula" id="ses-aula" hidden><div class="ses-aula-cab"><b>Herramientas de clase</b>'
-          +'<button type="button" class="btn min" id="ses-aula-x">Cerrar</button></div>'
-          +'<iframe title="Herramientas de clase" data-src="aula.html?per='+encodeURIComponent(st.per)+'&embed=1&panel=1"></iframe></aside>'
-        : '')
       +'</div>';
     wire();
-    var ab=root.querySelector('#ses-aula-b'), aa=root.querySelector('#ses-aula');
-    if(ab&&aa){
-      ab.onclick=function(){ var f=aa.querySelector('iframe'); if(f&&!f.src) f.src=f.getAttribute('data-src'); aa.hidden=!aa.hidden; ab.classList.toggle('on', !aa.hidden); };
-      // 🔴 19-sep · «el botón de cerrar aula no funciona»: el panel tenía display:flex y eso le ganaba a `hidden`
-      // (ahora `.ses-aula[hidden]{display:none}`). Y se cierra también con Escape
-      var cerrarAula=function(){ aa.hidden=true; ab.classList.remove('on'); };
-      aa.querySelector('#ses-aula-x').onclick=cerrarAula;
-      if(aulaOn) ab.onclick();
-      if(!SEG.escAula){ SEG.escAula=true; document.addEventListener('keydown',function(e){
-        var a=document.getElementById('ses-aula'), b=document.getElementById('ses-aula-b');
-        if(e.key==='Escape'&&a&&!a.hidden){ a.hidden=true; if(b) b.classList.remove('on'); } }); }
-    }
+    altoMazo(); ponerAula();   // (la pestaña y el panel de «Herramientas», los mismos nodos de antes)
     montar();
     marcarTramo();
     // 17-sep · en directo: el docente que proyecta dentro de su Genially emite solo; el recluta, sigue
@@ -3802,9 +3893,10 @@
   }
   var ENCAJE=null;
   function encajarLuego(){ clearTimeout(ENCAJE); ENCAJE=setTimeout(function(){ encajar(); ENCAJE=setTimeout(encajar, 1100); }, 350); }
+  window.addEventListener('resize', altoMazo);
   window.addEventListener('resize', escalarLeccion);
   window.addEventListener('resize', encajarLuego);
-  document.addEventListener('fullscreenchange', function(){ setTimeout(escalarLeccion, 60); encajarLuego(); });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(function(){ altoMazo(); escalarLeccion(); }, 60); encajarLuego(); });
   var LUPA=null, LUPA_ICO='assets/img/iconos/lupa.png';
   function lupaIniciar(){
     var Z=window.GP&&window.GP.lupa; if(!Z) return;
@@ -3867,11 +3959,11 @@
       n0:[{sel:'#proyectar', t:'Cuando empiece la clase, pulsa <b>«Proyectar»</b>: la sesión a pantalla completa, y tu clase la sigue desde su Nave, en la misma diapositiva que tú.'}] },
     { k:'', clave:'herramientas', titulo:'Tus herramientas', uso:{sel:'#ses-aula-b'}, cuando:function(){ return !!document.querySelector('#ses-aula-b'); },
       n0:[
-        {sel:'#ses-aula-b', espera:true, ms:60000, t:'Todo lo de clase está en un botón: <b>Herramientas</b>. Púlsalo.'},
+        {sel:'#ses-aula-b', espera:true, ms:60000, t:'Todo lo de clase está en esta pestaña: <b>Herramientas</b>. Púlsala.'},
         {marco:AULA, sel:'[data-au="premios"]', ms:15000, t:'<b>Premiar</b>: a quien quieras, a los presentes o uno al azar.'},
         {marco:AULA, sel:'[data-au="pregunta"]', t:'<b>Pregunta</b>: lanzas una pregunta y ves sus respuestas en directo.'},
         {marco:AULA, sel:'[data-au="voto"]', t:'<b>Votación</b>: la clase decide.'},
-        {marco:AULA, sel:'[data-au="tiempo"]', t:'<b>Tiempo</b>: un reloj que ve toda la clase. Ciérralo con la X o Esc.'}
+        {marco:AULA, sel:'[data-au="tiempo"]', t:'<b>Tiempo</b>: un reloj que ve toda la clase. Al acabar, pulsa otra vez la pestaña (o Esc): se esconde y la diapositiva vuelve a crecer.'}
       ],
       n1:[{sel:'#ses-aula-b', t:'¿Lanzas hoy una <b>pregunta en directo</b>? <b>Herramientas → Pregunta</b>: la clase responde desde el móvil.'}] }
   ];
@@ -4105,7 +4197,8 @@
       else { SEG.perdido=null; if(otroMazo) pintar(); }   // (el directo ha acabado: vuelve a su propio mazo)
       var p=SEG.d.pregunta;
       if(p&&p.abierta&&p.id&&SEG.miaDe!==p.id){ SEG.miaDe=p.id; SEG.mia=null;
-        if(M.miRespuesta) M.miRespuesta(st.per, p.id, st.ficha).then(function(r){ SEG.mia=r; pintarSeguir(); }); }
+        if(M.miRespuesta) M.miRespuesta(st.per, p.id, st.ficha).then(function(r){ SEG.mia=r; SEG.miaSabe=p.id; pintarSeguir(); }, function(){ SEG.miaSabe=p.id; pintarSeguir(); });
+        else SEG.miaSabe=p.id; }
       pintarSeguir();
     });
     // 18-sep · y las votaciones: si el docente lanza una desde su aula, se pinta aquí encima, sin salir de la presentación
@@ -4113,7 +4206,8 @@
     if(M.vigilarVotaciones && !SEG.pararVotos) SEG.pararVotos=(M.vigilarVotacionesAlumno||M.vigilarVotaciones)(st.per, function(l){
       var ahora=Date.now(), v=(l||[]).filter(function(x){ return x.isActive && !(x.stargateCierra && ahora>Number(x.stargateCierra)); })[0]||null;
       if((v&&v.id)!==(SEG.voto&&SEG.voto.id)){ SEG.voto=v; SEG.yaVote=false;
-        if(v && M.miPapeleta) M.miPapeleta(st.per, v.id, st.ficha).then(function(pp){ SEG.yaVote=Object.keys(pp||{}).some(function(k){ return Number((pp||{})[k])>0; }); pintarSeguir(); }, function(){}); }
+        if(v && M.miPapeleta) M.miPapeleta(st.per, v.id, st.ficha).then(function(pp){ SEG.yaVote=Object.keys(pp||{}).some(function(k){ return Number((pp||{})[k])>0; }); SEG.votoSabe=v.id; pintarSeguir(); }, function(){ SEG.votoSabe=v.id; pintarSeguir(); });
+        else if(v) SEG.votoSabe=v.id; }
       else SEG.voto=v;
       pintarSeguir();
     });
@@ -4142,12 +4236,12 @@
     if(!st.alumno) return;
     var mazo=root.querySelector('#mazo'); if(!mazo) return;
     var s=SEG.d.sesion, vivo=s&&s.activa&&(Date.now()-Number(s.t||0))<3*3600e3, p=SEG.d.pregunta;
-    // 16-nov · justo detrás de la diapositiva: en el ordenador flota igual (va en absoluto), y en el móvil queda debajo de ella en vez de taparla
-    var caja=mazo.querySelector('.ses-al'); if(!caja){ caja=document.createElement('div'); caja.className='ses-al'; var lz=mazo.querySelector('.lienzo'); mazo.insertBefore(caja, lz?lz.nextSibling:null); }
+    // 23-dic · el panel lateral (en el móvil, debajo de la diapositiva) y, aparte, lo que siempre se ve: a quién sigue y el tiempo
+    var P=ponerPanelAlumno(mazo), caja=P.panel, fijo='';
     var html='';
     // mientras emite, el recluta va con él y no puede moverse: el rótulo lo dice y no hay «volver al ritmo» que dar
     mazo.classList.toggle('ses-bloqueado', !!vivo);
-    if(vivo) html+='<span class="ses-al-sigo">Siguiendo a tu Comandante</span>';
+    if(vivo) fijo+='<span class="ses-al-sigo">Siguiendo a tu Comandante</span>';
     // 16-oct · el plan B: si no tiene la diapositiva del docente, lo dice (nunca se queda quieto en silencio) y le pone al día
     if(vivo&&SEG.perdido) html+='<div class="ses-al-perdido" role="status"><b>Tu Comandante está en «'+esc(SEG.perdido.rot||'otra diapositiva')+'»</b>'
       +'<p>Esa aún no te ha llegado.</p><button type="button" class="btn primary" id="ses-al-aldia">Ponerme al día</button></div>';
@@ -4181,7 +4275,7 @@
         +'<span class="ses-al-msg" id="ses-al-msg"></span></div>';
     }
     var cr=s&&s.crono, crVivo=cr&&Number(cr.hasta)>Date.now();
-    if(crVivo) html+='<div class="ses-al-crono"><b>Tiempo</b><span id="ses-al-reloj">…</span></div>';
+    if(crVivo) fijo+='<div class="ses-al-crono"><b>Tiempo</b><span id="ses-al-reloj">…</span></div>';
     var vt=SEG.voto;
     if(vt) html+='<div class="ses-al-vt"><b>'+(vt.stargateModo==='diferido'?'Votación abierta':'Votación en directo')+'</b><p>'+esc(vt.title||vt.titulo||'')+'</p>'
       +(SEG.yaVote?'<p class="ses-al-mia">Tu voto ya está dentro.</p>'
@@ -4191,11 +4285,16 @@
     var ta=caja.querySelector('#ses-al-resp'), borrador=ta?ta.value:'';
     // (la matriz: lo elegido y lo escrito tampoco)
     var mzvAntes=['ses-mzv-im','ses-mzv-bl','ses-mzv-idea'].map(function(id){ var x=caja.querySelector('#'+id); return x?x.value:''; });
+    if(P.fijo.getAttribute('data-html')!==fijo){ P.fijo.setAttribute('data-html', fijo); P.fijo.innerHTML=fijo; }
+    if(crVivo){ relojAlumno(); if(!SEG.relojIv) SEG.relojIv=setInterval(relojAlumno, 500); }
+    panelAlumno(P, vivo);
+    if(!html) html='<p class="ses-al-nada">Cuando tu Comandante lance una pregunta o una votación, saldrá aquí sola.</p>';
+    // (con el id: dos preguntas seguidas con el mismo texto son dos)
+    if(p&&p.abierta) html+='<i hidden data-pq="'+esc(p.id)+'"></i>';
     if(caja.getAttribute('data-html')===html) return;
     caja.setAttribute('data-html', html); caja.innerHTML=html;
     var ta2=caja.querySelector('#ses-al-resp'); if(ta2&&borrador) ta2.value=borrador;
     ['ses-mzv-im','ses-mzv-bl','ses-mzv-idea'].forEach(function(id, i){ var x=caja.querySelector('#'+id); if(x&&mzvAntes[i]) x.value=mzvAntes[i]; });
-    if(crVivo){ relojAlumno(); if(!SEG.relojIv) SEG.relojIv=setInterval(relojAlumno, 500); }
     var ad=caja.querySelector('#ses-al-aldia'); if(ad) ad.onclick=function(){ ad.disabled=true; location.reload(); };
     var v=caja.querySelector('#ses-al-volver'); if(v) v.onclick=function(){ SEG.on=true; var s2=SEG.d.sesion; if(s2){ var i=indiceDe(s2.k,s2.n); if(i>=0) ir(i,false,true); } pintarSeguir(); };
     Array.prototype.forEach.call(caja.querySelectorAll('[data-ses-prac]'), function(b){ b.onclick=function(){

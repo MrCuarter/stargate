@@ -203,8 +203,8 @@ c(/window\.SG_PER_DEMO \|\| "demo-stargate"/.test(AULA_JS) && /window\.SG_PER_DE
 }
 
 // ── 8 · el botón, donde no tapa nada
-c(/\.ses-aula-b\{display:flex/.test(CSS) && !/\.ses-aula-b\{position:absolute/.test(CSS),
-  "🔴 el botón de las herramientas ya no flota encima de la barra de pasos");
+// (23-dic · es la pestaña del borde derecho, bajo los mandos: la geometría, en vivo/panel_lateral.cjs y la batería 178)
+c(!/\.ses-aula-b\{[^}]*bottom:/.test(CSS), "🔴 el botón de las herramientas ya no flota encima de la barra de pasos");
 c(/\.tk-nota\{display:grid/.test(CSS) && /\.tk-n-b \.v1/.test(CSS), "   y el resumen del ticket tiene su barra de colores");
 c(/\.tk-nada\{/.test(CSS), "   y el «¡No hay comentarios!», su recuadro");
 

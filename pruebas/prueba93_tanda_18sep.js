@@ -37,8 +37,8 @@ c(/\.reto-sem\.por-lanzar\{opacity:\.5/.test(CSS), "   y se ve en sombra");
 // la barra de pasos («un botón sencillo, que no tape otros botones»).
 c(/class="ses-aula-b" id="ses-aula-b"/.test(SES) && /<span>Herramientas<\/span><\/button>/.test(SES) && /aula\.html\?per='\+encodeURIComponent\(st\.per\)\+'&embed=1/.test(SES),
   "🔴 sesión · el docente tiene las «Herramientas» en cualquier diapositiva (solo si es docente de ese grupo)");
-c(/function controles\(\)\{[\s\S]*?ses-aula-b[\s\S]*?ses-pantalla/.test(SES) && !/\.ses-aula-b\{position:absolute/.test(CSS),
-  "   y va con los demás mandos, no flotando encima de la barra de pasos");
+c(/function ponerAula\(\)\{[\s\S]*?ses-aula-b/.test(SES) && !/\.ses-aula-b\{[^}]*bottom:/.test(CSS),
+  "   (23-dic) en su pestaña del borde derecho, no flotando encima de la barra de pasos");
 c(/function emitirCrono\(\)/.test(AULA) && /publicarEnVivo\(PER, \{ sesion: \{ crono: c \} \}\)/.test(AULA), "🔴 aula · el temporizador viaja a la sesión de la clase");
 c(/function relojAlumno\(\)/.test(SES) && /class="ses-al-crono"/.test(SES), "   y el recluta lo ve encima de la diapositiva");
 // (19-oct · sin los recuentos de cada voto: vigilarVotacionesAlumno, con la de siempre de respaldo)

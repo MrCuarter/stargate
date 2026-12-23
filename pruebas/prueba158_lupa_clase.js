@@ -23,7 +23,7 @@ c(/function escalar\(el, o\)/.test(LJ) && /escala: escala, escalar: escalar/.tes
 c(/function montar\(\)\{[\s\S]{0,400}escalarLeccion\(\);/.test(S), "🔴 cada diapositiva, al montarse, se escala (si es de la lección)");
 c(/d\.classList\.contains\('leccion'\)\)\) return;/.test(S) && /w=Math\.min\(r\.width, r\.height\*16\/9\), h=Math\.min\(r\.height, r\.width\*9\/16\)/.test(S) && /L\.escala\(w, h, \[1280,720\]\)/.test(S) && /setProperty\('--sg-z'/.test(S),
   "   solo la lección: mide la caja 16:9 que le deja el lienzo (7-dic) y crece desde 1280×720; --sg-z deshace el zoom en su tamaño");
-c(/window\.addEventListener\('resize', escalarLeccion\)/.test(S) && /fullscreenchange', function\(\)\{ setTimeout\(escalarLeccion/.test(S), "   y otra vez al cambiar el tamaño o la pantalla completa");
+c(/window\.addEventListener\('resize', escalarLeccion\)/.test(S) && /fullscreenchange', function\(\)\{ setTimeout\(function\(\)\{ altoMazo\(\); escalarLeccion\(\); \}, 60\)/.test(S), "   y otra vez al cambiar el tamaño o la pantalla completa");
 c(/lupaIniciar\(\); publicarNotas\(\); presIniciar\(\);/.test(S), "🔴 la lupa se enciende al pintar, antes que el presentador");
 c(/Z\.poner\('#mazo \.lienzo'/.test(S), "   sobre la diapositiva (#mazo .lienzo)");
 c(/evitar: Z\.EVITAR\+',\[data-revelable\]:not\(\.on\),\.cara\[data-quien\]/.test(S), "   lo que se pulsa para otra cosa (destapar, la ficha de una cara, el visor) no abre el lector");
