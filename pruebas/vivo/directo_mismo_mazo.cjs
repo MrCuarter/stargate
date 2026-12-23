@@ -108,6 +108,12 @@ function motorDoble(quien) {
   c(JSON.stringify(antes) !== JSON.stringify(delDoc), "   (sin directo, sus mazos NO son iguales: es el fallo de María)", { docente: delDoc, recluta: antes });
 
   await doc.click("#ses-directo");
+  // (17-oct · al emitir, la sesión pregunta «¿Cómo das la clase?»: la docente se queda con una pantalla, que es lo marcado, y empieza.
+  //  Sin contestarla, la ventana tapa todo lo demás: esta prueba se quedaba parada en «Configurar la sesión».)
+  c(await hasta(doc, () => !!document.querySelector(".gpp-velo [data-ok]")) && await doc.evaluate(() => document.querySelector('.gpp-velo .gpp-t[data-m="simple"]').getAttribute("aria-checked") === "true"),
+    "   al emitir pregunta por una o dos pantallas, con «Una pantalla» marcada");
+  await doc.click(".gpp-velo [data-ok]");
+  c(await hasta(doc, () => !document.querySelector(".gpp-velo")), "   «Empezar» la quita y la clase sigue en esta ventana");
   let r = await iguales(doc, rec);
   c(r.ok, "🔴 al emitir: el recluta tiene EXACTAMENTE el mazo de la docente y está en su diapositiva", r);
   const tieneUnete = (await mazo(rec)).some(t => /Únete/.test(t)), tienePanel = (await mazo(rec)).some(t => /despegue/i.test(t));
