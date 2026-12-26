@@ -111,7 +111,9 @@ if (!PARTE && !VER) {
   });
 } else (async () => {
   // servidor local: la web tal cual, sin tocar nada
-  const web = spawn("python3", ["-m", "http.server", String(P_WEB), "--bind", "127.0.0.1"],
+  // 26-dic · el del laboratorio, con cola de 256: el de Python admite 5 en espera y, con el Mac cargado, cortaba peticiones
+  // (una imagen «rota», un ERR_CONNECTION_RESET) que en la web no fallan
+  const web = spawn("python3", [path.join(__dirname, "servidor_lab.py"), String(P_WEB)],
                     { cwd: RAIZ, stdio: "ignore" });
   const perfil = fs.mkdtempSync(path.join(require("os").tmpdir(), "sgrec-"));
   const args = [PARTE === 6 || !PARTE ? "--use-angle=metal" : "--disable-gpu", "--mute-audio",   // (el mapa de la Ruta es 3D)

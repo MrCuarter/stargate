@@ -88,6 +88,9 @@ const N = leer("assets/js/recluta.js"), F = leer("assets/js/fuente.js"), M = lee
   c(/yo_\.hitos = f\.stargateHitos/.test(F) && /hitos: p\.stargateHitos \|\| \{\}, cubiertas: p\.stargateCubiertas/.test(TB), "   la ficha trae sus logros (la Nave y la consola)");
   c(/var hitosSim = function/.test(F) && /P\._compra = true/.test(F) && /perfil\._trato = true/.test(F), "   y la Nave del Comandante los enciende en memoria (sin premios)");
 
+  c(/si\("reto", \(P\.completedMissionIds \|\| \[\]\)\.some\(function \(x\) \{ return !\/\(\^\|__\)H1\$\/\.test\(x\); \}\)\)/.test(F),
+    "🔴 26-dic · y alistarse (H1) no le da «Primer salto»: ese es del primer reto, como en el servidor");
+
   // 5 · la Nave
   c(/function aBordo\(\)/.test(N) && /\+col\+aBordo\(\);/.test(N), "🔴 «Mi botín» tiene su cajón «🎖️ Logros de a bordo», detrás de las insignias (en su puerta)");
   c(/!abierto\('logros'\)\) return '';/.test(N) && /abierto\('logros'\)&&d&&/.test(N) && /abierto\('logros'\) \|\| mios\[h\[0\]\]/.test(N),

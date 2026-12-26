@@ -966,7 +966,8 @@
     var hitosSim = function () {
       var P = perfil, inv = P.inventory || [], v = String(P.stargateViste || ""), t = Date.now(), h = {};
       var si = function (k, cierto) { if (cierto) h[k] = t; };
-      si("reto", (P.completedMissionIds || []).length > 0);
+      // 26-dic · alistarse (H1) se apunta solo y no es «tu primer reto» (hitosALaVista, en el servidor)
+      si("reto", (P.completedMissionIds || []).some(function (x) { return !/(^|__)H1$/.test(x); }));
       // 23-sep · el relámpago y el reto principal (antes: la primera reflexión)
       si("relampago", (P.completedMissionIds || []).some(function (x) { return /(^|__)L\d$/.test(x); }));
       si("principal", (P.completedMissionIds || []).some(function (x) { return /(^|__)B\d$/.test(x); }));

@@ -123,6 +123,13 @@ const seccion = async (n, f) => {
       await p.js(tarjeta(id, `var e=f.querySelector(${JSON.stringify(sel)}); e.value=${JSON.stringify(v)}; e.dispatchEvent(new Event('input')); return 1;`));
     return p.hasta(tarjeta(id, "return /✓ Guardado/.test(f.querySelector('.pe-guardado').textContent);"), 20);
   };
+  // 26-dic · mira `fn` cada medio segundo hasta que `vale(lo que da)` o pasen `seg`; devuelve lo último que dio. Para lo que escribe
+  // el servidor: con el emulador en frío o el Mac cargado, una llamada puede tardar 8 s, y un tiempo fijo da fallos que no lo son
+  const hastaQue = async (fn, vale, seg = 30) => {
+    const tope = Date.now() + seg * 1000; let x = await fn();
+    while (!vale(x) && Date.now() < tope) { await dormir(500); x = await fn(); }
+    return x;
+  };
   const reclamarSinCodigo = (q, rid) => q.js(`window.SG.MOTOR.llamar("claimLinkedReward",{rewardId:${JSON.stringify(rid)},modo:"item"}).then(function(){return "PASÓ"},function(e){return e.message})`);
   // 13-sep · los capítulos de NEBULA, ya vistos (para las secciones que no van de eso: si no, a mitad
   // de una prueba sale NEBULA contando el Mercado)
@@ -589,8 +596,7 @@ const seccion = async (n, f) => {
       const antes = await fichaDe("ana@lab.test", "lab-clase");
       // 15-sep · todos los retos piden su enlace: se pega uno antes de pulsar
       await ana.js("(function(){ var b=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /Lo he hecho/.test(b.textContent)&&!b.disabled})[0]; var id=b.getAttribute('data-hecho'); [].slice.call(document.querySelectorAll('[data-ev=\\\"'+id+'\\\"]')).forEach(function(i){ i.value='https://padlet.com/ana/prueba-deshacer'; }); b.click(); })(); 1");
-      await dormir(7000);
-      const tras = await fichaDe("ana@lab.test", "lab-clase");
+      const tras = await hastaQue(() => fichaDe("ana@lab.test", "lab-clase"), (x) => x.totalPoints > antes.totalPoints);
       c("deshacer · «Lo he hecho» registra el reto (completeMission de verdad)", tras.totalPoints > antes.totalPoints,
         antes.totalPoints + " → " + tras.totalPoints);
       const retoNuevo = (tras.completedMissionIds || []).filter(x => (antes.completedMissionIds || []).indexOf(x) < 0)[0];
@@ -600,8 +606,7 @@ const seccion = async (n, f) => {
       await dormir(1500);
       // NEBULA pregunta; se confirma
       await ana.js("var c=document.querySelector('.neb-capa'); var b=c&&[].slice.call(c.querySelectorAll('button')).filter(function(x){return !/Ahora no|Mejor no|Cancelar/i.test(x.textContent)})[0]; if(b) b.click(); 1");
-      await dormir(7000);
-      const deshecho = await fichaDe("ana@lab.test", "lab-clase");
+      const deshecho = await hastaQue(() => fichaDe("ana@lab.test", "lab-clase"), (x) => (x.completedMissionIds || []).indexOf(retoNuevo) < 0);
       c("🔴 deshacer · la ALUMNA deshace su propio reto (el botón que Norberto marcó IMPORTANTE)",
         deshecho.totalPoints === antes.totalPoints && (deshecho.completedMissionIds || []).indexOf(retoNuevo) < 0,
         "xp " + tras.totalPoints + " → " + deshecho.totalPoints + " (tenía " + antes.totalPoints + ") · " + (await ana.texto()).slice(0, 160));
@@ -816,8 +821,7 @@ const seccion = async (n, f) => {
         /necesita el enlace/.test(await carla.js("(document.getElementById('nave-aviso')||{}).textContent||''")));
       await carla.foto(FOTOS + "/11-sin-enlace.png");
       await carla.js("[].slice.call(document.querySelectorAll('[data-ev=\"B1\"]')).forEach(function(i){i.value='https://padlet.com/carla/mi-imagen-ia';}); document.querySelector('button[data-hecho=\"B1\"]').click(); 1");
-      await dormir(6000);
-      const f2 = await fichaDe("carla@lab.test", "lab-clase");
+      const f2 = await hastaQue(() => fichaDe("carla@lab.test", "lab-clase"), (x) => (x.completedMissionIds || []).length > (antes.completedMissionIds || []).length);
       c("evidencia · con enlace, B1 se registra", (f2.completedMissionIds || []).length === (antes.completedMissionIds || []).length + 1);
       // el docente lo ve: la ficha de Carla con su enlace, y un aviso en quien tenga huecos
       const A = admin(), fs = A.firestore();
@@ -1098,7 +1102,10 @@ const seccion = async (n, f) => {
         for (let k = 0; k < total + 2; k++) {
           const hay = await p.js("(function(){var b=document.querySelector('.tour.open .tour-next'); if(!b) return 0; b.click(); return 1;})()");
           if (!hay) break;
-          await p.hasta("!!document.querySelector('.tour.open') || !document.querySelector('.tour')", 12); await dormir(1200);
+          // (26-dic · hasta que salga el paso siguiente: con 1,2 s fijos, si la página nueva tardaba más en cargar, la visita parecía
+          // acabada en el 15. Tras el último no hay siguiente: ahí basta con ver que se ha cerrado)
+          const antes = recorrido[recorrido.length - 1].n;
+          await hastaQue(() => vista().catch(() => null), (v) => v && v.n !== antes, recorrido.length < total ? 25 : 2); await dormir(1200);
           const v = await vista(); if (!v) break; recorrido.push(v);
         }
         const nums = recorrido.map(v => v && v.n);
@@ -4247,8 +4254,14 @@ const seccion = async (n, f) => {
       const lara = await nueva("Lara y sus logros de a bordo");
       await lara.ir("entrar.html"); await lara.entrarComo(LARA[0], LARA[1]); await sinBienvenidas(lara);
       await lara.ir("recluta.html?per=" + P); await lara.hasta("!!document.querySelector('#nc-ab')", 30);
-      await dormir(3500);
-      const fd = await fichaDe(LARA[0], P);
+      // (26-dic · hasta que el servidor conteste, no un tiempo fijo; y con eso ya en pantalla, qué se ve)
+      const fd = await hastaQue(() => fichaDe(LARA[0], P), (x) => ((x || {}).stargateDias || {}).total === 1, 40);
+      await dormir(2500);
+      // 🔴 26-dic · alistarse (H1) contaba como «Registra tu primer reto»: el cartel salía al entrar, y la cifra de abajo daba 0 o 1
+      // según lo que tardara en repintar
+      const cartel0 = await lara.js("(document.querySelector('#nave-logro.open')||{}).textContent||''");
+      c("🔴 a bordo · recién alistada no se le celebra ni se le apunta nada: alistarse no es «tu primer reto»",
+        !cartel0 && !Object.keys(fd.stargateHitos || {}).length, cartel0.slice(0, 160) + " · " + JSON.stringify(fd.stargateHitos || {}));
       c("🔴 a bordo · al entrar cuenta su día (una visita, en su zona horaria)", ((fd.stargateDias || {}).total === 1) && !!(fd.stargateDias || {}).tz, JSON.stringify(fd.stargateDias));
       c("a bordo · la ficha lleva la cifra de sus logros de a bordo (0/16)", /0\s*\/\s*16/.test(await lara.js("document.querySelector('#nc-ab').textContent")), await lara.js("document.querySelector('#nc-ab').textContent"));
       // 🔴 las reglas: el alumno no se apunta nada
@@ -6056,15 +6069,20 @@ const seccion = async (n, f) => {
       await abrir(rita, true); await abrir(cari, true); await abrir(uno, false); await abrir(dos, false);
       await rita.js("window.__c.enviar({ t: 'estado', fase: 'juego', de: 'Rita' }); 1"); await cari.js("window.__c.enviar({ t: 'estado', fase: 'preparar', de: 'Caridad' }); 1");
       await uno.js("window.__c.enviar({ t: 'hola' }); 1"); await dos.js("window.__c.enviar({ t: 'hola' }); 1");
-      await dormir(5000);
       const mensajes = async (p) => JSON.parse(await p.js("JSON.stringify(window.__m)"));
-      const [mR, mC, mU, mD] = await Promise.all([rita, cari, uno, dos].map(mensajes));
       const holas = (m) => [...new Set(m.filter((x) => x.t === "hola").map((x) => x.id))];
       const ultimo = (m) => (m.filter((x) => x.t === "estado").pop() || {}).de;
+      const losJugadores = async () => (await fsA.collection("mod_directo").doc(P).collection("jugadores").get()).docs.map((d) => [d.id, d.data().aula]).sort();
+      // (26-dic · eran 5 s fijos: con las funciones en frío, dos de los cuatro mensajes tardaron 7,8 s en llegar y salían tres
+      // fallos que no lo eran. Se espera a que a las cuatro les llegue lo suyo, y 3 s más para que se vea si les llega lo de la otra)
+      await hastaQue(async () => [await Promise.all([rita, cari, uno, dos].map(mensajes)), await losJugadores()],
+        ([[r, k, u, d], j]) => holas(r).length && holas(k).length && ultimo(u) && ultimo(d) && j.length >= 2, 40);
+      await dormir(3000);
+      const [mR, mC, mU, mD] = await Promise.all([rita, cari, uno, dos].map(mensajes));
       c("🔴 dos Comandantes · el juego del final: la pantalla de Rita cuenta a Uno y la de Caridad a Dos (nadie juega en la clase de otra)",
         JSON.stringify(holas(mR)) === JSON.stringify([P + "-esc-alfa"]) && JSON.stringify(holas(mC)) === JSON.stringify([P + "-esc_beta"]), JSON.stringify([holas(mR), holas(mC)]));
       c("🔴 dos Comandantes · y cada móvil sigue la pantalla de su Comandante", ultimo(mU) === "Rita" && ultimo(mD) === "Caridad", JSON.stringify([ultimo(mU), ultimo(mD)]));
-      const js = (await fsA.collection("mod_directo").doc(P).collection("jugadores").get()).docs.map((d) => [d.id, d.data().aula]).sort();
+      const js = await losJugadores();
       c("   cada jugador lleva su escuadrón (lo pone el servidor, de su ficha)", JSON.stringify(js) === JSON.stringify([[P + "-esc-alfa", "esc-alfa"], [P + "-esc_beta", "esc_beta"]]), JSON.stringify(js));
       // el premio del final (como juegos/directo/proyector.js): Rita premia y solo cobra Uno
       const premio = await llama(rita, "M.aulasDe(" + JSON.stringify(P) + ").then(function (a) { return M.llamar('stargateDirecto', { accion: 'premiar', projectId: " + JSON.stringify(P) + ", partida: 'd-lab-54', modo: 'carrera', podio: [], aulas: a.aulas }); })");
