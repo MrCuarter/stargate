@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const ascii = args.indexOf("--ascii") >= 0;
 /**
  * 🔴 LA 64 NO ENTRA POR DEFECTO, y es a propósito. Las demás son lógica pura y tardan dos segundos;
- * la 64 levanta Chrome y recorre la web con cuatro tipos de persona, así que tarda minutos. Meterla
+ * la 64 levanta seis Chrome y recorre la web con cinco tipos de persona: un minuto (26-dic; antes, casi cuatro). Meterla
  * siempre haría que se dejara de lanzar el banco entero, que es peor que no tenerla. Se pide a mano
  * —o la lanza quien vaya a publicar— con `--recorrido`. Por eso es `.cjs` y no `.js`: el filtro de
  * abajo no la ve.

@@ -6,7 +6,7 @@
 <title>El Asedio · reto entre escuadrones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../directo/directo.css?v=b16b09d512">
+<link rel="stylesheet" href="../directo/directo.css?v=7b77af9080">
 <style>
 html,body{min-height:100%}
 body{background:#01040c url(../directo/img/fondo.jpg) center/cover fixed}
@@ -138,7 +138,7 @@ details.mas{margin-top:10px;font-size:14px} details.mas summary{cursor:pointer;c
   </section>
 </main>
 <div id="capa" class="oculto"><div id="capa-cab"><button class="sec" id="b-cerrar">Volver al Asedio</button></div><iframe id="marco" title="El Asedio"></iframe></div>
-<script src="../../assets/js/barras.js?v=b16b09d512"></script>
+<script src="../../assets/js/barras.js?v=7b77af9080"></script>
 <script>
 // EL ASEDIO · reto ASÍNCRONO entre escuadrones (propuesta, semana 11 → 12 en REGULAR; en PUA no hay semana libre).
 // Se abre el lunes y se cierra el lunes siguiente. Cada recluta ataca desde su Nave (la Defensa del directo, en solitario);
@@ -212,7 +212,7 @@ function atacando(si) {
     document.querySelector('#capa .gpba-asa').addEventListener('click', function () { if (BAR.estado().arriba.vista) BAR.mostrar('arriba', 5000); });
   } else if (BAR) BAR.alDia();
 }
-document.getElementById('b-atacar').onclick = function () { if (SRV && !SRV.abierto) return; document.getElementById('marco').src = '../directo/alumno.html?solo=asedio&tema=6&v=b16b09d512' + (PER ? '&per=' + encodeURIComponent(PER) : ''); document.getElementById('capa').classList.remove('oculto'); atacando(true); };
+document.getElementById('b-atacar').onclick = function () { if (SRV && !SRV.abierto) return; document.getElementById('marco').src = '../directo/alumno.html?solo=asedio&tema=6&v=7b77af9080' + (PER ? '&per=' + encodeURIComponent(PER) : ''); document.getElementById('capa').classList.remove('oculto'); atacando(true); };
 document.getElementById('b-cerrar').onclick = function () { atacando(false); document.getElementById('capa').classList.add('oculto'); document.getElementById('marco').src = 'about:blank'; };
 // EL SALÓN: seis categorías, entre TODOS los escuadrones. Tus números salen de tus ataques; los demás, de ejemplo.
 var SALON = [
@@ -312,7 +312,7 @@ if (VISTA) { var bt = document.querySelector('[data-v="' + VISTA + '"]'); if (bt
 </script>
 <script type="module">
 // en la web, los premios, la semana y los nombres del salón salen de _site_data.py → ASEDIO (el build escribe datos.js)
-try { const A = (await import('./datos.js?v=b16b09d512')).ASEDIO; PREMIOS.splice(0, PREMIOS.length, ...A.premios); A.salon.forEach((t, i) => { if (SALON[i]) SALON[i][1] = t; }); pintar(); } catch (e) { /* borrador: sin datos.js */ }
+try { const A = (await import('./datos.js?v=7b77af9080')).ASEDIO; PREMIOS.splice(0, PREMIOS.length, ...A.premios); A.salon.forEach((t, i) => { if (SALON[i]) SALON[i][1] = t; }); pintar(); } catch (e) { /* borrador: sin datos.js */ }
 </script>
 </body>
 </html>

@@ -140,6 +140,9 @@ button.sec{background:#0d2236;color:#e8f6ff;border:1px solid var(--borde);font-w
 .etq{position:absolute;transform:translate(-50%,0);text-align:center;font-size:13px;white-space:nowrap;pointer-events:none}
 .etq b{font-family:Orbitron;font-size:14px;display:block}
 .etq span{opacity:.85}
+.etq{text-shadow:0 0 5px #02030a,0 0 5px #02030a,0 1px 2px #000;opacity:.85}.etq.sel{opacity:1}.etq.sel b{color:var(--cian)}
+/* con poco alto, solo el nombre: la medalla que falta ya la dice la ficha */
+#etiquetas.junto .etq b,#etiquetas.fino .etq b{font-size:13px;letter-spacing:-.02em}#etiquetas.junto .etq .med.nada,#etiquetas.junto .etq br{display:none}#etiquetas.junto .etq .med{font-size:10px;padding:0 6px;margin:0 1px}
 .med{display:inline-block;font-family:Orbitron;font-size:11px;letter-spacing:.08em;border-radius:20px;padding:2px 8px;margin-top:3px;border:1px solid currentColor}
 .med.oro{color:var(--oro)} .med.plata{color:var(--plata)} .med.bronce{color:var(--bronce)} .med.nada{color:#7f95a8}
 #ficha-planeta{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);pointer-events:auto}
@@ -159,6 +162,7 @@ button.sec{background:#0d2236;color:#e8f6ff;border:1px solid var(--borde);font-w
 .premio b{color:var(--ambar)}
 #carga{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-family:Orbitron;font-size:18px;color:var(--cian)}
 #carga .barra{width:260px}
+@media (max-height:600px){#mapa-ui .cab{top:8px}#mapa-ui .cab h1{font-size:18px}#mapa-ui .cab p,#ficha-planeta .mis p{display:none}#ficha-planeta{bottom:8px;padding:8px 14px}#ficha-planeta .mis{padding:4px 0}}
 @media (max-width:480px){#ficha-planeta{padding:12px 14px;bottom:10px}#ficha-planeta .mis{grid-template-columns:1fr}}
 @media (max-width:760px){.teclas{grid-template-columns:1fr;gap:4px}.teclas kbd{justify-self:start}.hud-pts .pts{min-width:0;padding:5px 10px}.pts b{font-size:18px}#com canvas{width:90px;height:90px}#com .txt{font-size:14px}#pregunta ol{grid-template-columns:1fr}#pregunta li{font-size:14px}.progreso{top:64px;width:70vw}#reloj-m{font-size:16px}.res{grid-template-columns:1fr}}
 </style>
@@ -195,6 +199,6 @@ button.sec{background:#0d2236;color:#e8f6ff;border:1px solid var(--borde);font-w
 
 <div id="pantalla" class="pantalla oculto"><div class="caja" id="pantalla-caja"></div></div>
 
-<script type="module" src="juego.js?v=b16b09d512"></script>
+<script type="module" src="juego.js?v=7b77af9080"></script>
 </body>
 </html>

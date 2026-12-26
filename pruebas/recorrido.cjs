@@ -25,7 +25,8 @@ const fs = require("fs"), path = require("path"), os = require("os"), { spawn } 
 
 const RAIZ = path.resolve(__dirname, "..");
 const CHROME = "/Users/nor/Library/Caches/ms-playwright/chromium-1223/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
-const P_CDP = 9444, P_WEB = 8765;
+// (26-dic · la batería se reparte en partes a la vez: cada una trae sus puertos, ver `prueba64_recorrido.cjs`)
+const P_CDP = Number(process.env.SG64_CDP) || 9444, P_WEB = Number(process.env.SG64_WEB) || 8765;
 const VER = process.argv.includes("--ver");
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 
@@ -183,6 +184,11 @@ async function pestana(quien) {
   await c.enviar("Page.enable"); await c.enviar("Runtime.enable"); await c.enviar("Log.enable");
   await c.enviar("Emulation.setDeviceMetricsOverride",
     { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+
+  // 26-dic · qué escucha un clic de verdad: `addEventListener` no deja rastro en el elemento y la lista de excepciones de
+  // «botones mudos» crecía a mano. Se apunta al ponerlo, y así un botón sin nadie detrás sigue saliendo.
+  await c.enviar("Page.addScriptToEvaluateOnNewDocument", { source: `(function(){ var de = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (t) { if (t === "click" && this instanceof Element) this.__oyeClic = true; return de.apply(this, arguments); }; })();` });
 
   // 🔴 LA PIEZA CLAVE: cambiar el motor por el de mentira. Se intercepta la petición de red, así
   // que la página carga exactamente igual que en producción — mismo HTML, mismo CSS, mismo JS de

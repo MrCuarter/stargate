@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=b16b09d512';
-import { SERVIDOR, enEnsayo } from './servidor.js?v=b16b09d512';
+import { PREMIOS, CRITERIOS, ORDEN, NIVELES } from './servidor-local.js?v=7b77af9080';
+import { SERVIDOR, enEnsayo } from './servidor.js?v=7b77af9080';
 
 const V3 = THREE.Vector3;
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ const MISIONES = [
 
 // 🔴 En la web, lo que se CUENTA de cada misión (título, lema, cuándo) llega de _site_data.py → datos.js (lo escribe el
 // build); aquí manda solo la jugabilidad. En el borrador no hay datos.js y se queda lo de arriba.
-try { const D = await import('./datos.js?v=b16b09d512'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
+try { const D = await import('./datos.js?v=7b77af9080'); for (const d of D.RUTA.misiones) { const m = MISIONES.find((x) => x.id === d.id); if (m) Object.assign(m, { titulo: d.titulo, lema: d.lema, cuando: d.cuando, tema: d.final ? 'final' : d.tema }); } } catch (e) { /* borrador: sin datos.js */ }
 
 // el tramo que solo existe en el repaso: preguntas de los ocho temas, rumbo a la Estática
 const VIAJE = { id: 'viaje', n: '∞', de: 0, a: 9, tema: 'todo', cuando: 'Simulador de vuelo', titulo: 'Todo el viaje',
@@ -116,7 +116,7 @@ const cielo = new THREE.HemisphereLight(0x9fd8ff, 0x1a0b24, 0.9); escena.add(cie
 const sol = new THREE.DirectionalLight(0xfff0d8, 2.4); sol.position.set(6, 10, 8); escena.add(sol);
 const contra = new THREE.DirectionalLight(0x5ff4ff, 1.6); contra.position.set(-8, 4, -10); escena.add(contra);
 function ajustar() { render.setSize(innerWidth, innerHeight, false); camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); }
-addEventListener('resize', ajustar); ajustar();
+addEventListener('resize', () => { ajustar(); fichaAlta = 0; mapaPorColocar = true; }); ajustar();
 
 const texChispa = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 // estrellas: se mueven hacia la cámara a la velocidad del mundo
@@ -404,11 +404,37 @@ const nodosMapa = [];
 let naveMapa = null, elegido = null, marcasMapa = {}, repasoMapa = {};
 const lineasMapa = [];
 const COLOR_MED = { nada: 0x3b5266, bronce: 0xe0945a, plata: 0xcfe3f0, oro: 0xffd54a };
-function posNodo(i) {
-  if (i === 0) return new V3(-11.2, -1.4, -2.2);
-  if (i === 9) return new V3(11.3, 1.1, -3);
-  const t = (i - 1) / 7;
-  return new V3(-8.4 + t * 15.4, Math.sin(t * Math.PI * 2) * 1.5 - 0.3, -2 - Math.cos(t * Math.PI) * 1.2);
+// 26-dic · LOS PLANETAS SE REPARTEN EN EL HUECO LIBRE, entre el título y la ficha. Con sitios fijos, en el móvil los diez
+// caían en 390 px y los nombres se pisaban, y en horizontal la ficha los tapaba. Ahora van en una fila si caben o en
+// serpiente (cada fila al revés que la anterior, para que la ruta no cruce la pantalla), y encogen si la fila es baja.
+const DIST_MAPA = 14, Z_MAPA = -2;
+const radioNodo = (p) => p.grande ? 1.65 : p.nave ? 0.6 : p.anillo ? 0.75 : 0.56; // medio alto, medido en pantalla
+const anchoNodo = (p) => p.nave ? 1.65 : p.anillo ? 1.05 : radioNodo(p);
+let fichaAlta = 0, mapaPorColocar = true;
+function colocarMapa(yaMismo) {
+  mapaPorColocar = false;
+  const W = innerWidth, H = innerHeight, n = nodosMapa.length;
+  // la ficha más alta que se haya visto: si no, los planetas saltarían cada vez que se toca uno
+  fichaAlta = Math.max(fichaAlta, $('ficha-planeta').offsetHeight);
+  const arriba = document.querySelector('#mapa-ui .cab').getBoundingClientRect().bottom + 6, abajo = H - fichaAlta - 24;
+  const ancho = Math.min(W - 12, 1240), alto = Math.max(90, abajo - arriba);
+  const cols = ancho >= 1080 ? n : Math.max(3, Math.min(6, Math.floor(ancho / 112))), filas = Math.ceil(n / cols);
+  const cw = ancho / cols, ch = alto / filas, ppu = H / (2 * DIST_MAPA * Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)));
+  const junto = ch < 118; $('etiquetas').classList.toggle('junto', junto); $('etiquetas').classList.toggle('fino', cw < 116);
+  nodosMapa.forEach((g, i) => {
+    const f = Math.floor(i / cols), enFila = Math.min(cols, n - f * cols), k = i % cols, col = f % 2 ? cols - 1 - k : k;
+    const hueco = f === filas - 1 && enFila < cols ? (f % 2 ? -1 : 1) * (cols - enFila) / 2 : 0;
+    const letra = junto ? 20 : g.userData.p.grande ? 64 : 44; // La Estática lleva dos medallas: la suya y la de Vaeon
+    const s = Math.min(1, (ch - letra - 8) / (2 * radioNodo(g.userData.p) * 1.12 * ppu), cw * 0.84 / (2 * anchoNodo(g.userData.p) * ppu));
+    const onda = filas === 1 ? Math.sin((i - 1) / 7 * Math.PI * 2) * Math.min(ch * 0.16, 60) : 0;
+    const x = (W - ancho) / 2 + (col + 0.5 + hueco) * cw, y = arriba + (f + 0.5) * ch - letra / 2 - onda;
+    g.userData.sitio = new V3((x - W / 2) / ppu, (H / 2 - y) / ppu, Z_MAPA); g.userData.escala = s;
+    g.userData.medio = g.userData.etq.offsetWidth / 2;
+    if (yaMismo) { g.position.copy(g.userData.sitio); g.scale.setScalar(s); }
+  });
+}
+function trazarRuta() {
+  lineasMapa.forEach((l, i) => { l.geometry.setFromPoints([nodosMapa[i].position, nodosMapa[i + 1].position]); l.computeLineDistances(); });
 }
 function montarMapa() {
   NODOS.forEach((p, i) => {
@@ -419,17 +445,16 @@ function montarMapa() {
     else cuerpo = esfera(p.k, p.grande ? 1.3 : 0.5);
     g.add(cuerpo);
     if (p.anillo) { const r = new THREE.Mesh(new THREE.RingGeometry(0.7, 1.05, 64), new THREE.MeshBasicMaterial({ color: 0xffc24a, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })); r.rotation.x = Math.PI / 2.6; g.add(r); }
-    g.position.copy(posNodo(i));
     g.userData = { p, i, cuerpo };
     mapa.add(g); nodosMapa.push(g);
     const e = document.createElement('div'); e.className = 'etq'; $('etiquetas').appendChild(e); g.userData.etq = e;
   });
   for (let i = 0; i < 9; i++) {
-    const geo = new THREE.BufferGeometry().setFromPoints([posNodo(i), posNodo(i + 1)]);
+    const geo = new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]);
     const l = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: COLOR_MED.nada, dashSize: 0.25, gapSize: 0.18, transparent: true, opacity: 0.9 }));
     l.computeLineDistances(); mapa.add(l); lineasMapa.push(l);
   }
-  naveMapa = modelos.nave.clone(); naveMapa.scale.multiplyScalar(0.22); mapa.add(naveMapa);
+  naveMapa = modelos.nave.clone(); naveMapa.scale.multiplyScalar(0.22); naveMapa.userData.tam = naveMapa.scale.x; mapa.add(naveMapa);
 }
 const medDe = (id) => (marcasMapa[id] && marcasMapa[id].medalla) || 'nada';
 const NOMBRE_MED = { nada: 'Sin medalla', bronce: 'Bronce', plata: 'Plata', oro: 'Oro' };
@@ -437,7 +462,7 @@ function pintarEtiquetas() {
   nodosMapa.forEach((g) => {
     const { p, i } = g.userData;
     const llegan = MISIONES.filter((m) => m.a === i);
-    g.userData.etq.innerHTML = `<b>${esc(p.n)}</b>${llegan.map((m) => `<span class="med ${medDe(m.id)}">${m.final ? 'Vaeon · ' : ''}${NOMBRE_MED[medDe(m.id)]}</span>`).join('<br>')}`;
+    g.userData.etq.innerHTML = `<b>${esc(p.n)}</b>${llegan.map((m) => `<span class="med ${medDe(m.id)}">${m.final ? (medDe(m.id) === 'nada' ? 'Vaeon' : 'Vaeon · ' + NOMBRE_MED[medDe(m.id)]) : NOMBRE_MED[medDe(m.id)]}</span>`).join('<br>')}`;
   });
   lineasMapa.forEach((l, i) => l.material.color.set(COLOR_MED[medDe(MISIONES[i].id)]));
 }
@@ -451,7 +476,7 @@ async function entrarMapa() {
   marcasMapa = await SERVIDOR.marcas(); if (REPASO) repasoMapa = await SERVIDOR.repaso(); pintarEtiquetas();
   // la nave espera en la primera misión sin medalla
   const sig = MISIONES.find((m) => medDe(m.id) === 'nada') || MISIONES[9];
-  elegirNodo(nodosMapa[sig.a]);
+  fichaAlta = 0; elegirNodo(nodosMapa[sig.a]); colocarMapa(true); trazarRuta();
 }
 function elegirNodo(g) {
   elegido = g; const { i } = g.userData, f = $('ficha-planeta');
@@ -467,26 +492,39 @@ function clicMapa() {
   if (!raton) return;
   rayo.setFromCamera(new THREE.Vector2(raton.x, raton.y), camara);
   const hit = rayo.intersectObjects(nodosMapa, true)[0];
-  if (!hit) return;
+  if (!hit) { // con el dedo no se acierta en un planeta pequeño: vale tocar su nombre, o cerca
+    const x = (raton.x + 1) / 2 * innerWidth, y = (1 - raton.y) / 2 * innerHeight;
+    const suyo = nodosMapa.find((g) => { const r = g.userData.etq.getBoundingClientRect(); return x > r.left - 4 && x < r.right + 4 && y > r.top - 4 && y < r.bottom + 4; });
+    if (suyo) { elegirNodo(suyo); return; }
+    let cerca = null, d = 48;
+    nodosMapa.forEach((g) => { const v = g.position.clone().project(camara), q = Math.hypot((v.x - raton.x) * innerWidth / 2, (v.y - raton.y) * innerHeight / 2); if (q < d) { d = q; cerca = g; } });
+    if (cerca) elegirNodo(cerca);
+    return;
+  }
   let o = hit.object; while (o && !nodosMapa.includes(o)) o = o.parent;
   if (o) elegirNodo(o);
 }
 function tickMapa(dt) {
+  if (mapaPorColocar || $('ficha-planeta').offsetHeight > fichaAlta) colocarMapa(false);
+  camara.position.set(Math.sin(reloj * 0.15) * 0.4, 0, Z_MAPA + DIST_MAPA); camara.lookAt(0, 0, Z_MAPA); camara.updateMatrixWorld();
+  let seMueve = false;
   nodosMapa.forEach((g, i) => {
-    if (!g.userData.p.nave) g.userData.cuerpo.rotation.y += dt * (0.25 + i * 0.02);
-    const sel = g === elegido, s = sel ? 1.3 : 1; g.scale.lerp(new V3(s, s, s), 0.12);
-    const v = g.position.clone().add(new V3(0, g.userData.p.grande ? -1.8 : -1.0, 0)).project(camara);
-    const e = g.userData.etq; e.style.left = (v.x * 0.5 + 0.5) * innerWidth + 'px'; e.style.top = (-v.y * 0.5 + 0.5) * innerHeight + 'px';
-    e.style.opacity = sel ? 1 : 0.8;
+    const u = g.userData;
+    if (!u.p.nave) u.cuerpo.rotation.y += dt * (0.25 + i * 0.02);
+    if (g.position.distanceToSquared(u.sitio) > 1e-5) { g.position.lerp(u.sitio, 0.14); seMueve = true; }
+    const sel = g === elegido, s = u.escala * (sel ? 1.12 : 1); g.scale.lerp(new V3(s, s, s), 0.12);
+    const v = g.position.clone().add(new V3(0, -radioNodo(u.p) * u.escala * 1.12 - 0.08, 0)).project(camara);
+    const x = Math.max(u.medio + 4, Math.min(innerWidth - u.medio - 4, (v.x * 0.5 + 0.5) * innerWidth));
+    const e = u.etq; e.style.left = x + 'px'; e.style.top = (-v.y * 0.5 + 0.5) * innerHeight + 'px';
+    e.classList.toggle('sel', sel);
   });
+  if (seMueve) trazarRuta();
   if (elegido && naveMapa) {
-    const obj = elegido.position.clone().add(new V3(0, 1.15 + Math.sin(reloj * 2) * 0.1, 0.9));
-    naveMapa.position.lerp(obj, 0.05); naveMapa.rotation.y = Math.PI * 0.5 + Math.sin(reloj) * 0.3;
+    const e = elegido.userData.escala, r = radioNodo(elegido.userData.p) * e;
+    naveMapa.scale.setScalar(naveMapa.userData.tam * Math.max(0.5, e));
+    naveMapa.position.lerp(elegido.position.clone().add(new V3(0, r + 0.35 * e + Math.sin(reloj * 2) * 0.08, 0.9)), 0.08);
+    naveMapa.rotation.y = Math.PI * 0.5 + Math.sin(reloj) * 0.3;
   }
-  // que quepan de la Cero a la Estática sea cual sea el ancho de la pantalla
-  const dist = Math.max(12, 13.9 / (Math.tan(THREE.MathUtils.degToRad(camara.fov / 2)) * camara.aspect)) + 2;
-  camara.position.set(Math.sin(reloj * 0.15) * 0.6, 1.2 + dist * 0.05, dist - 2);
-  camara.lookAt(0, 0, -2);
 }
 
 // ───────────────────────────────────────── briefing
@@ -891,7 +929,7 @@ function enhorabuena() {
     <p>Puedes seguir jugando o pasar al siguiente módulo.</p>
     <div class="botones"><button class="sec" id="b-seguir">Seguir jugando</button><button id="b-sig">Pasar al siguiente módulo</button></div>`);
   $('b-seguir').onclick = () => { pausa = false; try { if (actx) actx.resume(); } catch (e) { /* sin audio */ } $('pantalla').classList.add('oculto'); };
-  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=b16b09d512'; };
+  $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=7b77af9080'; };
 }
 
 // ───────────────────────────────────────── VAEON
@@ -1297,7 +1335,7 @@ async function fin(llego, motivo = '') {
       <p>Aciertos en este vuelo: <b>${X.aciertos} de ${X.preguntas}</b>. ${quedan ? `Te ${quedan === 1 ? 'queda una pregunta' : 'quedan ' + quedan + ' preguntas'} por acertar: vuelve a volar y te esperarán en las puertas.` : 'Has acertado todas las preguntas de este planeta.'}</p>
       <div class="botones"><button id="b-otra">${quedan ? 'Volver a volar' : 'Volar otra vez'}</button>${quedan ? '' : '<button class="sec" id="b-sig">Pasar al siguiente módulo</button>'}</div>`);
       $('b-otra').onclick = () => { $('pantalla').classList.add('oculto'); briefing(m); };
-      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=b16b09d512'; };
+      if ($('b-sig')) $('b-sig').onclick = () => { avisarAcademia({ siguiente: true }); if (window.parent === window) location.href = '../../academia.html?v=7b77af9080'; };
     }, llego ? 1200 : 1500);
     return;
   }
@@ -1305,7 +1343,7 @@ async function fin(llego, motivo = '') {
   try { window.parent !== window && window.parent.postMessage({ sgRuta: { mision: m.id, medalla: r.medalla, puntos: Math.round(datos.puntos) } }, '*'); } catch (e) { /* sin padre */ }
   const X = M;
   if (r.repaso) { // el Simulador de vuelo: la marca va a la sala de Joran (su ranking y sus hitos)
-    try { const S = await import(SALA + 'comun.js?v=b16b09d512'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
+    try { const S = await import(SALA + 'comun.js?v=7b77af9080'); S.registrarPartida('vuelo', r.total, { nivel: r.nivel, mision: m.id }); } catch (e) { console.warn('sin sala', e); }
     setTimeout(() => {
       $('hud').classList.add('oculto');
       pantalla(`<div class="kicker">Simulador de vuelo · nivel ${esc(NIVELES[r.nivel].n)} (×${String(NIVELES[r.nivel].mult).replace('.', ',')})</div>
