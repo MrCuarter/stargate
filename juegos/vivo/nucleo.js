@@ -170,7 +170,7 @@
     // el mando, en la web: sin clase simulada ni móvil de prueba, y «Salir» vuelve a la pantalla del directo
     if (web) {
       ["b-sim", "a-movil"].forEach(id => { const el = F.$(id); if (el) el.hidden = true; });
-      const sal = F.$("a-salir"); if (sal) sal.href = F.url("../directo/proyector.html?v=121e20c482");
+      const sal = F.$("a-salir"); if (sal) sal.href = F.url("../directo/proyector.html?v=b16b09d512");
     }
     return { gente, recibir, emitir, simular, web, nuevaRonda: () => { ronda++; }, bots: () => bots.filter(b => gente.has(b.id)).map(b => gente.get(b.id)) };
   };
@@ -247,6 +247,15 @@ vec3 estatica(vec3 col, vec2 px, float k){
     }
   };
 
-  /* Barra de mando del docente: se esconde con la tecla H */
-  addEventListener("keydown", e => { if (e.target.matches("input,textarea")) return; if (e.key === "h" || e.key === "H") document.body.classList.toggle("sin-mando"); if (e.key === "f" || e.key === "F") F.pantallaCompleta(); });
+  /* La barra de mando del docente (26-dic · GamificaPro sdk/barras.js, GP.barras): se asoma al empezar, se esconde sola y vuelve con su asa o
+     con la B (o la H, la de siempre). En pantallas pequeñas o bajas va al final de la página y se queda. Sin la pieza, la H como antes. */
+  const mando = document.querySelector(".mando"), chica = matchMedia("(max-width:820px),(max-height:520px)");
+  const BAR = mando && window.GP && window.GP.barras ? window.GP.barras.poner({ abajo: [mando], borde: 0, gracia: 6000, cuando: () => !chica.matches,
+    textos: { abajo: { mostrar: "Mostrar el mando (B)", ocultar: "Esconder el mando (B)" } } }) : null;
+  if (BAR) { BAR.texto("abajo", "Mando"); F.barra = BAR; }
+  const alternarMando = () => {
+    const e = BAR && BAR.estado().abajo;
+    if (!e || !e.recogida) document.body.classList.toggle("sin-mando"); else if (e.vista) BAR.ocultar("abajo"); else BAR.mostrar("abajo", 8000);
+  };
+  addEventListener("keydown", e => { if (e.target.matches("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return; if (/^[hb]$/i.test(e.key)) alternarMando(); if (e.key === "f" || e.key === "F") F.pantallaCompleta(); });
 })();

@@ -26,7 +26,7 @@ function montar(conMotor) {
   const motor = { auth: { currentUser: { uid: "u" } }, directoCanal: (per, doc, yo, f) => { alCanal = f; return { enviar: m => enviados.push(JSON.parse(JSON.stringify(m))), cerrar: () => { cerrado++; }, mio: async () => null }; } };
   const w = {
     location: { search: conMotor ? "?per=per-x&sesion=1&v=0123456789" : "", href: "https://s.test/juegos/vivo/puente.html" + (conMotor ? "?per=per-x&sesion=1&v=0123456789" : ""), reload() {}, replace() {} },
-    document: { getElementById: () => null, body: { classList: { toggle() {} } }, documentElement: {}, addEventListener() {} },
+    document: { getElementById: () => null, querySelector: () => null, body: { classList: { toggle() {} } }, documentElement: {}, addEventListener() {} },
     matchMedia: () => ({ matches: false }), performance: { now: () => Date.now() }, URL, URLSearchParams, Math, JSON, Date, Number, String, Object, Array, console,
     setInterval: f => { relojes.push(f); return relojes.length; }, clearInterval() {}, setTimeout, addEventListener: (t, f) => { (oyentes[t] = oyentes[t] || []).push(f); }
   };

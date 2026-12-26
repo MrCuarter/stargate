@@ -4695,6 +4695,7 @@ tu ficha de recluta y las recompensas. <b>NEBULA</b> te acompaña.</p></header>
 <script src="assets/js/rampa.js" defer></script>
 <script src="assets/js/diferido.js" defer></script>
 <script src="assets/js/trozos.js" defer></script>
+<script src="assets/js/barras.js" defer></script>
 <script>window.GP_INVESTIGACION={_INVESTIGACION_JSON};</script><script src="assets/js/investigacion.js" defer></script>
 <script src="assets/js/recluta.js" defer></script>
 </div></section>
@@ -5809,7 +5810,7 @@ _html = head("STARGATE · La Academia de la Cero", "El curso del profesorado de 
              "acad").replace("</head>", _cabeza_motor() + '<meta name="robots" content="noindex,nofollow">\n'
                + '<script>window.SG_TUTORIALES=' + json.dumps(TUTORIALES_V) + ';window.SG_ACADEMIA=' + json.dumps(ACADEMIA, ensure_ascii=False).replace("</", "<\\/") + ';</script>\n</head>') + '''
 <section id="academia"><div class="wrap"><div id="acd-app"><p class="muted">Cargando la Academia…</p></div>
-''' + '<script src="' + _v("assets/js/fiesta.js") + '" defer></script>' + '<script src="' + _v("assets/js/academia.js") + '" defer></script>' + '''
+''' + '<script src="' + _v("assets/js/barras.js") + '" defer></script>' + '<script src="' + _v("assets/js/fiesta.js") + '" defer></script>' + '<script src="' + _v("assets/js/academia.js") + '" defer></script>' + '''
 </div></section>
 ''' + FOOT
 open(os.path.join(HERE, "academia.html"), "w", encoding="utf-8").write(_ver_assets(_html))

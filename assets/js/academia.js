@@ -378,6 +378,7 @@
     return (m ? "juegos/ruta/index.html?mision=" + encodeURIComponent(m[1]) : "juegos/joran/" + encodeURIComponent(h.maquina) + ".html?x=1") +
       "&banco=academia&embed=1&tanda=" + encodeURIComponent(e.id);
   }
+  var BAR_J = null;
   function engancharJuego(e, h) {
     var caja = document.getElementById("acd-juego-marco"); if (!caja) return;
     var bj = caja.querySelector("[data-jugar]");
@@ -389,9 +390,18 @@
       caja.innerHTML = '<iframe src="' + esc(urlJuego(e, h)) + '" title="' + esc(h.n) + '" allow="fullscreen; autoplay" allowfullscreen></iframe>' +
         '<div class="acd-juego-pie"><span id="acd-juego-st">' + (estado(h).ok ? ico("hecho") + " Todas acertadas: juega lo que quieras." : (e.preguntas || []).length + " preguntas · la que falles vuelve a salir") + "</span>" +
         '<button type="button" class="btn min" data-pantalla>Pantalla completa</button><button type="button" class="btn min" data-salir>Salir del juego</button></div>';
-      var fr = caja.querySelector("iframe");
-      caja.querySelector("[data-pantalla]").onclick = function () { try { (fr.requestFullscreen || fr.webkitRequestFullscreen).call(fr); } catch (x) { /* sin pantalla completa */ } };
-      caja.querySelector("[data-salir]").onclick = function () { JUGANDO = false; pintar(); };
+      var fr = caja.querySelector("iframe"), pie = caja.querySelector(".acd-juego-pie");
+      caja.querySelector("[data-pantalla]").onclick = function () { try { (caja.requestFullscreen || caja.webkitRequestFullscreen).call(caja); } catch (x) { /* sin pantalla completa */ } };
+      caja.querySelector("[data-salir]").onclick = function () { JUGANDO = false; if (BAR_J) { BAR_J.quitar(); BAR_J = null; } if (document.fullscreenElement === caja) document.exitFullscreen(); pintar(); };
+      // 26-dic · el juego ocupa la ventana entera y este pie se esconde solo; vuelve con su asa (GamificaPro sdk/barras.js). `borde: 0`:
+      // jugando se lleva el ratón al borde a cada momento. Al sacarlo con el asa, se va a los 5 s (el ratón se queda dentro del marco)
+      if (BAR_J) { BAR_J.quitar(); BAR_J = null; }
+      if (window.GP && window.GP.barras) {
+        BAR_J = window.GP.barras.poner({ abajo: [pie], raiz: caja, borde: 0, gracia: 3200, cuando: function () { return true; },
+          textos: { abajo: { mostrar: "Mostrar la barra: salir del juego", ocultar: "Esconder la barra" } } });
+        BAR_J.texto("abajo", "Salir");
+        caja.querySelector(".gpba-asa").addEventListener("click", function () { if (BAR_J && BAR_J.estado().abajo.vista) BAR_J.mostrar("abajo", 5000); });
+      }
       setTimeout(function () { try { fr.focus(); } catch (x) { /* nada */ } }, 300);
     };
     var bd = caja.querySelector("[data-demo-j]"); if (bd) bd.onclick = function () { guardarPaso(h.id, { ok: true, demo: true }); trasHito(); };

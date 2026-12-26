@@ -23,9 +23,13 @@ body.proyector{overflow:hidden}
 .mando{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(1,4,12,.92) 40%);z-index:5;transition:opacity .3s,transform .3s}
 .mando .hueco{flex:1}
 .mando small{opacity:.6;font-size:12px}
+/* 26-dic · con el mando escondido (nucleo.js → BAR), lo proyectado llega hasta abajo; el asa solo necesita su franja */
+body.proyector{--gpba-capa:6;--gpba-fondo:rgba(1,4,12,.86);--gpba-tinta:#cfeff3;--gpba-linea:rgba(95,244,255,.35)}
+.mando.gpba-fija{background:rgba(1,4,12,.95)}
 body.sin-mando .mando{opacity:0;transform:translateY(100%);pointer-events:none}
 .capa>:first-child{padding-right:clamp(112px,20vw,280px)}
 @media (max-width:1180px){.capa{padding-bottom:calc(clamp(14px,3vw,44px) + 118px)}}
+body.gpba-abajo .capa{padding-bottom:max(30px,clamp(14px,3vw,44px))}
 .caja-voz{background:var(--panel);border:1px solid var(--borde);border-left:4px solid var(--cian);border-radius:14px;padding:clamp(10px,1.4vw,20px) clamp(14px,1.8vw,26px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .caja-voz .quien{font-family:Orbitron,sans-serif;font-size:clamp(10px,1vw,13px);letter-spacing:.2em;color:var(--cian);margin-bottom:4px}
 .caja-voz p{font-size:clamp(16px,2vw,30px);min-height:2.9em}

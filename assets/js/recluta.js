@@ -676,13 +676,35 @@
    */
   function abrirJuego(url){
     cerrarJuego();
-    var c=document.createElement('div'); c.className='capa-juego'+(/juegos\/asedio\//.test(url)?' de-asedio':''); c.id='capa-juego';
-    c.innerHTML='<button type="button" class="btn min capa-juego-x" id="capa-juego-x">Volver a la Nave</button>'
-      +'<iframe src="'+esc(url)+'" title="Juego" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+    var c=document.createElement('div'); c.className='capa-juego'; c.id='capa-juego';
+    c.innerHTML='<iframe src="'+esc(url)+'" title="Juego" allow="autoplay; fullscreen" allowfullscreen></iframe>';
     document.body.appendChild(c); document.body.classList.add('con-juego');
-    c.querySelector('#capa-juego-x').onclick=cerrarJuego;
+    barraJuego(c, 'Volver a la Nave', 'Nave', cerrarJuego);
     try{ c.querySelector('iframe').focus(); }catch(e){}
   }
+  /**
+   * 🔴 26-dic · EL JUEGO, A PANTALLA LLENA (GamificaPro sdk/barras.js, `GP.barras`, común con DPG). El botón de salir se quedaba flotando
+   * encima del juego. Ahora va en una barra que se asoma al abrir y se esconde sola; vuelve con el asa de arriba. `borde: 0`: jugando se
+   * lleva el ratón al borde a cada momento, y la barra no debe salir por eso. Sin la pieza, la barra se queda fija encima del juego.
+   * El ratón y el dedo se quedan dentro del marco: al sacarla con el asa, se va sola a los 5 s.
+   */
+  function barraJuego(capa, boton, letrero, alSalir){
+    var cab=document.createElement('div'); cab.className='capa-juego-cab';
+    cab.innerHTML='<button type="button" class="btn min capa-juego-x">'+esc(boton)+'</button>';
+    capa.insertBefore(cab, capa.firstChild); cab.firstChild.onclick=alSalir;
+    var B=window.GP&&GP.barras&&GP.barras.poner({ arriba:[cab], raiz:capa, borde:0, gracia:2600, cuando:function(){ return true; },
+      textos:{ arriba:{ mostrar:'Mostrar la barra: '+boton, ocultar:'Esconder la barra' } } });
+    if(B){
+      B.texto('arriba', letrero);
+      capa.querySelector('.gpba-asa').addEventListener('click', function(){ if(B.estado().arriba.vista) B.mostrar('arriba', 5000); });
+    }
+    return { quitar:function(){ if(B) B.quitar(); cab.remove(); } };
+  }
+  // el Asedio abre su ataque dentro y trae su propia barra («Volver al Asedio»): mientras dura, la de la Nave no se ve
+  window.addEventListener('message', function(ev){
+    var c=document.getElementById('capa-juego'), f=c&&c.querySelector('iframe');
+    if(f&&ev.origin===location.origin&&ev.source===f.contentWindow&&ev.data&&ev.data.sgJuego) c.classList.toggle('dentro', ev.data.sgJuego==='dentro');
+  });
   function cerrarJuego(){ var c=document.getElementById('capa-juego'); if(!c) return; c.remove(); document.body.classList.remove('con-juego'); refrescarYo(); }
   document.addEventListener('click', function(ev){
     var a=ev.target.closest&&ev.target.closest('a[data-juego]'); if(!a) return;
@@ -3134,16 +3156,27 @@
   function simNuevo(){ try{ return abierto('simulador') && !localStorage.getItem(SIM_VISTO); }catch(e){ return false; } }
   function verSimulador(si){
     var SJ=window.SG_SALA_JORAN, cap=document.getElementById('nave-sim');
-    if(!si){ if(cap) cap.style.display='none'; return; }
+    if(!si){ if(cap){ cap.style.display='none'; simLleno(cap, false); } return; }
     if(!SJ) return;
     if(!cap){
       cap=document.createElement('section'); cap.id='nave-sim'; cap.className='nave-sim';
       cap.innerHTML='<iframe class="sim-marco" title="El Simulador de Joran" allow="fullscreen; autoplay" allowfullscreen src="'
         +esc(SJ.juego+'index.html?per='+encodeURIComponent(per)+'&v='+SJ.v)+'"></iframe>';
+      cap.querySelector('iframe').addEventListener('load', function(){ if(cap.style.display!=='none') simLleno(cap, simJugando(cap)); });
       root.parentNode.insertBefore(cap, root.nextSibling);
     }
     cap.style.display='';
+    simLleno(cap, simJugando(cap));
     try{ localStorage.setItem(SIM_VISTO,'1'); }catch(e){}
+  }
+  // 26-dic · la sala se ve con la barra de la Nave; al encender una máquina, el juego ocupa la pantalla entera (barraJuego) y al volver a
+  // la sala se recoge. Se sabe por la página que hay en el marco: el índice es la sala; las demás, máquinas.
+  function simJugando(cap){ try{ return /\/joran\/(?!index\.html)[\w-]+\.html$/.test(cap.querySelector('iframe').contentWindow.location.pathname); }catch(e){ return false; } }
+  function simLleno(cap, si){
+    if(!!cap._bar===!!si) return;
+    cap.classList.toggle('lleno', si); document.body.classList.toggle('con-juego', si);
+    if(si){ var fr=cap.querySelector('iframe'); cap._bar=barraJuego(cap, 'Volver a la sala', 'Sala', function(){ fr.src=fr.getAttribute('src'); }); }
+    else { cap._bar.quitar(); cap._bar=null; }
   }
   var TABS_VIEJAS={ficha:'nave',semana:'nave',planetas:'retos',premios:'mercado',tablero:'rankings'};
   // ================= LA NAVE POR CAPÍTULOS (13-sep) =================

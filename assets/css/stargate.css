@@ -7270,10 +7270,13 @@ a.ru-m:hover{background:rgba(95,244,255,.14)}
 @media (max-width:900px){.ruta-caja{grid-template-columns:1fr}.ru-lista{grid-template-columns:repeat(2,1fr)}}
 
 /* 27-sep · los juegos (la Ruta y la sala de Joran), en una capa a pantalla completa encima de la Nave (borrador) */
-.capa-juego{position:fixed;inset:0;z-index:9000;background:#02030a}
-.capa-juego iframe{width:100%;height:100%;border:0;display:block}
-.capa-juego-x{position:absolute;top:92px;left:16px;z-index:2;opacity:.9}
-.capa-juego.de-asedio .capa-juego-x{top:10px}
+.capa-juego,.nave-sim.lleno{position:fixed;inset:0;z-index:9000;background:#02030a;display:flex;flex-direction:column}
+.capa-juego iframe{flex:1;min-height:0;width:100%;border:0;display:block}
+/* 26-dic · la barra de salir se esconde sola (recluta.js → barraJuego, GamificaPro sdk/barras.js) */
+.capa-juego,.nave-sim,.acd-juego-caja{--gpba-capa:5;--gpba-fondo:rgba(8,14,24,.92);--gpba-tinta:#cfeff3;--gpba-linea:rgba(55,224,236,.4)}
+.capa-juego-cab{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#0a1320}
+.capa-juego-cab.gpba-fija{box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.capa-juego.dentro .capa-juego-cab,.capa-juego.dentro .gpba-asa{display:none}
 body.con-juego{overflow:hidden}
 /* 27-sep · el Asedio y el directo en la Nave; y lo desplegable (menos texto a la vista) */
 .asedio-caja{border-color:rgba(255,77,216,.7);background:linear-gradient(90deg,rgba(255,77,216,.14),transparent)}
@@ -7283,6 +7286,10 @@ details.mas{margin:6px 0}
 details.mas summary{cursor:pointer;color:var(--teal,#5ff4ff);font-weight:700;font-size:14px}
 .dia.directo,.dia.asedio{padding:0}
 .dia.directo .ru-juego,.dia.asedio .ru-juego{height:min(84vh,880px)}
+/* 26-dic · proyectando o a pantalla completa (la barra de pasos se esconde sola), el juego llena todo el alto que queda */
+.mazo:fullscreen .dia.ruta,body.proyectando #mazo .dia.ruta,body.embed .mazo .dia.ruta{flex:1;min-height:0;padding:0}
+.mazo:fullscreen .ru-juego,body.proyectando #mazo .ru-juego,body.embed .mazo .ru-juego{flex:1;height:auto;min-height:0;border:0;border-radius:0}
+.mazo:fullscreen .ru-cab .sub,body.proyectando #mazo .ru-cab .sub{display:none}
 
 /* 28-sep · LAS PESTAÑAS CERRADAS, A LA VISTA (Norberto: «oscurecidas: así los estudiantes pueden ir salivando») */
 .nb-t.bloq{opacity:.45;filter:grayscale(.8)}
@@ -7301,6 +7308,9 @@ details.mas summary{cursor:pointer;color:var(--teal,#5ff4ff);font-weight:700;fon
 .nave-sim{margin:0 auto 24px;max-width:1280px;padding:0 16px}
 .nave-sim .sim-marco{display:block;width:100%;height:calc(100vh - 150px);min-height:520px;border:1px solid var(--line);border-radius:14px;background:#050a14}
 .nave-ses .sim-marco{height:calc(100vh - 120px);aspect-ratio:auto}
+/* 26-dic · con una máquina encendida, la pantalla entera (recluta.js → simLleno) */
+.nave-sim.lleno{margin:0;max-width:none;padding:0}
+.nave-sim.lleno .sim-marco{flex:1;height:auto;min-height:0;border:0;border-radius:0}
 /* 28-sep · las secciones del Archivo, puertas como las del Botín (.bt-puerta) */
 .ar-subtabs.bt-puertas{margin:6px 0 16px}
 .ar-ses-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:10px;margin-bottom:16px}
@@ -7626,9 +7636,12 @@ body.con-ens-franja{padding-bottom:84px}
 .acd-juego-caja h3{font-family:'Unbounded',sans-serif;color:var(--amber);margin:.2em 0 .4em}
 .acd-juego-caja .acd-sin-morir{margin:.4em 0;padding:8px 12px;border:1px dashed var(--teal);border-radius:12px;color:#d4dfe9;font-size:.95rem}
 .acd-juego-caja .acd-botones{justify-content:center}
-.acd-juego-caja.jugando{position:absolute;inset:0 0 44px 0;transform:none;left:0;top:0;width:auto;padding:0;border:0;border-radius:0;background:#000}
-.acd-juego-caja.jugando iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.acd-juego-pie{position:absolute;left:0;right:0;bottom:-44px;height:44px;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:0 10px;background:#0a101c;font-size:.85rem}
+/* 26-dic · jugando, la ventana entera; el pie se esconde solo (academia.js → BAR_J, GamificaPro sdk/barras.js) */
+body.acd-jugando{overflow:hidden}
+.acd-dia.acd-juego:has(.jugando){isolation:auto;overflow:visible}
+.acd-juego-caja.jugando{position:fixed;inset:0;z-index:9000;transform:none;width:auto;padding:0;border:0;border-radius:0;background:#000;display:flex;flex-direction:column}
+.acd-juego-caja.jugando iframe{flex:1;min-height:0;width:100%;border:0}
+.acd-juego-pie{flex:none;min-height:44px;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:0 10px;background:#0a101c;font-size:.85rem}
 .acd-juego-pie span{flex:1;text-align:left;color:var(--mut)}
 .acd-juego .acd-dia-barra,.acd-juego .acd-flecha{z-index:4}
 .acd-dia.acd-juego:has(.jugando) .acd-dia-barra,.acd-dia.acd-juego:has(.jugando) .acd-flecha{display:none}
@@ -7668,9 +7681,8 @@ body.acd-completa .acd-flota-mas{display:none}
   .acd-completa-b{top:auto;bottom:6px;right:50px;width:36px;height:36px}
   body.acd-completa #acd-ses{display:block;overflow:auto;padding-bottom:70px}
   body.acd-completa .acd-dia{min-height:100%}
-  .acd-juego-caja{position:relative;left:auto;top:auto;transform:none;width:auto}
-  .acd-juego-caja.jugando{position:relative;inset:auto;aspect-ratio:3/4;margin:-22px -16px 0}
-  .acd-juego-pie{position:relative;bottom:auto;flex-wrap:wrap;height:auto;padding:8px 10px}
+  .acd-juego-caja:not(.jugando){position:relative;left:auto;top:auto;transform:none;width:auto}
+  .acd-juego-pie{flex-wrap:wrap;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 }
 /* 30-sep · «¿Cómo te ha resultado?» tras cada minijuego: en su diapositiva y, si aún no se ha dicho, en la del final */
 .acd-dia .acd-opinar{text-align:left;max-width:540px;margin:12px auto 0}
