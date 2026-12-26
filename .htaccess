@@ -33,3 +33,11 @@ AddCharset UTF-8 .txt .html .css .js .json .csv
     Deny from all
   </IfModule>
 </FilesMatch>
+
+# 26-dic · CABECERAS DE SEGURIDAD: siempre por https, los ficheros solo como lo que son, y a otras webs no se les cuenta la página exacta.
+# 🔴 Sin X-Frame-Options: esta web se incrusta en geniallys.
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
