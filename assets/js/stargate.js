@@ -805,8 +805,8 @@ window.SG.pers = function(cb){
 })();
 
 /**
- * 🔴 21-dic · UNA ACTIVIDAD, EN SU TIPO DE GRUPO. En un PUA, la Actividad 1 se presenta en la semana 2 y se entrega el domingo de
- * la 5; la 2, en la 5 y el domingo de la 7 (la programación oficial del PER 19054): son las de `pua` en ACTIVIDADES
+ * 🔴 21-dic · UNA ACTIVIDAD, EN SU TIPO DE GRUPO. En un PUA, la Actividad 1 se presenta en la semana 2 y se entrega el lunes de
+ * la 4; la 2, en la 5 y el lunes de la 6 (la programación oficial del PER 19054): son las de `pua` en ACTIVIDADES
  * (_site_data.py), que se ponen encima. La Nave, la consola y la sesión piden la actividad con esto, nunca SG_ACTIVIDADES a pelo.
  */
 window.SG.actividadDe = function (a, tipo) {

@@ -2918,8 +2918,8 @@ window.SG.pers = function(cb){
 })();
 
 /**
- * 🔴 21-dic · UNA ACTIVIDAD, EN SU TIPO DE GRUPO. En un PUA, la Actividad 1 se presenta en la semana 2 y se entrega el domingo de
- * la 5; la 2, en la 5 y el domingo de la 7 (la programación oficial del PER 19054): son las de `pua` en ACTIVIDADES
+ * 🔴 21-dic · UNA ACTIVIDAD, EN SU TIPO DE GRUPO. En un PUA, la Actividad 1 se presenta en la semana 2 y se entrega el lunes de
+ * la 4; la 2, en la 5 y el lunes de la 6 (la programación oficial del PER 19054): son las de `pua` en ACTIVIDADES
  * (_site_data.py), que se ponen encima. La Nave, la consola y la sesión piden la actividad con esto, nunca SG_ACTIVIDADES a pelo.
  */
 window.SG.actividadDe = function (a, tipo) {
@@ -5496,6 +5496,12 @@ EC_PREGUNTAS = [
         "A pantalla completa y dentro del Genially, la <b>barra de pasos de abajo se esconde sola</b>: sale al llevar el ratón al borde de abajo, con su pestaña o con la tecla <b>B</b>. "
         "A tus estudiantes el panel <b>les sale solo cuando lanzas una pregunta o una votación</b>, y se esconde al contestar; también tienen su pestaña.",
       btn=("Abrir la sesión", "sesion.html", "envivo"), donde="La sesión → la pestaña «Herramientas», a la derecha"),
+ # 26-dic · los juegos a pantalla entera (pruebas 179): los nombres de las pestañas, los de recluta.js, academia.js y juegos/vivo/nucleo.js
+ dict(id="juegos-pantalla", sec="semana", corta="Salir de un juego", q="En un juego no veo los botones: ¿cómo salgo?",
+      r="Los juegos ocupan <b>la pantalla entera</b>, también en el móvil, y sus botones se esconden solos. Para sacarlos, pulsa la <b>pestaña pequeña del borde</b>. "
+        "En los juegos que proyectas en clase es <b>«Mando»</b>, abajo (o la tecla <b>B</b>). "
+        "A tus estudiantes les sale arriba, en su Nave: <b>«Nave»</b> o <b>«Sala»</b>. En la Academia, abajo: <b>«Salir»</b>.",
+      btn=("Abrir la sesión", "sesion.html", "envivo"), donde="Dentro del juego → la pestaña pequeña del borde"),
  dict(id="no-suma", sec="semana", corta="No le suma un reto", q="A un estudiante no le suma un reto",
       r="Casi siempre es una de tres: <b>el grupo aún no ha empezado</b>; <b>falta el enlace</b> a lo que hizo (casi todos los retos lo piden); "
         "o es algo de nota y <b>espera tu visto bueno</b>. Si lo viste hacer, dáselo a mano.",
